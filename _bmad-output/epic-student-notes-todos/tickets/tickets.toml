@@ -1,0 +1,52 @@
+# Table order is build order. `id` is permanent, never reused.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Capture and receive an appointment reminder"
+description = "A student captures a reminder through quick capture, sets a device-local appointment and lead interval, and receives a timely browser notification in a supported configuration. When delivery prerequisites fail, the reminder remains available with the specified fallback; a person configures the local worker to start at logon."
+verify = "Capture and schedule a reminder; verify inbox visibility, saved local-time appointment and lead, browser notification within one minute in a supported background-tab setup, and missed or unavailable fallback when prerequisites fail."
+covers = ["R1", "R3"]
+after = []
+hitl = true
+risk = "high"
+references = [
+  "parent — _bmad-output/epic-student-notes-todos/epic-student-notes-todos.md, Requirements",
+  "prd — _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md, E01-FR-01 and E01-FR-04–05",
+  "architecture — _bmad-output/epic-student-notes-todos/arch-epic-student-notes-todos/arch-epic-student-notes-todos.md, Capture and reminder flows; AD-1–AD-5",
+]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Capture and correct notes and tasks"
+description = "A student captures notes, tasks, and reminders through the same quick-capture entry point and finds each item in the inbox. The student can accept or correct the deterministic type suggestion, and the final type is saved."
+verify = "Capture all three types through the same entry point, verify each saved type and a corrected suggestion, and measure median prompt-to-inbox time at five seconds or less."
+covers = ["R1", "R2"]
+after = [1]
+hitl = false
+risk = "medium"
+references = [
+  "parent — _bmad-output/epic-student-notes-todos/epic-student-notes-todos.md, Requirements",
+  "prd — _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md, E01-FR-01 and E01-FR-02",
+  "architecture — _bmad-output/epic-student-notes-todos/arch-epic-student-notes-todos/arch-epic-student-notes-todos.md, Pages and components; AD-4",
+]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Review and complete actionable items"
+description = "Today/Upcoming shows current and upcoming tasks and scheduled reminders in the appropriate grouping. Students can set an optional due date and time on tasks and mark tasks complete, with completion saved."
+verify = "Verify current and upcoming tasks and appointments appear in the appropriate groups, optional task due date/time is saved, and task completion persists after reopening the view."
+covers = ["R4"]
+after = [1, 2]
+hitl = false
+risk = "medium"
+references = [
+  "parent — _bmad-output/epic-student-notes-todos/epic-student-notes-todos.md, Requirements",
+  "prd — _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md, E01-FR-03",
+  "architecture — _bmad-output/epic-student-notes-todos/arch-epic-student-notes-todos/arch-epic-student-notes-todos.md, Pages and components; Persistence model; Verification outline",
+]
+refine = true
