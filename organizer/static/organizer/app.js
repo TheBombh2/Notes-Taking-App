@@ -79,6 +79,7 @@
         const permission = await Notification.requestPermission();
         if (permission !== "granted") throw new Error("Notifications are not allowed. Enable them in browser settings to try again.");
         const registration = await navigator.serviceWorker.register("/service-worker.js");
+        await navigator.serviceWorker.ready;
         let subscription = await registration.pushManager.getSubscription();
         if (subscription && actions && actions.dataset.renewRequired === "true") {
           await subscription.unsubscribe();
