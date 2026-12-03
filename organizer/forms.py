@@ -1,0 +1,92 @@
+from datetime import timezone as datetime_timezone
+
+from django import forms
+from django.utils import timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from organizer.models import Entry, ReminderSchedule
+from organizer.services.reminders import MAX_LEAD_SECONDS, MIN_LEAD_SECONDS
+
+
+class QuickCaptureForm(forms.Form):
+    body = forms.CharField(
+        max_length=2000,
+        strip=True,
+        widget=forms.Textarea(
+            attrs={"rows": 2, "placeholder": "Capture a thought, task, or reminder"}
+        ),
+    )
+
+
+class EntryEditForm(forms.ModelForm):
+    appointment_local = forms.DateTimeField(
+        required=False,
+        input_formats=["%Y-%m-%dT%H:%M"],
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}),
+        label="Appointment date and time",
+    )
+    lead_minutes = forms.IntegerField(
+        required=False,
+        min_value=MIN_LEAD_SECONDS // 60,
+        max_value=MAX_LEAD_SECONDS // 60,
+        initial=15,
+        label="Remind me this many minutes before",
+    )
+    timezone_name = forms.CharField(required=False, widget=forms.HiddenInput())
+
+    class Meta:
+        model = Entry
+        fields = ["body", "kind"]
+        widgets = {
+            "body": forms.Textarea(attrs={"rows": 3}),
+            "kind": forms.Select(),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        try:
+            schedule = self.instance.reminder_schedule
+        except ReminderSchedule.DoesNotExist:
+            schedule = None
+        if schedule:
+            self.initial["lead_minutes"] = schedule.lead_seconds // 60
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("kind") == Entry.Kind.REMINDER:
+            appointment = cleaned.get("appointment_local")
+            lead_minutes = cleaned.get("lead_minutes")
+            if not appointment:
+                self.add_error("appointment_local", "Enter an appointment date and time.")
+            if lead_minutes is None:
+                self.add_error("lead_minutes", "Enter a reminder lead time.")
+            if appointment:
+                timezone_name = cleaned.get("timezone_name") or timezone.get_current_timezone_name()
+                try:
+                    local_timezone = ZoneInfo(timezone_name)
+                except (ZoneInfoNotFoundError, ValueError):
+                    self.add_error("timezone_name", "Select a valid local timezone.")
+                else:
+                    wall_time = appointment.replace(tzinfo=None)
+                    aware = wall_time.replace(tzinfo=local_timezone)
+                    if aware.astimezone(datetime_timezone.utc).astimezone(local_timezone).replace(tzinfo=None) != wall_time:
+                        self.add_error("appointment_local", "This local time does not exist due to a clock change.")
+                    else:
+                        cleaned["appointment_at"] = aware
+        return cleaned
+
+
+class PushSubscriptionForm(forms.Form):
+    endpoint = forms.URLField(max_length=2048)
+    p256dh = forms.CharField(max_length=512, required=False)
+    auth = forms.CharField(max_length=256, required=False)
+    user_agent = forms.CharField(max_length=300, required=False)
+    enabled = forms.BooleanField(required=False, initial=True)
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("enabled") and not cleaned.get("p256dh"):
+            self.add_error("p256dh", "Subscription keys are required.")
+        if cleaned.get("enabled") and not cleaned.get("auth"):
+            self.add_error("auth", "Subscription keys are required.")
+        return cleaned

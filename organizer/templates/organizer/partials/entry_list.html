@@ -1,0 +1,29 @@
+{% if entries %}
+  <ul class="entries">
+    {% for entry in entries %}
+      <li class="entry">
+        <div>
+          <span class="kind">{{ entry.get_kind_display }}</span>
+          <p>{{ entry.body }}</p>
+          {% if entry.reminder_schedule %}
+            <p class="status">
+              Appointment: <time data-local-time="{{ entry.reminder_schedule.appointment_at|date:'c' }}">{{ entry.reminder_schedule.appointment_at|date:"D, M j, Y H:i" }}</time>
+              · {{ entry.reminder_schedule.get_state_display }}
+            </p>
+            {% if entry.reminder_schedule.state == "missed" %}
+              <p class="hint">This reminder was missed; it remains here and no stale notification will be sent.</p>
+            {% endif %}
+          {% endif %}
+        </div>
+        <div class="actions">
+          <a href="{% url 'organizer:edit' entry.pk %}">Edit</a>
+          <form method="post" action="{% url 'organizer:delete' entry.pk %}">
+            {% csrf_token %}<button class="link-button" type="submit">Delete</button>
+          </form>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="empty">Nothing here yet.</p>
+{% endif %}

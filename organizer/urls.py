@@ -1,0 +1,16 @@
+from django.urls import path
+
+from organizer import views
+
+app_name = "organizer"
+
+urlpatterns = [
+    path("", views.today, name="today"),
+    path("inbox/", views.inbox, name="inbox"),
+    path("items/", views.capture, name="capture"),
+    path("items/<int:pk>/edit/", views.edit_entry, name="edit"),
+    path("items/<int:pk>/delete/", views.delete_entry, name="delete"),
+    path("settings/notifications/", views.notification_settings, name="notification-settings"),
+    path("api/push-subscriptions/", views.register_subscription, name="push-subscription"),
+    path("service-worker.js", views.service_worker, name="service-worker"),
+]

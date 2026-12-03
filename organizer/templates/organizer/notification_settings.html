@@ -1,0 +1,23 @@
+{% extends "organizer/base.html" %}
+{% block title %}Notification settings{% endblock %}
+{% block content %}
+  <h1>Browser notifications</h1>
+  <p>Enable notifications for this browser. Permission is requested only after you choose Enable.</p>
+  <p id="notification-status" role="status">
+    {% if enabled_count %}An enabled subscription is saved.{% else %}Notifications are not enabled.{% endif %}
+  </p>
+  {% if disabled_count %}<p class="hint">A previous notification subscription is unavailable. Enable notifications again to renew it.</p>{% endif %}
+  {% csrf_token %}
+  <div class="actions" data-renew-required="{% if disabled_count %}true{% else %}false{% endif %}">
+    <button type="button" id="enable-notifications">Enable notifications</button>
+    <button type="button" id="disable-notifications">Disable this browser</button>
+  </div>
+  <p id="notification-error" class="error" role="alert"></p>
+  <p class="hint">Background delivery requires an awake computer, a running worker, a supported browser, network access, and notification permission. Reminders remain in your inbox if delivery is unavailable.</p>
+  {{ vapid_public_key|json_script:"vapid-public-key" }}
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.setupPushNotifications) window.setupPushNotifications();
+    });
+  </script>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "organizer/base.html" %}
+{% block title %}Edit item · Notes &amp; reminders{% endblock %}
+{% block content %}
+  <h1>Edit item</h1>
+  <form method="post" class="stacked" data-appointment-utc="{{ appointment_utc }}">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <label for="{{ form.body.id_for_label }}">Reminder or item</label>
+    {{ form.body }}{{ form.body.errors }}
+    <label for="{{ form.kind.id_for_label }}">Type</label>
+    {{ form.kind }}{{ form.kind.errors }}
+    {{ form.timezone_name }}
+    <div data-reminder-fields>
+      <label for="{{ form.appointment_local.id_for_label }}">Appointment date and time</label>
+      {{ form.appointment_local }}{{ form.appointment_local.errors }}
+      <label for="{{ form.lead_minutes.id_for_label }}">Remind me this many minutes before</label>
+      {{ form.lead_minutes }}{{ form.lead_minutes.errors }}
+      <p class="hint">Choose from 5 minutes to 30 days before the appointment.</p>
+    </div>
+    <button type="submit">Save</button>
+    <a href="{% url 'organizer:inbox' %}">Cancel</a>
+  </form>
+{% endblock %}

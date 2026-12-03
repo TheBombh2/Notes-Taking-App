@@ -1,0 +1,59 @@
+# Local notes and appointment reminders
+
+This is a single-user Django and SQLite application. Captures are saved before appointment details are requested. Reminder times are entered in the browser's local timezone and stored as timezone-aware instants; notification delivery requires the local worker and a browser subscription.
+
+## Local setup (Windows PowerShell)
+
+Use Python 3.15 or another Python version supported by the selected Django release.
+
+```powershell
+py -3.15 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py check
+python manage.py runserver
+```
+
+Open `http://127.0.0.1:8000/`. Capture a thought, then edit a suggested Reminder to enter its appointment and lead (5 minutes through 30 days). Django's timezone setting defaults to UTC; the browser supplies its IANA timezone when saving appointment inputs.
+
+## Web Push prerequisites
+
+Web Push needs a VAPID public/private key pair and a claim email. Keep the private key local and private; never commit it. Set these environment variables in the same Windows account/session that starts both Django and the worker:
+
+Generate a key pair with `.\.venv\Scripts\vapid.exe --gen --json` and store its private key PEM outside the repository. Configure user-scoped variables so the logon task receives them:
+
+```powershell
+[Environment]::SetEnvironmentVariable("VAPID_PUBLIC_KEY", "<base64url public key>", "User")
+[Environment]::SetEnvironmentVariable("VAPID_PRIVATE_KEY", "C:\private\path\private.pem", "User")
+[Environment]::SetEnvironmentVariable("VAPID_CLAIMS_EMAIL", "mailto:you@example.com", "User")
+```
+
+Restart Django and the Task Scheduler task after setting these values. Open **Notifications** and choose **Enable notifications**; permission is requested only after this action. The supported acceptance matrix is current stable desktop Chrome, Edge, or Firefox on Windows 11 with the application tab in the background. Browser and OS notification settings must permit notifications. Unsupported browsers, denied permission, absent VAPID configuration, expired subscriptions, sleep/offline host, or a stopped worker leave reminders visible in-app; no timely delivery is promised in those states.
+
+## Windows Task Scheduler worker
+
+Create one task in Task Scheduler:
+
+1. Trigger: **At log on** for the student account.
+2. Action: start `C:\path\to\Notes Taking App\.venv\Scripts\python.exe`.
+3. Arguments: `manage.py send_due_reminders`.
+4. Start in: the project directory.
+5. In **Settings**, enable restart on failure (for example, every 1 minute, up to 3 attempts) and set **If the task is already running** to **Do not start a new instance**.
+6. Run under the same account and environment that can read the database and VAPID keys. Keep the host awake for punctual delivery.
+
+The command itself also acquires a Windows named mutex, polls every 10 seconds, claims rows transactionally, and exits rather than starting a duplicate worker. For a one-scan diagnostic, run `python manage.py send_due_reminders --once`.
+
+## Delivery evidence and 99% target
+
+Provider acceptance—not OS/browser display—is the measurable delivery event. The database records each schedule's calculated `send_at`, `accepted_at`, attempt count, final state, and whether an enabled subscription was present at dispatch. For schedules meeting the external prerequisites (supported browser/OS, awake host, running worker, working network, granted permission, and valid subscription), calculate the within-60-second provider-acceptance rate over a representative operating period. From PowerShell:
+
+```powershell
+python manage.py shell -c "from organizer.models import ReminderSchedule as S; rows=S.objects.filter(eligible_at_dispatch=True, accepted_at__isnull=False).only('send_at','accepted_at'); within=sum(r.accepted_at <= r.send_at + __import__('datetime').timedelta(seconds=60) for r in rows); total=S.objects.filter(eligible_at_dispatch=True).count(); print(f'{within}/{total} accepted within 60 seconds ({within / total * 100 if total else 0:.2f}%)')"
+```
+
+The database cannot prove that the PC was awake, the browser was supported, or OS display was enabled. Record those prerequisites alongside a measurement; do not interpret provider acceptance as confirmation that a notification was displayed.
+
+## Data and privacy
+
+SQLite data is stored in `db.sqlite3` in the project directory. Back it up while the worker is stopped. Push subscription endpoints and key material are stored locally, never shown in the UI, and the registration endpoint is CSRF-protected. Do not expose this development server to the network.

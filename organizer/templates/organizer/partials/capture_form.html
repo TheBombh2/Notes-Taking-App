@@ -1,0 +1,10 @@
+<section class="capture">
+  <h2>Quick capture</h2>
+  <form method="post" action="{% url 'organizer:capture' %}">
+    {% csrf_token %}
+    {{ capture_form.body }}
+    {% for error in capture_form.body.errors %}<p class="error">{{ error }}</p>{% endfor %}
+    <button type="submit">Add to inbox</button>
+  </form>
+  <p class="hint">Your thought is saved first; reminders can be timed afterward.</p>
+</section>

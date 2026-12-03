@@ -1,0 +1,25 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Notes &amp; reminders{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'organizer/app.css' %}">
+  <script defer src="{% static 'organizer/app.js' %}"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="{% url 'organizer:today' %}">Notes &amp; reminders</a>
+    <nav aria-label="Main navigation">
+      <a href="{% url 'organizer:today' %}">Today</a>
+      <a href="{% url 'organizer:inbox' %}">Inbox</a>
+      <a href="{% url 'organizer:notification-settings' %}">Notifications</a>
+    </nav>
+  </header>
+  <main>
+    {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
