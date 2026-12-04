@@ -7,11 +7,13 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-    const timezoneCookiePresent = document.cookie.split("; ").some(function (cookie) {
+    const timezoneCookie = document.cookie.split("; ").find(function (cookie) {
       return cookie.startsWith("device_timezone=");
     });
+    const timezoneCookieMatches = timezoneCookie ===
+      "device_timezone=" + encodeURIComponent(deviceZone);
     document.cookie = "device_timezone=" + encodeURIComponent(deviceZone) + "; path=/; SameSite=Lax";
-    if (!timezoneCookiePresent && window.location.pathname === "/") {
+    if (!timezoneCookieMatches && window.location.pathname === "/") {
       window.location.reload();
       return;
     }

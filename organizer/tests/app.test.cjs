@@ -9,6 +9,65 @@ const source = fs.readFileSync(
   "utf8",
 );
 
+function initializePage(initialCookie, deviceZone) {
+  let cookie = initialCookie;
+  let reloads = 0;
+  let ready;
+  const document = {
+    addEventListener(name, callback) {
+      if (name === "DOMContentLoaded") ready = callback;
+    },
+    get cookie() {
+      return cookie;
+    },
+    set cookie(value) {
+      cookie = value.split(";")[0];
+    },
+    querySelector() {
+      return null;
+    },
+    querySelectorAll() {
+      return [];
+    },
+  };
+  const window = {
+    location: {
+      pathname: "/",
+      reload() {
+        reloads += 1;
+      },
+    },
+  };
+  const Intl = {
+    DateTimeFormat() {
+      return { resolvedOptions: () => ({ timeZone: deviceZone }) };
+    },
+  };
+
+  vm.runInNewContext(source, { document, window, Intl });
+  ready();
+  return { cookie, reloads };
+}
+
+test("Today refreshes grouping when the device timezone cookie is stale", () => {
+  const page = initializePage(
+    "device_timezone=America%2FNew_York",
+    "Europe/Paris",
+  );
+
+  assert.equal(page.cookie, "device_timezone=Europe%2FParis");
+  assert.equal(page.reloads, 1);
+});
+
+test("Today does not reload when the device timezone cookie already matches", () => {
+  const page = initializePage(
+    "device_timezone=Europe%2FParis",
+    "Europe/Paris",
+  );
+
+  assert.equal(page.reloads, 0);
+});
+
 test("push subscription waits for the service worker to become active", async () => {
   const listeners = {};
   const controls = {
