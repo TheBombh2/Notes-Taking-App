@@ -8,6 +8,10 @@ sources:
 companions:
   - _bmad-output/epic-student-notes-todos/arch-epic-student-notes-todos/arch-epic-student-notes-todos.md
   - _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md
+  - _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/ux-epic-student-notes-and-todos.md
+  - _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/EXPERIENCE.md
+  - _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/DESIGN.md
+  - _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/wireframes/lofi-flow-board.html
 after: []
 refined: true
 risk: medium
@@ -26,24 +30,29 @@ Students can capture and find their notes and actionable items with less sorting
 ## Requirements
 
 - R1: Students can capture a note, task, or reminder through one quick-capture entry point and find it in an inbox; verify each item appears there after capture. (E01-FR-01)
-- R2: The app suggests whether captured content is a note, task, or reminder, and students can correct the suggestion; verify a changed type is reflected in the saved item. (E01-FR-02)
+- R2: The app preselects a deterministic type for captured content, and students can save that suggestion or correct it before saving; verify the selected type is reflected in the saved item. (E01-FR-02)
 - R3: Students can set an appointment date/time using their device-local timezone; the appointment is displayed and notification timing is calculated in that timezone. They can choose a custom lead interval from 5 minutes to 30 days and receive a browser notification no more than one minute after the selected notification time in supported configurations while the host is awake and connected, the reminder worker is running, notification permission is granted, and the subscription is valid; verify timezone handling, the saved appointment and interval, and notification timing. (E01-FR-04, E01-FR-05)
 - R4: Students can see current and upcoming actionable items in a Today/Upcoming view; tasks may have an optional due date and time, and students can mark tasks complete. Verify dated items appear in the appropriate view and a task's completion state is saved. (E01-FR-03)
+- R5: Students can apply multiple tags from the predefined catalog to any note, task, or reminder and see the tags on the saved item; verify the selected tags persist. (E01-FR-06)
+- R6: Students can filter inbox items by one or more predefined tags, with results matching any selected tag; verify matching results and that clearing filters restores the inbox. (E01-FR-07)
+- R7: Students can create lists containing mixed item types, with each item belonging to at most one list; verify list contents and the membership limit. (E01-FR-08)
 
 ## Constraints
 
-- C1: Quick capture must not require choosing a separate item type or completing a multi-field form before entering content.
+- C1: Quick capture must accept content before requiring type or appointment details; a suggested type is preselected and may be corrected before saving without a separate confirmation.
 - C2: The prototype is local to one student's device, requires no login, and uses Django with SQLite.
 - C3: Browser and background notification delivery depend on supported browser and operating-system configurations.
+- C4: Tags come from the fixed predefined catalog, apply to all item types, and support multiple selections; filtering multiple tags uses OR matching.
+- C5: Lists may contain mixed item types, and an item may belong to at most one user-created list.
 
 ## Done when
 
-- A student can capture notes, tasks, and reminders from the same entry point and locate each in the inbox.
-- Suggested item types can be corrected, and the saved item reflects the correction.
-- In a student capture test, median time from the test prompt to inbox visibility is no more than 5 seconds.
+- A student can capture notes, tasks, and reminders from the same entry point, save or correct the preselected type, and locate each in the inbox; median prompt-to-inbox time in a student test is no more than 5 seconds.
 - The single-student prototype can be accessed locally without requiring login.
 - In a supported browser/OS configuration, an appointment displayed and calculated in the device-local timezone receives a notification no more than one minute after the selected notification time while delivery prerequisites hold; offline/asleep-host handling follows the in-app missed-reminder fallback, and background-tab delivery is verified.
 - The Today/Upcoming view surfaces current and upcoming actionable items in the appropriate grouping; tasks can have optional due dates and times, and a task's completion state can be saved.
+- A student can tag any item type from the predefined catalog and filter the inbox by one or more tags using OR matching.
+- A student can create a mixed-type list, assign an item to no more than one list, and see saved membership.
 
 ## Boundaries
 
@@ -53,6 +62,7 @@ Students can capture and find their notes and actionable items with less sorting
 
 - product requirements — [Epic product requirements](./prd-epic-student-notes-todos/prd-epic-student-notes-todos.md)
 - architecture — [Django and SQLite design](./arch-epic-student-notes-todos/arch-epic-student-notes-todos.md)
+- UX contract — [Epic UX design](./ux-epic-student-notes-and-todos/ux-epic-student-notes-and-todos.md), [Experience](./ux-epic-student-notes-and-todos/EXPERIENCE.md), [Design](./ux-epic-student-notes-and-todos/DESIGN.md), and [lo-fi flow board](./ux-epic-student-notes-and-todos/wireframes/lofi-flow-board.html)
 
 ## Notes
 
@@ -68,4 +78,7 @@ Students can capture and find their notes and actionable items with less sorting
 - Decision: 2026-12-03 — E01-OQ-04 through E01-OQ-08 are resolved in the [architecture companion](./arch-epic-student-notes-todos/arch-epic-student-notes-todos.md#invariants-and-decisions). The supported notification matrix is current stable desktop Chrome, Edge, and Firefox on Windows 11 with the tab in the background; the local worker polls every 10 seconds with bounded retries; overdue reminders are marked missed rather than sent stale; classification is deterministic and local; each reminder has one editable schedule.
 - Decision: 2026-12-03 — Approved a risk-first, three-journey story order: prove appointment reminder delivery through the shared capture/inbox foundation, complete capture and type correction, then deliver Today/Upcoming task and reminder management.
 - Decision: 2026-12-03 — Today/Upcoming grouping: Today includes undated incomplete tasks and items due today or overdue, plus appointments scheduled today; Upcoming includes later-dated tasks and appointments; completed tasks leave the active views.
+- Decision: 2026-12-04 — Adopted the final UX companion. Type suggestions update with draft text until manually changed, clearing the draft resets the suggestion to Note, tags and list membership are assigned in Edit, and Lists is in main navigation.
+- Decision: 2026-12-04 — Reconciled the epic to the final PRD's predefined tags, tag filtering, and mixed-type lists as R5-R7 / E01-FR-06–08.
+- Decision: 2026-12-04 — Approved the existing risk-first story order and added item organization after the Today/Upcoming story because these journeys share the entry, editor, and inbox code lane.
 - Note: Story entries and refined story contracts are maintained under ./tickets/.

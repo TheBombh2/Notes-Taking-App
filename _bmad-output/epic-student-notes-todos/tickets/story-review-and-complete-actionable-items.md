@@ -8,6 +8,10 @@ sources:
   - _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md
 companions:
   - _bmad-output/epic-student-notes-todos/arch-epic-student-notes-todos/arch-epic-student-notes-todos.md
+  - _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/ux-epic-student-notes-and-todos.md
+  - _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/EXPERIENCE.md
+  - _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/DESIGN.md
+  - _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/wireframes/lofi-flow-board.html
 covers: [R4]
 after: [1, 2]
 refined: true
@@ -45,6 +49,10 @@ Building on the captured tasks and scheduled reminders from the earlier journeys
 - parent — _bmad-output/epic-student-notes-todos/epic-student-notes-todos.md, Requirements
 - prd — _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md, E01-FR-03
 - architecture — _bmad-output/epic-student-notes-todos/arch-epic-student-notes-todos/arch-epic-student-notes-todos.md, Pages and components; Persistence model; Verification outline
+- design — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/DESIGN.md
+- experience — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/EXPERIENCE.md#state-patterns
+- experience — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/EXPERIENCE.md#key-flows
+- wireframe — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/wireframes/lofi-flow-board.html
 
 ## Boundaries
 

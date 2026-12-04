@@ -45,6 +45,8 @@
     .row { align-items: flex-start; justify-content: space-between; padding: .85rem 0; border-top: 1px solid #aeb5bc; }
     .row-body { min-width: 0; }
     .tag { display: inline-block; padding: .1rem .4rem; border: 1px solid #68717b; font-size: .85rem; }
+    .tag-filter input[type="checkbox"], .tag-picker input[type="checkbox"] { display: inline-block; width: auto; min-height: auto; margin: 0 .35rem 0 0; }
+    .tag-filter label, .tag-picker label { display: inline-flex; align-items: center; margin: 0 .75rem .4rem 0; }
     .callout { padding: .75rem; border-left: 4px solid #68717b; background: #f1f2f3; }
     .error { color: #7d1717; }
     .state-toolbar { margin: 0 0 1rem; }
@@ -70,13 +72,16 @@
       <div class="switches" role="group" aria-label="Preview a screen">
         <button type="button" data-screen="today" aria-pressed="true">Today</button>
         <button type="button" data-screen="inbox" aria-pressed="false">Inbox</button>
-        <button type="button" data-screen="edit" aria-pressed="false">Edit reminder</button>
+        <button type="button" data-screen="lists" aria-pressed="false">Lists</button>
+        <button type="button" data-screen="edit" aria-pressed="false">Edit item</button>
         <button type="button" data-screen="settings" aria-pressed="false">Notifications</button>
       </div>
     </header>
     <div class="state-toolbar" role="group" aria-label="Preview an edge state">
       <span class="muted">Try a state:</span>
       <button type="button" data-preview="empty-inbox">Empty inbox</button>
+      <button type="button" data-preview="tag-no-matches">No tag matches</button>
+      <button type="button" data-preview="empty-list">Empty list</button>
       <button type="button" data-preview="empty-today">Empty Today</button>
       <button type="button" data-preview="capture-error">Capture error</button>
       <button type="button" data-preview="missed">Missed reminder</button>
@@ -90,6 +95,7 @@
         <nav class="nav" aria-label="Main navigation">
           <button type="button" data-screen="today">Today</button>
           <button type="button" data-screen="inbox">Inbox</button>
+          <button type="button" data-screen="lists">Lists</button>
           <button type="button" data-screen="settings">Notifications</button>
         </nav>
       </div>
@@ -101,8 +107,10 @@
             <h2>Quick capture</h2>
             <label for="capture-today">A thought, task, or reminder</label>
             <textarea id="capture-today" placeholder="Write it down…"></textarea>
+            <label for="capture-kind-today">Suggested type (change before saving)</label>
+            <select id="capture-kind-today" class="capture-kind"><option>Note</option><option>Task</option><option>Reminder</option></select>
             <div class="capture-actions">
-              <span class="muted">No type or appointment fields before capture</span>
+              <span class="muted">One Add action saves this type; no separate confirmation.</span>
               <button class="button primary" type="button" data-add>Save to inbox</button>
             </div>
           </div>
@@ -120,15 +128,26 @@
             <h2>Quick capture</h2>
             <label for="capture-inbox">A thought, task, or reminder</label>
             <textarea id="capture-inbox" placeholder="Write it down…"></textarea>
-            <div class="capture-actions"><span class="muted">Saved content appears in this list</span><button class="button primary" type="button" data-add>Save to inbox</button></div>
+            <label for="capture-kind-inbox">Suggested type (change before saving)</label>
+            <select id="capture-kind-inbox" class="capture-kind"><option>Note</option><option>Task</option><option>Reminder</option></select>
+            <div class="capture-actions"><span class="muted">One Add action saves this type; no separate confirmation.</span><button class="button primary" type="button" data-add>Save to inbox</button></div>
           </div>
           <p class="status muted" role="status" aria-live="polite"></p>
           <p class="callout hidden" data-state-note="capture-error" role="alert">Enter something before saving. The capture field remains available.</p>
+          <div class="block tag-filter">
+            <h2>Filter by tags</h2>
+            <p class="muted">Choose one or more; items matching any selected tag appear. Sample options shown.</p>
+            <label><input type="checkbox" value="exam">Exam</label>
+            <label><input type="checkbox" value="deadline">Deadline</label>
+            <label><input type="checkbox" value="study-group">Study group</label>
+            <p class="status muted" data-filter-status role="status" aria-live="polite"></p>
+            <p class="callout hidden" data-state-note="tag-no-matches" role="status" aria-live="polite">No items match these tags. Clear filters to see your inbox.</p>
+          </div>
           <h2>Captured items</h2>
           <p class="callout hidden" data-state-note="empty-inbox">Nothing in your inbox yet. Capture something above.</p>
-          <div class="row sample-inbox-row"><div class="row-body"><span class="tag">Note</span><p>Ask about the research group</p></div><div class="actions"><button class="link-button" type="button" data-screen="edit">Edit</button><button class="link-button" type="button">Delete</button></div></div>
-          <div class="row sample-inbox-row"><div class="row-body"><span class="tag">Reminder</span><p>Meet academic advisor</p><span class="muted" data-schedule-state>Scheduled · tomorrow, 10:30</span><p class="callout hidden" data-state-note="missed">This reminder was missed; it remains here and no stale notification will be sent.</p></div><div class="actions"><button class="link-button" type="button" data-screen="edit">Edit</button><button class="link-button" type="button">Delete</button></div></div>
-          <div class="row sample-inbox-row"><div class="row-body"><span class="tag">Task</span><p>Submit the lab report</p></div><div class="actions"><button class="link-button" type="button" data-complete>Complete</button><button class="link-button" type="button" data-screen="edit">Edit</button></div></div>
+          <div class="row sample-inbox-row" data-tags="research follow-up"><div class="row-body"><span class="tag">Note</span><p>Ask about the research group</p><span class="tag">research</span><span class="tag">follow-up</span><p class="muted">List: Study group</p></div><div class="actions"><button class="link-button" type="button" data-screen="edit">Edit</button><button class="link-button" type="button">Delete</button></div></div>
+          <div class="row sample-inbox-row" data-tags="advisor"><div class="row-body"><span class="tag">Reminder</span><p>Meet academic advisor</p><span class="muted" data-schedule-state>Scheduled · tomorrow, 10:30</span><p><span class="tag">advisor</span></p><p class="callout hidden" data-state-note="missed">This reminder was missed; it remains here and no stale notification will be sent.</p></div><div class="actions"><button class="link-button" type="button" data-screen="edit">Edit</button><button class="link-button" type="button">Delete</button></div></div>
+          <div class="row sample-inbox-row" data-tags="deadline urgent"><div class="row-body"><span class="tag">Task</span><p>Submit the lab report</p><span class="tag">deadline</span><span class="tag">urgent</span><p class="muted">List: Study group</p></div><div class="actions"><button class="link-button" type="button" data-complete>Complete</button><button class="link-button" type="button" data-screen="edit">Edit</button></div></div>
         </section>
         <section data-panel="edit" class="hidden">
           <h1>Edit item</h1>
@@ -138,6 +157,16 @@
             <textarea id="edit-body">Meet academic advisor</textarea>
             <label for="edit-kind">Type</label>
             <select id="edit-kind"><option>Reminder</option><option>Task</option><option>Note</option></select>
+            <fieldset class="tag-picker">
+              <legend>Tags</legend>
+              <label><input type="checkbox" checked>Advisor</label>
+              <label><input type="checkbox">Follow-up</label>
+              <label><input type="checkbox">Exam</label>
+              <p class="muted">Choose any number of predefined tags.</p>
+            </fieldset>
+            <label for="edit-list">List</label>
+            <select id="edit-list"><option>No list</option><option selected>Study group</option><option>Weekly review</option></select>
+            <p class="muted">An item can belong to one list. Lists may mix notes, tasks, and reminders.</p>
             <div data-reminder-fields>
               <label for="appointment">Appointment date and time</label>
               <input id="appointment" type="datetime-local" value="2026-12-05T10:30">
@@ -151,6 +180,22 @@
             </div>
             <div class="actions"><button class="button primary" type="button" data-save-edit>Save</button><button class="link-button" type="button" data-screen="inbox">Cancel</button></div>
           </div>
+          <p class="status muted" role="status" aria-live="polite"></p>
+        </section>
+        <section data-panel="lists" class="hidden">
+          <h1>Lists</h1>
+          <p class="muted">Group notes, tasks, and reminders together; each item can belong to one list.</p>
+          <div class="block">
+            <h2>Create a list</h2>
+            <label for="new-list-name">List name</label>
+            <input id="new-list-name" type="text" placeholder="e.g. Study group">
+            <button id="create-list" class="button primary" type="button">Create list</button>
+          </div>
+          <p class="callout hidden" data-state-note="empty-list">No lists yet. Create a list, then assign saved items from Edit.</p>
+          <h2>Study group</h2>
+          <div class="row list-row"><div class="row-body"><span class="tag">Note</span><p>Ask about the research group</p><span class="tag">research</span></div><div class="actions"><button class="link-button" type="button" data-screen="edit">Edit item</button></div></div>
+          <div class="row list-row"><div class="row-body"><span class="tag">Task</span><p>Submit the lab report</p><span class="tag">deadline</span></div><div class="actions"><button class="link-button" type="button" data-screen="edit">Edit item</button></div></div>
+          <div class="row list-row"><div class="row-body"><span class="tag">Reminder</span><p>Meet academic advisor</p><span class="tag">advisor</span></div><div class="actions"><button class="link-button" type="button" data-screen="edit">Edit item</button></div></div>
           <p class="status muted" role="status" aria-live="polite"></p>
         </section>
         <section data-panel="settings" class="hidden">
@@ -169,12 +214,38 @@
   </div>
   <script>
     (function () {
+      const manualTypes = new WeakSet();
+      const reminderCues = ["remind me", "don't let me forget", "dont let me forget", "reminder:"];
+      const taskVerbs = ["call", "email", "finish", "submit", "study", "prepare", "buy", "read", "review", "pay", "schedule", "complete", "write"];
+      function suggestedType(text) {
+        const normalized = text.trim().toLowerCase();
+        if (reminderCues.some(function (cue) { return normalized.includes(cue); })) return "Reminder";
+        if (normalized.startsWith("todo:") || normalized.startsWith("[ ]")) return "Task";
+        const firstWord = normalized.match(/^([a-z]+)\b/);
+        if (firstWord && taskVerbs.includes(firstWord[1])) return "Task";
+        return "Note";
+      }
+      document.querySelectorAll("[data-panel]").forEach(function (panel) {
+        const field = panel.querySelector("textarea[id^='capture-']");
+        const kind = panel.querySelector(".capture-kind");
+        if (!field || !kind) return;
+        kind.addEventListener("change", function () { manualTypes.add(kind); });
+        field.addEventListener("input", function () {
+          if (!field.value.trim()) {
+            manualTypes.delete(kind);
+            kind.value = "Note";
+            return;
+          }
+          if (!manualTypes.has(kind)) kind.value = suggestedType(field.value);
+        });
+      });
       const buttons = document.querySelectorAll("[data-screen]");
       const panels = document.querySelectorAll("[data-panel]");
       function clearPreviewState() {
         document.querySelectorAll("[data-state-note]").forEach(function (note) { note.classList.add("hidden"); });
-        document.querySelectorAll(".sample-inbox-row, .today-row, .upcoming-row").forEach(function (row) { row.classList.remove("hidden"); });
+        document.querySelectorAll(".sample-inbox-row, .today-row, .upcoming-row, .list-row").forEach(function (row) { row.classList.remove("hidden"); });
         document.querySelectorAll(".status").forEach(function (status) { status.textContent = ""; });
+        document.querySelectorAll(".tag-filter input[type='checkbox']").forEach(function (filter) { filter.checked = false; });
         document.querySelector("[data-schedule-state]").textContent = "Scheduled · tomorrow, 10:30";
       }
       function show(screen, preserveState) {
@@ -185,15 +256,42 @@
         });
       }
       buttons.forEach(function (button) { button.addEventListener("click", function () { show(button.dataset.screen); }); });
+      function applyTagFilter() {
+        const selected = Array.from(document.querySelectorAll(".tag-filter input[type='checkbox']:checked"))
+          .map(function (filter) { return filter.value; });
+        let visibleCount = 0;
+        document.querySelectorAll(".sample-inbox-row").forEach(function (row) {
+          const tags = row.dataset.tags.split(" ");
+          const matches = selected.length === 0 || selected.some(function (tag) { return tags.includes(tag); });
+          row.classList.toggle("hidden", !matches);
+          if (matches) visibleCount += 1;
+        });
+        const noMatches = document.querySelector('[data-state-note="tag-no-matches"]');
+        noMatches.classList.toggle("hidden", selected.length === 0 || visibleCount > 0);
+        document.querySelector("[data-filter-status]").textContent = selected.length
+          ? visibleCount + (visibleCount === 1 ? " item matches any selected tag." : " items match any selected tag.")
+          : "";
+      }
+      document.querySelectorAll(".tag-filter input[type='checkbox']").forEach(function (filter) {
+        filter.addEventListener("change", applyTagFilter);
+      });
       document.querySelectorAll("[data-preview]").forEach(function (button) {
         button.addEventListener("click", function () {
           const state = button.dataset.preview;
-          const target = state === "empty-inbox" || state === "missed" ? "inbox" :
+          const target = state === "empty-inbox" || state === "tag-no-matches" || state === "missed" ? "inbox" :
+            state === "empty-list" ? "lists" :
             state === "permission" || state === "pending" ? "settings" : "today";
           show(target, true);
           clearPreviewState();
           if (state === "empty-inbox") {
             document.querySelectorAll(".sample-inbox-row").forEach(function (row) { row.classList.add("hidden"); });
+          }
+          if (state === "tag-no-matches") {
+            document.querySelector('.tag-filter input[value="exam"]').checked = true;
+            applyTagFilter();
+          }
+          if (state === "empty-list") {
+            document.querySelectorAll(".list-row").forEach(function (row) { row.classList.add("hidden"); });
           }
           if (state === "empty-today") {
             document.querySelectorAll(".today-row, .upcoming-row").forEach(function (row) { row.classList.add("hidden"); });
@@ -212,8 +310,12 @@
           const field = panel.querySelector("textarea");
           const status = panel.querySelector(".status");
           if (!field.value.trim()) { status.textContent = "Enter something to capture first."; field.focus(); return; }
-          status.textContent = "Saved to Inbox · suggested type will be visible there.";
+          const type = panel.querySelector(".capture-kind").value;
+          status.textContent = "Saved to Inbox as " + type + ". Tags and lists can be added later.";
           field.value = "";
+          const kind = panel.querySelector(".capture-kind");
+          kind.value = "Note";
+          manualTypes.delete(kind);
         });
       });
       document.querySelectorAll("[data-complete]").forEach(function (button) {
@@ -230,7 +332,36 @@
       }
       kind.addEventListener("change", updateTiming);
       document.querySelector("[data-save-edit]").addEventListener("click", function () {
-        document.querySelector('[data-panel="edit"] .status').textContent = "Saved · appointment shown in device-local time.";
+        document.querySelector('[data-panel="edit"] .status').textContent = "Saved. The selected type, tags, list, and timing are attached to this item.";
+      });
+      document.getElementById("create-list").addEventListener("click", function () {
+        const input = document.getElementById("new-list-name");
+        const name = input.value.trim();
+        const status = document.querySelector('[data-panel="lists"] .status');
+        if (!name) {
+          status.textContent = "Enter a list name before creating it.";
+          input.focus();
+          return;
+        }
+        const listSelect = document.getElementById("edit-list");
+        const existing = Array.from(listSelect.options).find(function (option) {
+          return option.textContent.toLowerCase() === name.toLowerCase();
+        });
+        if (!existing) {
+          const option = document.createElement("option");
+          option.textContent = name;
+          option.value = name;
+          listSelect.add(option);
+        }
+        const heading = document.createElement("h2");
+        heading.textContent = name;
+        const message = document.createElement("p");
+        message.className = "muted";
+        message.textContent = "No items yet. Assign saved items from Edit.";
+        document.querySelector('[data-panel="lists"]').insertBefore(heading, status);
+        document.querySelector('[data-panel="lists"]').insertBefore(message, status);
+        status.textContent = "List created.";
+        input.value = "";
       });
       document.querySelector("[data-enable]").addEventListener("click", function () {
         document.querySelector("[data-notification-status]").textContent = "Preview only: a real browser permission prompt appears after Enable.";

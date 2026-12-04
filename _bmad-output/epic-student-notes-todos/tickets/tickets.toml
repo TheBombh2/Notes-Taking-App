@@ -12,8 +12,11 @@ hitl = true
 risk = "high"
 references = [
   "parent — _bmad-output/epic-student-notes-todos/epic-student-notes-todos.md, Requirements",
-  "prd — _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md, E01-FR-01 and E01-FR-04–05",
+  "prd — _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md, E01-FR-01, E01-FR-04, and E01-FR-05",
   "architecture — _bmad-output/epic-student-notes-todos/arch-epic-student-notes-todos/arch-epic-student-notes-todos.md, Capture and reminder flows; AD-1–AD-5",
+  "design — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/DESIGN.md",
+  "experience — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/EXPERIENCE.md#key-flows; _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/EXPERIENCE.md#state-patterns",
+  "wireframe — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/wireframes/lofi-flow-board.html",
 ]
 refine = true
 
@@ -21,8 +24,8 @@ refine = true
 id = 2
 type = "story"
 title = "Capture and correct notes and tasks"
-description = "A student captures notes, tasks, and reminders through the same quick-capture entry point and finds each item in the inbox. The student can accept or correct the deterministic type suggestion, and the final type is saved."
-verify = "Capture all three types through the same entry point, verify each saved type and a corrected suggestion, and measure median prompt-to-inbox time at five seconds or less."
+description = "Building on shared quick capture, students save notes, tasks, and reminders with a deterministic type preselected before submission. They can accept or correct it in the same Add action, and each item appears in the inbox."
+verify = "Capture all three types, keep or correct each preselected type, verify the saved type in the inbox, and measure median prompt-to-inbox time at five seconds or less."
 covers = ["R1", "R2"]
 after = [1]
 hitl = false
@@ -31,6 +34,9 @@ references = [
   "parent — _bmad-output/epic-student-notes-todos/epic-student-notes-todos.md, Requirements",
   "prd — _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md, E01-FR-01 and E01-FR-02",
   "architecture — _bmad-output/epic-student-notes-todos/arch-epic-student-notes-todos/arch-epic-student-notes-todos.md, Pages and components; AD-4",
+  "design — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/DESIGN.md",
+  "experience — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/EXPERIENCE.md#component-patterns; _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/EXPERIENCE.md#key-flows",
+  "wireframe — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/wireframes/lofi-flow-board.html",
 ]
 refine = true
 
@@ -48,5 +54,28 @@ references = [
   "parent — _bmad-output/epic-student-notes-todos/epic-student-notes-todos.md, Requirements",
   "prd — _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md, E01-FR-03",
   "architecture — _bmad-output/epic-student-notes-todos/arch-epic-student-notes-todos/arch-epic-student-notes-todos.md, Pages and components; Persistence model; Verification outline",
+  "design — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/DESIGN.md",
+  "experience — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/EXPERIENCE.md#state-patterns; _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/EXPERIENCE.md#key-flows",
+  "wireframe — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/wireframes/lofi-flow-board.html",
+]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Organize items with tags and lists"
+description = "Building on the existing saved-item and Today/Upcoming flows, students can apply predefined tags to notes, tasks, and reminders and filter the inbox by one or more tags. They can create mixed-type lists and assign each item to at most one list."
+verify = "Apply multiple tags to each item type and verify they persist; verify OR filtering and clearing filters; create a mixed-type list and verify membership is saved and limited to one list per item."
+covers = ["R5", "R6", "R7"]
+after = [3]
+hitl = false
+risk = "medium"
+references = [
+  "parent — _bmad-output/epic-student-notes-todos/epic-student-notes-todos.md, Requirements",
+  "prd — _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md, E01-FR-06, E01-FR-07, and E01-FR-08",
+  "architecture — _bmad-output/epic-student-notes-todos/arch-epic-student-notes-todos/arch-epic-student-notes-todos.md, Persistence model; Organization; AD-7–AD-8",
+  "design — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/DESIGN.md",
+  "experience — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/EXPERIENCE.md#component-patterns; _bmad-output/epic-student-notes-and-todos/ux-epic-student-notes-and-todos/EXPERIENCE.md#interaction-primitives; _bmad-output/epic-student-notes-and-todos/ux-epic-student-notes-and-todos/EXPERIENCE.md#key-flows",
+  "wireframe — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/wireframes/lofi-flow-board.html",
 ]
 refine = true

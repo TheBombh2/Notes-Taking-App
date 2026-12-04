@@ -8,6 +8,10 @@ sources:
   - _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md
 companions:
   - _bmad-output/epic-student-notes-todos/arch-epic-student-notes-todos/arch-epic-student-notes-todos.md
+  - _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/ux-epic-student-notes-and-todos.md
+  - _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/EXPERIENCE.md
+  - _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/DESIGN.md
+  - _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/wireframes/lofi-flow-board.html
 covers: [R1, R3]
 after: []
 refined: true
@@ -62,8 +66,12 @@ A student captures a reminder through quick capture, sets a device-local appoint
 
 - parent — _bmad-output/epic-student-notes-todos/epic-student-notes-todos.md
 - parent — _bmad-output/epic-student-notes-todos/epic-student-notes-todos.md, Requirements
-- prd — _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md, E01-FR-01 and E01-FR-04–05
+- prd — _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md, E01-FR-01, E01-FR-04, and E01-FR-05
 - architecture — _bmad-output/epic-student-notes-todos/arch-epic-student-notes-todos/arch-epic-student-notes-todos.md, Capture and reminder flows; Local runtime and browser constraints; AD-1–AD-5
+- design — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/DESIGN.md
+- experience — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/EXPERIENCE.md#key-flows
+- experience — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/EXPERIENCE.md#state-patterns
+- wireframe — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/wireframes/lofi-flow-board.html
 
 ## Boundaries
 

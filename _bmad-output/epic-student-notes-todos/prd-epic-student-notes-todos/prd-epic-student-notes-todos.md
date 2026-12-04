@@ -1,10 +1,11 @@
 ---
 title: "Student notes and todos — epic product requirements"
-status: draft
+status: final
 updated: 2026-12-04
 sources:
   - _bmad-output/epic-student-notes-todos/epic-student-notes-todos.md
   - _bmad-output/epic-student-notes-todos/arch-epic-student-notes-todos/arch-epic-student-notes-todos.md
+  - _bmad-output/epic-student-notes-todos/.memlog.md
 companions: []
 ---
 
@@ -20,9 +21,9 @@ In scope:
 
 - A local, single-student prototype using Django and SQLite.
 - Local device access is sufficient; login is not required.
-- One capture entry point for notes, tasks, and reminders. Students choose the item type before saving; text entry may come first, preserving quick capture without requiring a multi-field form before entering content. Suggested types remain correctable.
-- Predefined tags for eligible items and filtering items by tag. Tag eligibility, the initial set, and tag multiplicity are open questions.
-- User-created lists for grouping notes, reminders, or tasks. Whether a list can mix item types or an item can belong to multiple lists is open.
+- One capture entry point for notes, tasks, and reminders. Text entry may come first, and the app preselects a type that remains correctable and may be saved without a separate confirmation step.
+- Predefined tags for notes, tasks, and reminders, filtering items by tag, and assigning multiple tags to an item. The complete initial tag catalog is fixed to exam, due-today, deadline, office-hours, study-group, registration, tuition, presentation, lab, advisor, campus-event, library-return, follow-up, weekly-review, admin, homework, reading, essay, research, group-project, revision, practice-test, coding, lab-report, urgent, quick-win, in-progress, waiting-on, extra-credit, submit, lecture, summary, formulas, definitions, exam-prep, syllabus, case-study, quotes, diagrams, q-and-a, book-notes, project-ideas, cheatsheet, feedback, and resources.
+- User-created lists that may contain mixed item types. An item may belong to at most one list.
 - A unified inbox and a Today/Upcoming view for actionable items.
 - Tasks may have an optional due date/time and can be marked complete.
 - Appointment reminders use the device-local timezone, a specific date and time, custom lead intervals from 5 minutes to 30 days, and browser notifications, including background delivery where supported.
@@ -36,14 +37,14 @@ The page, component, persistence, and delivery design is in the [Django and SQLi
 
 ## Functional requirements
 
-- **E01-FR-01 — Unified capture:** A student can enter a note, task, or reminder through one capture entry point, choose its type before saving, and find it in the inbox. Verify by capturing each type through the same entry point and confirming the selected type and item appear in the inbox.
-- **E01-FR-02 — Correctable type suggestion:** The app suggests whether captured content is a note, task, or reminder, and the student can correct the suggestion before saving. Verify that a correction is reflected in the saved item.
+- **E01-FR-01 — Unified capture:** A student can enter a note, task, or reminder through one capture entry point, have a deterministic type preselected, and find it in the inbox. The student may save the preselected type without another confirmation step. Verify by capturing each type through the same entry point and confirming the selected or preselected type and item appear in the inbox.
+- **E01-FR-02 — Correctable type suggestion:** The app preselects whether captured content is a note, task, or reminder, and the student can change the suggestion before saving. Verify that a change is reflected in the saved item and that saving the preselection does not require a separate confirmation action.
 - **E01-FR-03 — Today and Upcoming:** The student can see actionable items that need attention now and next; tasks may have an optional due date/time and can be marked complete. Verify that current and upcoming dated items appear in the appropriate view and task completion is saved.
 - **E01-FR-04 — Appointment timing:** The student can enter an appointment date/time in the device-local timezone and a custom notification lead interval from 5 minutes to 30 days. Verify that the reminder retains the selected appointment and interval and rejects values outside that range.
 - **E01-FR-05 — Browser reminder:** In a supported browser/OS configuration, while the host is awake and connected, the reminder worker is running, notification permission is granted, and the subscription is valid, the student receives a browser notification no later than one minute after the selected notification time. If the host is asleep or offline when a reminder is due, the app marks it missed and shows that state when next opened rather than sending a stale notification; if the subscription expires, the app keeps the reminder visible and asks the student to re-enable notifications.
-- **E01-FR-06 — Tag items:** A student can apply a predefined tag to an item type that supports tags. Verify that the chosen tag is saved and shown on the item. The supported types, initial tag set, and number of tags per item are pending E01-OQ-09 through E01-OQ-11.
-- **E01-FR-07 — Filter by tag:** A student can filter items by a tag and see matching items. Verify that the results match the selected tag; multi-tag behavior awaits E01-OQ-11.
-- **E01-FR-08 — Organize with lists:** A student can create a list and group notes, reminders, or tasks in it. Verify that the list can be created and grouped items are visible in it. Mixed-type and multi-list membership rules are pending E01-OQ-12 and E01-OQ-13.
+- **E01-FR-06 — Tag items:** A student can apply multiple predefined tags to a note, task, or reminder and see the saved tags on the item. Verify that every selected tag is saved and shown.
+- **E01-FR-07 — Filter by tag:** A student can filter items by one or more of the predefined tags and see matching items. When multiple tags are selected, the result includes an item when it matches at least one selected tag (OR matching). Verify that the results match the selected-tag rule.
+- **E01-FR-08 — Organize with lists:** A student can create a list and group notes, reminders, or tasks in it. A list may contain mixed item types, and an item may belong to at most one user-created list. Verify that mixed-type grouping works, the item appears in only its selected list, and no second-list membership is possible.
 
 ## Success measures
 
@@ -54,10 +55,12 @@ The page, component, persistence, and delivery design is in the [Django and SQLi
 
 ## Constraints
 
-- Quick capture accepts content before type selection; a student must choose Note, Task, or Reminder before saving. Choosing a type does not require completing a multi-field form before entering content.
+- Quick capture accepts content before the final type is stored; the app may preselect Note, Task, or Reminder, and the student may save or correct that value before saving. Correcting or accepting the type does not require completing a multi-field form.
 - The prototype is for one local student; multi-student data separation is not part of this epic.
 - Notification support for this prototype is current stable desktop Chrome, Edge, and Firefox on Windows 11. The tested background case is a non-foreground browser tab; a fully closed browser and other browser/OS combinations are not supported acceptance configurations.
 - The notification channel is browser push; delivery depends on browser and operating-system support, permission, network access, and an active subscription.
+- Notes, tasks, and reminders support the predefined tag catalog and multiple tags; tag filtering uses OR matching across selected tags.
+- User-created lists may mix item types, but each item may belong to at most one list.
 
 ## Notification failure behavior
 
@@ -72,9 +75,4 @@ The page, component, persistence, and delivery design is in the [Django and SQLi
 ## Open questions
 
 - Product questions E01-OQ-01 through E01-OQ-03 remain settled in the [epic ticket](../epic-student-notes-todos.md); architecture questions E01-OQ-04 through E01-OQ-08 remain resolved in the [architecture companion](../arch-epic-student-notes-todos/arch-epic-student-notes-todos.md#invariants-and-decisions).
-- **E01-OQ-09 — Taggable item types:** Can notes, tasks, and reminders all have tags, or only a subset? Owner: Product. Needed before refining E01-FR-06 and E01-FR-07.
-- **E01-OQ-10 — Initial tag set:** Are Important, Study, and Shopping the complete initial predefined set, or examples to extend or change? Owner: Product. Needed before refining E01-FR-06.
-- **E01-OQ-11 — Tag multiplicity and filtering:** Can an item have one tag or multiple tags? If filtering supports multiple selected tags, should results match any selected tag or all selected tags? Owner: Product. Needed before finalizing E01-FR-06 and E01-FR-07.
-- **E01-OQ-12 — Mixed-type lists:** Can one user-created list contain a mix of notes, reminders, and tasks, or must it contain only one item type? Owner: Product. Needed before refining E01-FR-08.
-- **E01-OQ-13 — Multiple-list membership:** Can one item appear in more than one user-created list? Owner: Product. Needed before refining E01-FR-08.
-- **E01-OQ-14 — Suggestion confirmation:** The deterministic suggestion remains available and correctable. Must the student actively confirm the suggested type, or can the suggested value be saved without another action? Owner: Product. Needed before refining E01-FR-01 and E01-FR-02.
+- No open product or architecture questions remain for E01-OQ-09 through E01-OQ-14; these decisions are settled in this PRD and supersede the prior placeholders.

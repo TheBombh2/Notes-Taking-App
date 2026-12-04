@@ -52,20 +52,20 @@ The user chose to explore **lo-fi flows and wireframes first**. Visual inspirati
 
 | Surface | Route / entry | Purpose | Requirements |
 |---|---|---|---|
-| Today and Upcoming | `/` | Capture quickly, then scan undated/current and later actionable items | R1, R3, R4 / E01-FR-01, E01-FR-03, E01-FR-05 |
-| Inbox | `/inbox/` | Capture and find notes, tasks, and reminders together | R1, R2, R3 / E01-FR-01, E01-FR-02, E01-FR-05 |
-| Edit item | `/items/<id>/edit/` | Correct type; set optional task timing or reminder appointment and lead | R2, R3, R4 / E01-FR-02, E01-FR-03, E01-FR-04 |
+| Today and Upcoming | `/` | Capture with a preselected, correctable type, then scan current and later actionable items | R1–R4 / E01-FR-01–05 |
+| Inbox | `/inbox/` | Capture and find all items; filter by one or more tags | R1–R3 / E01-FR-01, E01-FR-02, E01-FR-05–07 |
+| Edit item | `/items/<id>/edit/` | Correct type, assign tags and at most one list, and set optional task/reminder timing | R2–R4 / E01-FR-02–04, E01-FR-06, E01-FR-08 |
+| Lists | `/lists/`, `/lists/<id>/` | Create and open user lists containing mixed item types; manage membership from Edit item | R1, R2 / E01-FR-08 |
 | Notification settings | `/settings/notifications/` | Understand notification availability and enable/disable this browser's subscription | R3 / E01-FR-05 |
 
-Today and Inbox share the same quick-capture entry point. Capture accepts text before asking for type or timing details. Reminder schedule fields belong on the edit surface, not in the initial capture form.
-
-Tags and user-created lists (E01-FR-06 through E01-FR-08) are present in the PRD but unresolved in E01-OQ-09 through E01-OQ-13; they are deferred rather than designed into these built journeys.
+Today and Inbox share the same quick-capture entry point. After text entry, a deterministic type is preselected and may be changed before the same Add action saves it; there is no separate type-confirmation step. Appointment and task timing, tags, and list assignment stay out of quick capture so organization does not slow the initial save. The fixed tag catalog, all-type eligibility, multi-tag assignment, OR filter rule, mixed-type lists, and one-list-per-item limit follow the settled [PRD](../prd-epic-student-notes-todos/prd-epic-student-notes-todos.md#functional-requirements).
 
 ## Flows and journeys
 
 | Journey | Route | Climax | Recovery |
 |---|---|---|---|
-| Capture and find (R1 / E01-FR-01; R2 / E01-FR-02) | Today or Inbox → Quick capture → Inbox → Edit if correction is needed | The saved item appears in Inbox with its deterministic type visible | Invalid capture preserves text and identifies the field; an unclear suggestion never blocks capture |
+| Capture and find (R1 / E01-FR-01; R2 / E01-FR-02) | Today or Inbox → enter text → review the preselected type → optionally change it → Add → Inbox | One save action captures the item with the selected type visible; no extra confirmation is required | Invalid capture preserves text; ambiguous content defaults to Note; an incorrect suggestion can be changed before saving |
+| Tag and list organization (E01-FR-06–08) | Saved item → Edit → select zero or more tags and zero or one list → Save → Inbox filter or Lists | Saved tags remain visible; a list can contain mixed types, while each item has at most one list | Save errors preserve selections; clearing tags or choosing “No list” removes that association; multiple filter tags use OR matching |
 | Appointment reminder (R3 / E01-FR-04, E01-FR-05) | Quick capture → Inbox → Edit → Notification settings if needed | The reminder shows its local appointment and chosen lead; a valid notification click returns to it | Unsupported/denied/expired delivery keeps the reminder visible with an honest explanation; missed events never send stale pushes |
 | Review and complete (R4 / E01-FR-03) | Today and Upcoming → task row → Complete | The saved task leaves active views and remains completed | A failed save must be explicit; keep the task visible until completion is confirmed |
 
@@ -76,9 +76,11 @@ The low-fi flow board is at [`wireframes/lofi-flow-board.html`](./wireframes/lof
 | State | Surface | UX behavior |
 |---|---|---|
 | Cold load | All routes | Django renders each page on navigation; avoid a fake loading screen. Reserve loading feedback for an in-progress form submission or browser permission/subscription request. |
-| Empty | Today, Upcoming, Inbox | State what is empty, keep Quick capture visible, and do not imply that archived/completed items were deleted. |
-| Validation error | Capture, Edit | Keep entered content, identify the field, explain the correction, and preserve the existing valid reminder schedule. |
-| Save/registration error | Capture, Edit, Notifications | State that the change did not save; do not show a success-shaped fallback. Retain safe field values and offer a retry. |
+| Empty | Today, Upcoming, Inbox, Lists | State what is empty and keep capture visible on Today/Inbox. Distinguish an empty Inbox from a tag filter with no matches and an empty list. |
+| Validation error | Capture, Edit, Create list | Keep entered content and selections, identify the field, explain the correction, and preserve the existing valid reminder schedule. |
+| Save/registration error | Capture, Edit, Lists, Notifications | State that the change did not save; do not show a success-shaped fallback. Retain safe field values and offer a retry. |
+| Tag filtering | Inbox | Show items matching any selected tag (OR); clearing the selection restores the unfiltered inbox. Announce changed result counts and show a distinct no-match state. |
+| List membership | Edit item, Lists | A saved item shows its selected list. The single-select list control offers “No list” or one existing list, preventing multiple-list membership. |
 | Permission denied / unsupported | Notifications | Explain that browser delivery is unavailable; reminders remain available in-app. Do not repeatedly prompt. |
 | Expired subscription | Notifications and affected reminder | Explain that the subscription needs re-enabling; the reminder stays visible and is marked missed. |
 | Offline or asleep host | Reminder | On next app/worker run, show missed state in-app; never send a stale push after reconnect. |
@@ -89,7 +91,7 @@ An unchanged reminder edit is idempotent. A changed schedule recalculates its no
 
 ## Component and visual deltas
 
-Keep the current four-surface map and its shared navigation. Quick capture should remain the dominant, low-friction entry point on Today and Inbox. Item rows should visibly distinguish type and timing while keeping Edit available; destructive Delete should not visually compete with the primary capture or completion actions. Edit conditionally reveals task due fields or reminder appointment/lead fields, with the type selector remaining the correction control. Notification settings separate current status from explicit Enable/Disable actions.
+Keep Quick capture the dominant, low-friction entry point on Today and Inbox. Its type control displays the deterministic suggestion before submission; leaving it unchanged saves that type, while choosing another type corrects it in the same form. Item rows show type, relevant timing/state, saved tag chips, and list membership where present; Edit remains available and destructive Delete does not compete with capture or completion. Inbox tag filters accept multiple catalog tags and match any selected tag. Edit provides multi-tag assignment and a single list selector; a Lists surface creates lists and shows their mixed-type contents. Edit conditionally reveals task due or reminder appointment/lead fields. Notification settings separate current status from explicit Enable/Disable actions.
 
 The lo-fi board preserves these concepts while leaving a new visual direction undecided. The companion [DESIGN.md](./DESIGN.md) records current CSS tokens as a provisional baseline only; it is not authorization to redesign the brand.
 
@@ -98,6 +100,10 @@ The lo-fi board preserves these concepts while leaving a new visual direction un
 | Moment | Recommended copy |
 |---|---|
 | Capture prompt | “Capture a thought, task, or reminder…” |
+| Type control | “Suggested type” — show the current deterministic choice; changing it is optional |
+| Tag filter | “Filter by tags” — selecting more than one includes items with any selected tag |
+| No tag matches | “No items match these tags. Clear filters to see your inbox.” |
+| Empty list | “This list is empty. Add an item from Edit.” |
 | Empty Inbox | “Nothing in your inbox yet. Capture something above.” |
 | Missed reminder | Preserve the current explanation: “This reminder was missed; it remains here and no stale notification will be sent.” |
 | Unsupported/denied notifications | “Browser notifications are unavailable. Your reminders remain in the inbox.” |
@@ -105,19 +111,20 @@ The lo-fi board preserves these concepts while leaving a new visual direction un
 
 Use short, factual language. Never promise that a browser notification will arrive under unavailable host, network, permission, or subscription conditions; provider acceptance is not proof of OS display. Exact copy remains open for user approval.
 
-Make every control keyboard reachable and programmatically labeled; associate validation errors with their fields; preserve a visible focus indicator; announce save, permission, and missed-state changes via an appropriate live region. Keep touch targets comfortable and maintain readable text/background contrast. Formal WCAG conformance/contrast targets were not requested and remain unclaimed.
+Make every control keyboard reachable and programmatically labeled; associate validation errors with their fields; preserve a visible focus indicator; announce save, permission, missed-state, and filter-result changes via an appropriate live region. Tag selection and list choice must work without pointer-only interaction. Keep touch targets comfortable and maintain readable text/background contrast. Formal WCAG conformance/contrast targets were not requested and remain unclaimed.
 
 ## Mockups and visual references
 
-- [Lo-fi flow board](./wireframes/lofi-flow-board.html) — Today, Inbox, item edit, and notification settings. The verified state controls cover empty Inbox/Today, capture validation, missed reminder, denied permission, and pending notification setup.
+- [Lo-fi flow board](./wireframes/lofi-flow-board.html) — Today, Inbox/tag filter, item edit/tag and list selection, Lists, and notification settings. Its state controls cover empty/no-match views, capture validation, missed reminder, denied permission, and pending notification setup.
 - No external visual references have been supplied.
 
 ## System impact and deferred
 
-No parent UX system exists to inherit from. Keep this design scoped to the current epic. The local [DESIGN.md](./DESIGN.md) is a provisional record of shipped CSS, not a parent-system proposal. PRD questions about tag eligibility and multiplicity, initial tag set, mixed-type lists, and multi-list membership (E01-OQ-09 through E01-OQ-13) remain product decisions; do not imply those controls in the current screen structure until resolved.
+No parent UX system exists to inherit from. Keep this design scoped to the current epic. The local [DESIGN.md](./DESIGN.md) is a provisional record of shipped CSS, not a parent-system proposal. Tag and list rules are settled in PRD E01-FR-06–08. The current shipped UI does not yet expose these controls; this contract describes the target experience rather than claiming they are implemented. The linked capture story still describes type correction after capture, so reconcile that ticket to the PRD's pre-save selection before implementation.
 
 ## Open questions
 
 - **Visual direction:** Owner: user. No aesthetic reference was supplied; the companion DESIGN.md records shipped CSS only. Revisit before a styled refresh or new visual tokens.
-- **Navigation:** Owner: user. This UX pass preserves the current page map; revisit before implementation if a broader IA change is wanted.
-- **Tags and lists:** Owner: Product, per PRD. E01-OQ-09 through E01-OQ-13 remain out of the built journeys until the corresponding product questions are settled.
+- [ASSUMPTION: The type suggestion updates as draft text changes until the student manually changes it; that override remains selected for the draft, and clearing the text resets it to Note.]
+- [ASSUMPTION: Tags and list membership are assigned after capture through Edit item, and Lists is a main-navigation destination. Confirm these interaction placements before implementation.]
+- **Implementation handoff:** Owner: Product/Engineering. The linked capture story and current app predate the final type-before-save, tag, and list decisions; align their implementation criteria with this contract and PRD E01-FR-01–02, E01-FR-06–08.
