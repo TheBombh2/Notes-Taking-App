@@ -3,6 +3,16 @@
 {% block content %}
   <h1>Inbox</h1>
   {% include "organizer/partials/capture_form.html" %}
+  <section class="filter-panel" aria-labelledby="filter-heading">
+    <h2 id="filter-heading">Filter by tags</h2>
+    <form method="get" class="filter-form">
+      <label for="{{ tag_form.tags.id_for_label }}">Choose one or more tags</label>
+      {{ tag_form.tags }}
+      {{ tag_form.tags.errors }}
+      <button type="submit">Apply filters</button>
+      {% if filter_submitted %}<a href="{% url 'organizer:inbox' %}">Clear filters</a>{% endif %}
+    </form>
+  </section>
   <h2>Captured items</h2>
   {% include "organizer/partials/entry_list.html" %}
 {% endblock %}

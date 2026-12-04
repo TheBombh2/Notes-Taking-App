@@ -4,7 +4,7 @@ from django import forms
 from django.utils import timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from organizer.models import Entry, ReminderSchedule
+from organizer.models import Entry, OrganizerList, ReminderSchedule, Tag
 from organizer.services.classification import suggest_kind
 from organizer.services.reminders import MAX_LEAD_SECONDS, MIN_LEAD_SECONDS
 
@@ -34,6 +34,18 @@ class QuickCaptureForm(forms.Form):
 
 
 class EntryEditForm(forms.ModelForm):
+    tags = forms.ModelMultipleChoiceField(
+        queryset=Tag.objects.order_by("name"),
+        required=False,
+        widget=forms.SelectMultiple,
+        label="Tags",
+    )
+    organizer_list = forms.ModelChoiceField(
+        queryset=OrganizerList.objects.order_by("name"),
+        required=False,
+        empty_label="No list",
+        label="List",
+    )
     due_local = forms.DateTimeField(
         required=False,
         input_formats=["%Y-%m-%dT%H:%M"],
@@ -57,7 +69,7 @@ class EntryEditForm(forms.ModelForm):
 
     class Meta:
         model = Entry
-        fields = ["body", "kind"]
+        fields = ["body", "kind", "tags", "organizer_list"]
         widgets = {
             "body": forms.Textarea(attrs={"rows": 3}),
             "kind": forms.Select(),
@@ -65,12 +77,30 @@ class EntryEditForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        timezone_name = self.initial.get("timezone_name") or timezone.get_current_timezone_name()
+        try:
+            local_timezone = ZoneInfo(timezone_name)
+        except (ZoneInfoNotFoundError, ValueError):
+            local_timezone = timezone.get_current_timezone()
+        if self.instance.due_at:
+            self.initial.setdefault(
+                "due_local",
+                timezone.localtime(self.instance.due_at, local_timezone).strftime(
+                    "%Y-%m-%dT%H:%M"
+                ),
+            )
         try:
             schedule = self.instance.reminder_schedule
         except ReminderSchedule.DoesNotExist:
             schedule = None
         if schedule:
             self.initial["lead_minutes"] = schedule.lead_seconds // 60
+            self.initial.setdefault(
+                "appointment_local",
+                timezone.localtime(schedule.appointment_at, local_timezone).strftime(
+                    "%Y-%m-%dT%H:%M"
+                ),
+            )
 
     def clean(self):
         cleaned = super().clean()
@@ -86,11 +116,19 @@ class EntryEditForm(forms.ModelForm):
                     self.add_error("timezone_name", "Select a valid local timezone.")
                 else:
                     wall_time = due.replace(tzinfo=None)
-                    aware = wall_time.replace(tzinfo=local_timezone)
-                    if aware.astimezone(datetime_timezone.utc).astimezone(local_timezone).replace(tzinfo=None) != wall_time:
-                        self.add_error("due_local", "This local time does not exist due to a clock change.")
+                    original_due = (
+                        timezone.localtime(self.instance.due_at, local_timezone).replace(tzinfo=None)
+                        if self.instance.due_at
+                        else None
+                    )
+                    if original_due == wall_time:
+                        cleaned["due_at"] = self.instance.due_at
                     else:
-                        cleaned["due_at"] = aware
+                        aware = wall_time.replace(tzinfo=local_timezone)
+                        if aware.astimezone(datetime_timezone.utc).astimezone(local_timezone).replace(tzinfo=None) != wall_time:
+                            self.add_error("due_local", "This local time does not exist due to a clock change.")
+                        else:
+                            cleaned["due_at"] = aware
             else:
                 cleaned["due_at"] = None
         else:
@@ -111,11 +149,23 @@ class EntryEditForm(forms.ModelForm):
                     self.add_error("timezone_name", "Select a valid local timezone.")
                 else:
                     wall_time = appointment.replace(tzinfo=None)
-                    aware = wall_time.replace(tzinfo=local_timezone)
-                    if aware.astimezone(datetime_timezone.utc).astimezone(local_timezone).replace(tzinfo=None) != wall_time:
-                        self.add_error("appointment_local", "This local time does not exist due to a clock change.")
+                    try:
+                        original_schedule = self.instance.reminder_schedule
+                    except ReminderSchedule.DoesNotExist:
+                        original_schedule = None
+                    original_appointment = (
+                        timezone.localtime(original_schedule.appointment_at, local_timezone).replace(tzinfo=None)
+                        if original_schedule
+                        else None
+                    )
+                    if original_appointment == wall_time:
+                        cleaned["appointment_at"] = original_schedule.appointment_at
                     else:
-                        cleaned["appointment_at"] = aware
+                        aware = wall_time.replace(tzinfo=local_timezone)
+                        if aware.astimezone(datetime_timezone.utc).astimezone(local_timezone).replace(tzinfo=None) != wall_time:
+                            self.add_error("appointment_local", "This local time does not exist due to a clock change.")
+                        else:
+                            cleaned["appointment_at"] = aware
         return cleaned
 
 
@@ -133,3 +183,28 @@ class PushSubscriptionForm(forms.Form):
         if cleaned.get("enabled") and not cleaned.get("auth"):
             self.add_error("auth", "Subscription keys are required.")
         return cleaned
+
+
+class ListNameForm(forms.ModelForm):
+    class Meta:
+        model = OrganizerList
+        fields = ["name"]
+        widgets = {
+            "name": forms.TextInput(attrs={"maxlength": 100}),
+        }
+
+    def clean_name(self):
+        name = self.cleaned_data["name"].strip()
+        if OrganizerList.objects.filter(name__iexact=name).exists():
+            raise forms.ValidationError("A list with this name already exists.")
+        return name
+
+
+class TagFilterForm(forms.Form):
+    tags = forms.ModelMultipleChoiceField(
+        queryset=Tag.objects.order_by("name"),
+        to_field_name="slug",
+        required=False,
+        widget=forms.SelectMultiple,
+        label="Filter by tags",
+    )
