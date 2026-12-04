@@ -5,7 +5,7 @@ from urllib.parse import unquote
 
 from django.conf import settings
 from django.contrib import messages
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -14,7 +14,6 @@ from django.views.decorators.http import require_http_methods, require_POST
 from organizer.forms import EntryEditForm, PushSubscriptionForm, QuickCaptureForm
 from organizer.models import Entry, PushSubscription, ReminderSchedule
 from organizer.queries import inbox_entries, today_entries, upcoming_entries
-from organizer.services.classification import suggest_kind
 from organizer.services.reminders import reconcile_schedule
 
 
@@ -50,7 +49,12 @@ def inbox(request):
     return render(
         request,
         "organizer/inbox.html",
-        {"capture_form": QuickCaptureForm(), "entries": inbox_entries()},
+        {
+            "capture_form": QuickCaptureForm(
+                initial={"kind": Entry.Kind.NOTE}
+            ),
+            "entries": inbox_entries(),
+        },
     )
 
 
@@ -64,10 +68,23 @@ def capture(request):
             {"capture_form": form, "entries": inbox_entries()},
             status=400,
         )
-    entry = Entry.objects.create(
-        body=form.cleaned_data["body"],
-        kind=suggest_kind(form.cleaned_data["body"]),
-    )
+    try:
+        with transaction.atomic():
+            entry = Entry.objects.create(
+                body=form.cleaned_data["body"],
+                kind=form.cleaned_data["kind"],
+            )
+    except DatabaseError:
+        form.add_error(
+            None,
+            "We couldn't save this item. Your text and selected type are still here; please try again.",
+        )
+        return render(
+            request,
+            "organizer/inbox.html",
+            {"capture_form": form, "entries": inbox_entries()},
+            status=503,
+        )
     messages.success(request, f"Captured as {entry.get_kind_display()}.")
     return redirect("organizer:inbox")
 

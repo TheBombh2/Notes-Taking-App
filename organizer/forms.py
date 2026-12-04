@@ -5,6 +5,7 @@ from django.utils import timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from organizer.models import Entry, ReminderSchedule
+from organizer.services.classification import suggest_kind
 from organizer.services.reminders import MAX_LEAD_SECONDS, MIN_LEAD_SECONDS
 
 
@@ -16,6 +17,20 @@ class QuickCaptureForm(forms.Form):
             attrs={"rows": 2, "placeholder": "Capture a thought, task, or reminder"}
         ),
     )
+    kind = forms.ChoiceField(
+        choices=Entry.Kind.choices,
+        required=False,
+        initial=Entry.Kind.NOTE,
+        label="Type",
+    )
+    kind_overridden = forms.BooleanField(required=False, widget=forms.HiddenInput())
+
+    def clean(self):
+        cleaned = super().clean()
+        body = cleaned.get("body")
+        if body and not cleaned.get("kind_overridden"):
+            cleaned["kind"] = suggest_kind(body)
+        return cleaned
 
 
 class EntryEditForm(forms.ModelForm):

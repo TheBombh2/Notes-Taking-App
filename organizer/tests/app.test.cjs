@@ -49,6 +49,55 @@ function initializePage(initialCookie, deviceZone) {
   return { cookie, reloads };
 }
 
+function initializeCaptureForm() {
+  let ready;
+  const createControl = (value) => {
+    const listeners = {};
+    return {
+      value,
+      addEventListener(name, handler) {
+        listeners[name] = handler;
+      },
+      dispatch(name) {
+        listeners[name]();
+      },
+    };
+  };
+  const body = createControl("");
+  const kind = createControl("note");
+  const overridden = createControl("");
+  const form = {
+    querySelector(selector) {
+      if (selector === 'textarea[name="body"]') return body;
+      if (selector === 'select[name="kind"]') return kind;
+      if (selector === 'input[name="kind_overridden"]') return overridden;
+      return null;
+    },
+  };
+  const document = {
+    cookie: "device_timezone=UTC",
+    addEventListener(name, callback) {
+      if (name === "DOMContentLoaded") ready = callback;
+    },
+    querySelector() {
+      return null;
+    },
+    querySelectorAll(selector) {
+      return selector === "[data-capture-form]" ? [form] : [];
+    },
+  };
+  const window = { location: { pathname: "/", reload() {} } };
+  const Intl = {
+    DateTimeFormat() {
+      return { resolvedOptions: () => ({ timeZone: "UTC" }) };
+    },
+  };
+
+  vm.runInNewContext(source, { document, window, Intl });
+  ready();
+  return { body, kind, overridden };
+}
+
 test("Today refreshes grouping when the device timezone cookie is stale", () => {
   const page = initializePage(
     "device_timezone=America%2FNew_York",
@@ -66,6 +115,39 @@ test("Today does not reload when the device timezone cookie already matches", ()
   );
 
   assert.equal(page.reloads, 0);
+});
+
+test("capture suggestion follows text and resets when the draft is cleared", () => {
+  const capture = initializeCaptureForm();
+
+  capture.body.value = "Prepare notes; remind me tomorrow";
+  capture.body.dispatch("input");
+  assert.equal(capture.kind.value, "reminder");
+
+  capture.body.value = "TODO: email professor";
+  capture.body.dispatch("input");
+  assert.equal(capture.kind.value, "task");
+
+  capture.body.value = "";
+  capture.body.dispatch("input");
+  assert.equal(capture.kind.value, "note");
+  assert.equal(capture.overridden.value, "");
+});
+
+test("capture suggestion preserves a manual type override while editing", () => {
+  const capture = initializeCaptureForm();
+
+  capture.body.value = "Prepare notes";
+  capture.body.dispatch("input");
+  assert.equal(capture.kind.value, "task");
+
+  capture.kind.value = "note";
+  capture.kind.dispatch("change");
+  capture.body.value = "Remind me to call Sam";
+  capture.body.dispatch("input");
+
+  assert.equal(capture.kind.value, "note");
+  assert.equal(capture.overridden.value, "true");
 });
 
 test("push subscription waits for the service worker to become active", async () => {

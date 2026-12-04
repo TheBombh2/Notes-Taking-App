@@ -17,6 +17,44 @@
       window.location.reload();
       return;
     }
+    document.querySelectorAll("[data-capture-form]").forEach(function (captureForm) {
+      const body = captureForm.querySelector('textarea[name="body"]');
+      const kind = captureForm.querySelector('select[name="kind"]');
+      const overridden = captureForm.querySelector('input[name="kind_overridden"]');
+      if (!body || !kind || !overridden) return;
+
+      let manuallyOverridden = overridden.value === "true";
+      function suggestedKind(text) {
+        const normalized = text.trim().toLowerCase();
+        if (
+          normalized.includes("remind me") ||
+          normalized.includes("don't let me forget") ||
+          normalized.includes("dont let me forget") ||
+          normalized.includes("reminder:")
+        ) return "reminder";
+        if (normalized.startsWith("todo:") || normalized.startsWith("[ ]")) return "task";
+        const firstWord = normalized.match(/^([a-z]+)\b/);
+        if (firstWord && [
+          "call", "email", "finish", "submit", "study", "prepare", "buy",
+          "read", "review", "pay", "schedule", "complete", "write"
+        ].includes(firstWord[1])) return "task";
+        return "note";
+      }
+
+      body.addEventListener("input", function () {
+        if (!body.value.trim()) {
+          manuallyOverridden = false;
+          overridden.value = "";
+          kind.value = "note";
+        } else if (!manuallyOverridden) {
+          kind.value = suggestedKind(body.value);
+        }
+      });
+      kind.addEventListener("change", function () {
+        manuallyOverridden = true;
+        overridden.value = "true";
+      });
+    });
     const form = document.querySelector("[data-appointment-utc]");
     if (form) {
       const zone = form.querySelector('[name="timezone_name"]');
