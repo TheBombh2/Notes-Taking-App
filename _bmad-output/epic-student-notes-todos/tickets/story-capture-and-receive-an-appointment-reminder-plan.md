@@ -86,6 +86,8 @@ context:
 
 - `high` — `patch` — Relative `STATIC_URL` made nested-page static assets resolve under the route, preventing the timezone JavaScript from setting the browser zone; changed it to `/static/` and added a nested edit-page assertion.
 - `medium` — `patch` — App refresh left overdue `SENDING` schedules unmarked when the worker had crashed; it now marks old pending/sending schedules missed and clears claims, with an inbox regression test.
+- `false` — `false` — The review diff spans later stories: Story 3's task completion route and split Today/Upcoming queries were added in `e990bbb`, while Story 1 initially showed upcoming reminders only; the reported Story 1 task-management boundary violation is not present.
+- `medium` — `defer` — One Firefox provider-accepted reminder does not verify the supported-browser matrix or the 99%/60-second target; the acceptance plan records no representative eligible-schedule measurement.
 
 ## Design Notes
 
