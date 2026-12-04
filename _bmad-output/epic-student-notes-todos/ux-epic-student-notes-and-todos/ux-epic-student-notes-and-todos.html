@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="UX contract for the Student notes and todos epic.">
+  <meta name="status" content="final">
+  <meta name="updated" content="2026-12-04">
+  <title>Student notes and todos — UX contract</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.55 system-ui, sans-serif;
+      color: #17212b;
+      background: #f4f6f8;
+      --surface: #fff;
+      --border: #d5dde5;
+      --muted: #526273;
+      --nav: #16324f;
+      --action: #1769aa;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: #14598c; }
+    button { font: inherit; }
+    .shell { max-width: 1040px; margin: auto; padding: 1.25rem; }
+    .masthead { padding: 1.25rem; color: #fff; background: var(--nav); }
+    .masthead p { margin: .25rem 0 0; color: #e8eef4; }
+    h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.2; }
+    h2 { margin: 0 0 .75rem; font-size: 1.35rem; }
+    h3 { margin: 1.25rem 0 .4rem; font-size: 1.05rem; }
+    .eyebrow { margin: 0 0 .3rem; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; }
+    .tabs { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0; }
+    .tabs button { min-height: 44px; padding: .55rem .8rem; color: #17212b; background: var(--surface); border: 1px solid #8797a8; border-radius: .3rem; cursor: pointer; }
+    .tabs button[aria-selected="true"] { color: #fff; background: var(--action); border-color: var(--action); }
+    button:focus-visible, a:focus-visible { outline: 3px solid #d27d18; outline-offset: 2px; }
+    .panel { padding: clamp(1rem, 3vw, 1.5rem); background: var(--surface); border: 1px solid var(--border); border-radius: .6rem; }
+    .panel[hidden] { display: none; }
+    .lead { max-width: 70ch; color: #344252; font-size: 1.1rem; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin: 1rem 0; }
+    .card { padding: 1rem; border: 1px solid var(--border); border-radius: .3rem; background: #f8fafb; }
+    .card h3 { margin-top: 0; }
+    .pill { display: inline-block; padding: .15rem .5rem; border: 1px solid #8797a8; border-radius: 999px; font-size: .85rem; }
+    .muted { color: var(--muted); }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: .65rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: #f1f4f6; }
+    .flow { width: 100%; height: auto; margin: .75rem 0; border: 1px solid var(--border); background: #fbfcfd; }
+    .flow text { font: 15px system-ui, sans-serif; fill: #17212b; }
+    .flow .box { fill: #fff; stroke: #68717b; stroke-width: 1.5; }
+    .flow .arrow { stroke: #374553; stroke-width: 2; marker-end: url(#arrow); }
+    .token-strip { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
+    .swatch { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .4rem; border: 1px solid var(--border); border-radius: .25rem; background: #fff; font-size: .85rem; }
+    .dot { width: 1rem; height: 1rem; border: 1px solid #777; border-radius: 50%; }
+    .callout { padding: .8rem; border-left: 4px solid #68717b; background: #f1f4f6; }
+    footer { padding: 1rem 0; color: var(--muted); font-size: .9rem; }
+    @media (max-width: 640px) {
+      .shell { padding: .65rem; }
+      .grid { grid-template-columns: 1fr; }
+      table { min-width: 650px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell">
+      <p class="eyebrow">Epic UX contract · Student notes and todos</p>
+      <h1>Capture quickly. Find what matters next.</h1>
+      <p>Finalized behavioral contract · Lo-fi-first direction · Visual tokens remain provisional</p>
+    </div>
+  </header>
+  <main class="shell">
+    <nav class="tabs" role="tablist" aria-label="UX contract sections">
+      <button id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="overview">Overview</button>
+      <button id="tab-flows" type="button" role="tab" aria-selected="false" aria-controls="flows">Key flows</button>
+      <button id="tab-states" type="button" role="tab" aria-selected="false" aria-controls="states">States</button>
+      <button id="tab-components" type="button" role="tab" aria-selected="false" aria-controls="components">Components</button>
+      <button id="tab-decisions" type="button" role="tab" aria-selected="false" aria-controls="decisions">Open decisions</button>
+    </nav>
+
+    <section id="overview" class="panel" role="tabpanel" aria-labelledby="tab-overview">
+      <p class="eyebrow">Purpose and scope</p>
+      <h2>One local place to capture and act</h2>
+      <p class="lead">Students capture notes, tasks, and appointment reminders in one place, then find actionable items with less sorting. Capture accepts the thought before asking for type or timing details. Reminder delivery is conditional; the in-app reminder remains the source of truth.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Surfaces</h3>
+          <p>Today/Upcoming · Inbox · Edit item · Notification settings</p>
+          <p class="muted">Django-rendered responsive web app; local single-student use; no login.</p>
+        </article>
+        <article class="card">
+          <h3>Design posture</h3>
+          <p>Lo-fi flows first, as requested. The current CSS is recorded as a baseline only; no new brand direction was supplied.</p>
+          <p><a href="./wireframes/lofi-flow-board.html">Open the interactive lo-fi wireframe</a></p>
+        </article>
+      </div>
+      <h3>Requirement map</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Requirement</th><th>Designed surface</th><th>Expected outcome</th></tr></thead>
+          <tbody>
+            <tr><td>R1 · E01-FR-01</td><td>Today / Inbox</td><td>Capture first; saved item appears in Inbox.</td></tr>
+            <tr><td>R2 · E01-FR-02</td><td>Inbox / Edit</td><td>Deterministic suggestion remains correctable and never blocks capture.</td></tr>
+            <tr><td>R3 · E01-FR-04–05</td><td>Edit / Inbox / Notifications</td><td>Local appointment and lead are visible; unavailable delivery is explained and never sent stale.</td></tr>
+            <tr><td>R4 · E01-FR-03</td><td>Today / Upcoming</td><td>Current and later actions are grouped; completed tasks leave active views.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="callout">Tags and lists (E01-FR-06–08) are deferred: product decisions E01-OQ-09–13 are still open, so this contract does not invent their controls.</p>
+      <h3>Observed visual baseline — not approved as a brand</h3>
+      <div class="token-strip" aria-label="Current CSS colors">
+        <span class="swatch"><span class="dot" style="background:#f4f6f8"></span>Canvas</span>
+        <span class="swatch"><span class="dot" style="background:#16324f"></span>Navigation</span>
+        <span class="swatch"><span class="dot" style="background:#1769aa"></span>Action</span>
+        <span class="swatch"><span class="dot" style="background:#d5dde5"></span>Border</span>
+      </div>
+    </section>
+
+    <section id="flows" class="panel" role="tabpanel" aria-labelledby="tab-flows" hidden>
+      <p class="eyebrow">Across screens</p>
+      <h2>Core paths</h2>
+      <svg class="flow" viewBox="0 0 900 190" role="img" aria-labelledby="flow-title flow-desc">
+        <title id="flow-title">Capture and reminder path</title>
+        <desc id="flow-desc">Student captures from Today or Inbox, finds the item in Inbox, edits reminder timing if needed, and sees its delivery state.</desc>
+        <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#374553"></path></marker></defs>
+        <rect class="box" x="24" y="58" width="170" height="70" rx="6"></rect>
+        <text x="109" y="88" text-anchor="middle">Today or Inbox</text><text x="109" y="110" text-anchor="middle">Quick capture</text>
+        <line class="arrow" x1="194" y1="93" x2="260" y2="93"></line>
+        <rect class="box" x="264" y="58" width="170" height="70" rx="6"></rect>
+        <text x="349" y="88" text-anchor="middle">Saved item</text><text x="349" y="110" text-anchor="middle">type visible</text>
+        <line class="arrow" x1="434" y1="93" x2="500" y2="93"></line>
+        <rect class="box" x="504" y="58" width="170" height="70" rx="6"></rect>
+        <text x="589" y="88" text-anchor="middle">Edit when needed</text><text x="589" y="110" text-anchor="middle">type / timing</text>
+        <line class="arrow" x1="674" y1="93" x2="740" y2="93"></line>
+        <rect class="box" x="744" y="58" width="132" height="70" rx="6"></rect>
+        <text x="810" y="88" text-anchor="middle">Visible state</text><text x="810" y="110" text-anchor="middle">or recovery</text>
+      </svg>
+      <div class="grid">
+        <article class="card">
+          <h3>Capture and find</h3>
+          <ol><li>Enter content before choosing a type or timing.</li><li>Save; find the item in Inbox with its deterministic type.</li><li>Correct the type if needed; it remains visible after reopening.</li></ol>
+          <p><strong>Climax:</strong> the thought is safely captured and its saved type is visible.</p>
+          <p><strong>Recovery:</strong> invalid content remains available; an uncertain suggestion never blocks capture.</p>
+        </article>
+        <article class="card">
+          <h3>Set an appointment reminder</h3>
+          <ol><li>Capture a reminder and open Edit.</li><li>Set device-local appointment time and a 5-minute-to-30-day lead.</li><li>Save; a supported notification click returns to the reminder.</li></ol>
+          <p><strong>Climax:</strong> appointment, lead, and schedule state are visible.</p>
+          <p><strong>Recovery:</strong> unavailable delivery keeps the reminder visible; no stale push is sent.</p>
+        </article>
+        <article class="card">
+          <h3>Review and complete</h3>
+          <ol><li>Open Today and Upcoming.</li><li>Review undated/current and later-dated actions.</li><li>Complete a task; it leaves active views and remains saved.</li></ol>
+          <p><strong>Climax:</strong> the task is no longer active and remains completed when revisited.</p>
+          <p><strong>Recovery:</strong> failed saves leave the task visible and explain it was not completed.</p>
+        </article>
+        <article class="card">
+          <h3>Recover notification access</h3>
+          <ol><li>Open Notification settings and inspect this browser's status.</li><li>Choose Enable before permission is requested.</li><li>Renew explicitly after a denial or expired subscription.</li></ol>
+          <p><strong>Climax:</strong> delivery state is clear while the in-app reminder stays available.</p>
+          <p><strong>Recovery:</strong> explain the issue; never describe unavailable delivery as active.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="states" class="panel" role="tabpanel" aria-labelledby="tab-states" hidden>
+      <p class="eyebrow">No happy-path-only screens</p>
+      <h2>Surface state coverage</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Surface</th><th>Empty / cold</th><th>Focus</th><th>Error / recovery</th><th>Offline / permission</th></tr></thead>
+          <tbody>
+            <tr><td>Today and Upcoming</td><td>Server-rendered page; empty section says what is empty and keeps capture visible.</td><td>Capture → Today → Upcoming, with visible focus.</td><td>State capture/completion failures; do not remove a task before save.</td><td>No offline page promise; missed reminders appear next run, without stale push.</td></tr>
+            <tr><td>Inbox</td><td>Clear empty message and capture path.</td><td>Capture before item rows; actions keyboard reachable.</td><td>Preserve content and link validation to field.</td><td>Keep reminders visible; suppress stale payloads.</td></tr>
+            <tr><td>Edit item</td><td>Load saved values; task/reminder fields are conditional.</td><td>Body → type → timing → Save → Cancel.</td><td>Preserve values and existing valid schedule; report save failure.</td><td>Do not claim unsaved changes; missed state appears on next run.</td></tr>
+            <tr><td>Notification settings</td><td>Show current status and pending progress.</td><td>Status → Enable → Disable.</td><td>Explain permission, subscription, or network error; offer retry.</td><td>Denied, unsupported, or expired states say reminders remain in-app.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="callout">A changed reminder schedule recalculates its single notification; unchanged edits do not duplicate it. A past send time becomes missed. The 5-minute and 30-day lead bounds are inclusive.</p>
+    </section>
+
+    <section id="components" class="panel" role="tabpanel" aria-labelledby="tab-components" hidden>
+      <p class="eyebrow">Behavior and visual baseline</p>
+      <h2>Component rules</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Component</th><th>Behavior</th><th>Observed visual baseline</th></tr></thead>
+          <tbody>
+            <tr><td>Quick capture</td><td>Accept text before type/timing; shared path on Today and Inbox.</td><td>White card, border, medium radius, 1rem padding.</td></tr>
+            <tr><td>Type suggestion</td><td>Deterministic and correctable; never blocks capture.</td><td>Current type label uses blue text.</td></tr>
+            <tr><td>Item row</td><td>Show kind, relevant time/state, and available actions.</td><td>White surface, border, medium radius.</td></tr>
+            <tr><td>Reminder timing</td><td>Device-local appointment; 5-minute to 30-day lead; one idempotent schedule.</td><td>Current full-width browser-native form controls.</td></tr>
+            <tr><td>Task timing</td><td>Optional due date/time; completion leaves active views.</td><td>Same current form-control treatment.</td></tr>
+            <tr><td>Notification status</td><td>Separate state from explicit Enable/Disable; errors never look successful.</td><td>Current status text and neutral hint; no new brand styling prescribed.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">The companion <a href="./DESIGN.md">DESIGN.md</a> records tokens observed in the shipped stylesheet, not a user-approved visual direction. The <a href="./EXPERIENCE.md">experience contract</a> governs behavior.</p>
+    </section>
+
+    <section id="decisions" class="panel" role="tabpanel" aria-labelledby="tab-decisions" hidden>
+      <p class="eyebrow">Deferred, not silently decided</p>
+      <h2>Open decisions</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Visual direction</h3>
+          <p>No aesthetic reference was supplied. Current blue CSS is only a provisional baseline.</p>
+          <p><strong>Owner:</strong> User · <strong>Revisit:</strong> before a styled refresh or new tokens.</p>
+        </article>
+        <article class="card">
+          <h3>Navigation</h3>
+          <p>This draft preserves Today, Inbox, Edit, and Notification settings.</p>
+          <p><strong>Owner:</strong> User · <strong>Revisit:</strong> before implementation if broader IA change is desired.</p>
+        </article>
+        <article class="card">
+          <h3>Tags and lists</h3>
+          <p>Tag eligibility/set/multiplicity and list membership rules remain unresolved (E01-OQ-09–13).</p>
+          <p><strong>Owner:</strong> Product · <strong>Revisit:</strong> after those product questions are settled.</p>
+        </article>
+      </div>
+      <p class="muted">Formal WCAG conformance and numeric contrast targets were not requested and are not claimed.</p>
+    </section>
+
+    <footer>
+      <a href="./ux-epic-student-notes-and-todos.md">UX map</a> ·
+      <a href="./EXPERIENCE.md">Experience contract</a> ·
+      <a href="./DESIGN.md">Observed design tokens</a> ·
+      <a href="./wireframes/lofi-flow-board.html">Interactive lo-fi wireframe</a>
+    </footer>
+  </main>
+  <script>
+    (function () {
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+      function activate(tab) {
+        tabs.forEach(function (item) {
+          const selected = item === tab;
+          item.setAttribute("aria-selected", String(selected));
+          item.tabIndex = selected ? 0 : -1;
+        });
+        panels.forEach(function (panel) {
+          panel.hidden = panel.id !== tab.getAttribute("aria-controls");
+        });
+      }
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener("click", function () { activate(tab); });
+        tab.addEventListener("keydown", function (event) {
+          if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+          event.preventDefault();
+          const offset = event.key === "ArrowRight" ? 1 : -1;
+          const next = tabs[(index + offset + tabs.length) % tabs.length];
+          activate(next);
+          next.focus();
+        });
+      });
+      tabs.forEach(function (tab, index) { tab.tabIndex = index === 0 ? 0 : -1; });
+    })();
+  </script>
+</body>
+</html>

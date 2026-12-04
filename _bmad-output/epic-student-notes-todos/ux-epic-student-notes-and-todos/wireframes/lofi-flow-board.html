@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student notes and todos — lo-fi UX flows</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: #20252b;
+      background: #f1f2f3;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 1rem; }
+    button, textarea, input, select { font: inherit; }
+    button, a { cursor: pointer; }
+    .board { max-width: 1000px; margin: auto; }
+    .toolbar, .frame-head, .nav, .actions, .row, .capture-actions {
+      display: flex; align-items: center; gap: .75rem;
+    }
+    .toolbar { justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; }
+    .switches { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .switches button, .button, .link-button {
+      min-height: 44px; padding: .55rem .8rem; color: inherit;
+      border: 1px solid #68717b; border-radius: 4px; background: #fff;
+    }
+    .switches button[aria-pressed="true"], .button.primary {
+      color: #fff; background: #374553; border-color: #374553;
+    }
+    .frame { background: white; border: 1px solid #68717b; }
+    .frame-head { justify-content: space-between; padding: 1rem; border-bottom: 1px solid #aeb5bc; }
+    .brand { font-weight: 700; }
+    .nav { flex-wrap: wrap; }
+    .nav button { min-height: 44px; padding: .4rem .6rem; color: inherit; border: 0; background: transparent; text-decoration: underline; }
+    main { max-width: 760px; margin: 2rem auto; padding: 0 1rem 2rem; }
+    h1 { margin: 0 0 .25rem; font-size: 1.65rem; }
+    h2 { margin: 1.5rem 0 .5rem; font-size: 1.15rem; }
+    p { margin: .4rem 0; }
+    .muted { color: #49535d; }
+    .block { margin: 1rem 0; padding: 1rem; border: 1px dashed #68717b; }
+    textarea, input, select { display: block; width: 100%; min-height: 44px; margin: .35rem 0 .75rem; padding: .6rem; border: 1px solid #68717b; border-radius: 3px; background: white; color: inherit; }
+    textarea { min-height: 88px; resize: vertical; }
+    .capture-actions, .actions { justify-content: space-between; flex-wrap: wrap; }
+    .row { align-items: flex-start; justify-content: space-between; padding: .85rem 0; border-top: 1px solid #aeb5bc; }
+    .row-body { min-width: 0; }
+    .tag { display: inline-block; padding: .1rem .4rem; border: 1px solid #68717b; font-size: .85rem; }
+    .callout { padding: .75rem; border-left: 4px solid #68717b; background: #f1f2f3; }
+    .error { color: #7d1717; }
+    .state-toolbar { margin: 0 0 1rem; }
+    .state-toolbar button { min-height: 44px; margin: .25rem .25rem .25rem 0; padding: .45rem .65rem; border: 1px solid #68717b; border-radius: 4px; background: #fff; color: inherit; }
+    .hidden { display: none; }
+    .status { min-height: 1.5rem; }
+    @media (max-width: 620px) {
+      body { padding: .5rem; }
+      .frame-head { align-items: flex-start; flex-direction: column; }
+      main { margin: 1.25rem auto; padding: 0 .75rem 1.5rem; }
+      .row { flex-direction: column; }
+      .row .actions { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <header class="toolbar">
+      <div>
+        <strong>Lo-fi flow exploration</strong>
+        <div class="muted">Choose a surface to walk through. Structure only; visual style is undecided.</div>
+      </div>
+      <div class="switches" role="group" aria-label="Preview a screen">
+        <button type="button" data-screen="today" aria-pressed="true">Today</button>
+        <button type="button" data-screen="inbox" aria-pressed="false">Inbox</button>
+        <button type="button" data-screen="edit" aria-pressed="false">Edit reminder</button>
+        <button type="button" data-screen="settings" aria-pressed="false">Notifications</button>
+      </div>
+    </header>
+    <div class="state-toolbar" role="group" aria-label="Preview an edge state">
+      <span class="muted">Try a state:</span>
+      <button type="button" data-preview="empty-inbox">Empty inbox</button>
+      <button type="button" data-preview="empty-today">Empty Today</button>
+      <button type="button" data-preview="capture-error">Capture error</button>
+      <button type="button" data-preview="missed">Missed reminder</button>
+      <button type="button" data-preview="permission">Permission denied</button>
+      <button type="button" data-preview="pending">Request pending</button>
+      <button type="button" data-preview="default">Clear state</button>
+    </div>
+    <section class="frame" aria-label="Application wireframe">
+      <div class="frame-head">
+        <div class="brand">Notes &amp; todos</div>
+        <nav class="nav" aria-label="Main navigation">
+          <button type="button" data-screen="today">Today</button>
+          <button type="button" data-screen="inbox">Inbox</button>
+          <button type="button" data-screen="settings">Notifications</button>
+        </nav>
+      </div>
+      <main>
+        <section data-panel="today">
+          <h1>Today and upcoming</h1>
+          <p class="muted">Capture first; decide what needs timing afterward.</p>
+          <div class="block">
+            <h2>Quick capture</h2>
+            <label for="capture-today">A thought, task, or reminder</label>
+            <textarea id="capture-today" placeholder="Write it down…"></textarea>
+            <div class="capture-actions">
+              <span class="muted">No type or appointment fields before capture</span>
+              <button class="button primary" type="button" data-add>Save to inbox</button>
+            </div>
+          </div>
+          <p class="status muted" role="status" aria-live="polite"></p>
+          <p class="callout hidden" data-state-note="capture-error" role="alert">Enter something before saving. The capture field remains available.</p>
+          <p class="callout hidden" data-state-note="empty-today">Nothing needs attention today. Your captured items remain in the Inbox.</p>
+          <h2>Today</h2>
+          <div class="row today-row"><div class="row-body"><span class="tag">Task</span><p>Submit the lab report</p><span class="muted">Due today</span></div><div class="actions"><button class="link-button" type="button" data-complete>Complete</button><button class="link-button" type="button" data-screen="edit">Edit</button></div></div>
+          <h2>Upcoming</h2>
+          <div class="row upcoming-row"><div class="row-body"><span class="tag">Reminder</span><p>Meet academic advisor</p><span class="muted">Appointment · tomorrow, 10:30</span></div><div class="actions"><button class="link-button" type="button" data-screen="edit">Edit</button></div></div>
+        </section>
+        <section data-panel="inbox" class="hidden">
+          <h1>Inbox</h1>
+          <div class="block">
+            <h2>Quick capture</h2>
+            <label for="capture-inbox">A thought, task, or reminder</label>
+            <textarea id="capture-inbox" placeholder="Write it down…"></textarea>
+            <div class="capture-actions"><span class="muted">Saved content appears in this list</span><button class="button primary" type="button" data-add>Save to inbox</button></div>
+          </div>
+          <p class="status muted" role="status" aria-live="polite"></p>
+          <p class="callout hidden" data-state-note="capture-error" role="alert">Enter something before saving. The capture field remains available.</p>
+          <h2>Captured items</h2>
+          <p class="callout hidden" data-state-note="empty-inbox">Nothing in your inbox yet. Capture something above.</p>
+          <div class="row sample-inbox-row"><div class="row-body"><span class="tag">Note</span><p>Ask about the research group</p></div><div class="actions"><button class="link-button" type="button" data-screen="edit">Edit</button><button class="link-button" type="button">Delete</button></div></div>
+          <div class="row sample-inbox-row"><div class="row-body"><span class="tag">Reminder</span><p>Meet academic advisor</p><span class="muted" data-schedule-state>Scheduled · tomorrow, 10:30</span><p class="callout hidden" data-state-note="missed">This reminder was missed; it remains here and no stale notification will be sent.</p></div><div class="actions"><button class="link-button" type="button" data-screen="edit">Edit</button><button class="link-button" type="button">Delete</button></div></div>
+          <div class="row sample-inbox-row"><div class="row-body"><span class="tag">Task</span><p>Submit the lab report</p></div><div class="actions"><button class="link-button" type="button" data-complete>Complete</button><button class="link-button" type="button" data-screen="edit">Edit</button></div></div>
+        </section>
+        <section data-panel="edit" class="hidden">
+          <h1>Edit item</h1>
+          <p class="muted">Type changes reveal only the timing fields that apply.</p>
+          <div class="block">
+            <label for="edit-body">Reminder or item</label>
+            <textarea id="edit-body">Meet academic advisor</textarea>
+            <label for="edit-kind">Type</label>
+            <select id="edit-kind"><option>Reminder</option><option>Task</option><option>Note</option></select>
+            <div data-reminder-fields>
+              <label for="appointment">Appointment date and time</label>
+              <input id="appointment" type="datetime-local" value="2026-12-05T10:30">
+              <label for="lead">Remind me this many minutes before</label>
+              <input id="lead" type="number" min="5" max="43200" value="60">
+              <p class="muted">Choose from 5 minutes to 30 days before.</p>
+            </div>
+            <div data-task-fields class="hidden">
+              <label for="due">Task due date and time (optional)</label>
+              <input id="due" type="datetime-local">
+            </div>
+            <div class="actions"><button class="button primary" type="button" data-save-edit>Save</button><button class="link-button" type="button" data-screen="inbox">Cancel</button></div>
+          </div>
+          <p class="status muted" role="status" aria-live="polite"></p>
+        </section>
+        <section data-panel="settings" class="hidden">
+          <h1>Browser notifications</h1>
+          <p>Permission is requested only after you choose Enable.</p>
+          <div class="block">
+            <p class="callout" data-notification-status role="status" aria-live="polite">Notifications are not enabled.</p>
+            <p class="callout hidden" data-state-note="permission" role="alert">Notifications are blocked by browser permission. Your reminders remain in the Inbox.</p>
+            <p class="callout hidden" data-state-note="pending" role="status" aria-live="polite">Saving this browser's notification settings…</p>
+            <div class="actions"><button class="button primary" type="button" data-enable>Enable notifications</button><button class="link-button" type="button" data-disable>Disable this browser</button></div>
+          </div>
+          <p class="muted">Background delivery needs an awake computer, a running worker, a supported browser, network access, and notification permission. Reminders remain in your inbox if delivery is unavailable.</p>
+        </section>
+      </main>
+    </section>
+  </div>
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll("[data-screen]");
+      const panels = document.querySelectorAll("[data-panel]");
+      function clearPreviewState() {
+        document.querySelectorAll("[data-state-note]").forEach(function (note) { note.classList.add("hidden"); });
+        document.querySelectorAll(".sample-inbox-row, .today-row, .upcoming-row").forEach(function (row) { row.classList.remove("hidden"); });
+        document.querySelectorAll(".status").forEach(function (status) { status.textContent = ""; });
+        document.querySelector("[data-schedule-state]").textContent = "Scheduled · tomorrow, 10:30";
+      }
+      function show(screen, preserveState) {
+        if (!preserveState) clearPreviewState();
+        panels.forEach(function (panel) { panel.classList.toggle("hidden", panel.dataset.panel !== screen); });
+        document.querySelectorAll(".switches [data-screen]").forEach(function (button) {
+          button.setAttribute("aria-pressed", String(button.dataset.screen === screen));
+        });
+      }
+      buttons.forEach(function (button) { button.addEventListener("click", function () { show(button.dataset.screen); }); });
+      document.querySelectorAll("[data-preview]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          const state = button.dataset.preview;
+          const target = state === "empty-inbox" || state === "missed" ? "inbox" :
+            state === "permission" || state === "pending" ? "settings" : "today";
+          show(target, true);
+          clearPreviewState();
+          if (state === "empty-inbox") {
+            document.querySelectorAll(".sample-inbox-row").forEach(function (row) { row.classList.add("hidden"); });
+          }
+          if (state === "empty-today") {
+            document.querySelectorAll(".today-row, .upcoming-row").forEach(function (row) { row.classList.add("hidden"); });
+          }
+          if (state === "missed") document.querySelector("[data-schedule-state]").textContent = "Missed";
+          if (state !== "default") {
+            const note = document.querySelector('[data-state-note="' + state + '"]');
+            if (note) note.classList.remove("hidden");
+          }
+          if (state === "capture-error") document.getElementById("capture-today").focus();
+        });
+      });
+      document.querySelectorAll("[data-add]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          const panel = button.closest("[data-panel]");
+          const field = panel.querySelector("textarea");
+          const status = panel.querySelector(".status");
+          if (!field.value.trim()) { status.textContent = "Enter something to capture first."; field.focus(); return; }
+          status.textContent = "Saved to Inbox · suggested type will be visible there.";
+          field.value = "";
+        });
+      });
+      document.querySelectorAll("[data-complete]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          const row = button.closest(".row");
+          row.querySelector(".row-body").insertAdjacentHTML("beforeend", '<p class="muted">Completed · removed from active items</p>');
+          button.disabled = true;
+        });
+      });
+      const kind = document.getElementById("edit-kind");
+      function updateTiming() {
+        document.querySelector("[data-reminder-fields]").classList.toggle("hidden", kind.value !== "Reminder");
+        document.querySelector("[data-task-fields]").classList.toggle("hidden", kind.value !== "Task");
+      }
+      kind.addEventListener("change", updateTiming);
+      document.querySelector("[data-save-edit]").addEventListener("click", function () {
+        document.querySelector('[data-panel="edit"] .status').textContent = "Saved · appointment shown in device-local time.";
+      });
+      document.querySelector("[data-enable]").addEventListener("click", function () {
+        document.querySelector("[data-notification-status]").textContent = "Preview only: a real browser permission prompt appears after Enable.";
+      });
+      document.querySelector("[data-disable]").addEventListener("click", function () {
+        document.querySelector("[data-notification-status]").textContent = "Notifications are disabled for this browser.";
+      });
+    })();
+  </script>
+</body>
+</html>
