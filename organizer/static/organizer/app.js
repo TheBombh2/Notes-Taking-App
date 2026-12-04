@@ -60,11 +60,13 @@
       const zone = form.querySelector('[name="timezone_name"]');
       const dateField = form.querySelector('[name="appointment_local"]');
       const dueField = form.querySelector('[name="due_local"]');
-      if (zone && !zone.value) zone.value = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-      if (dateField && form.dataset.appointmentUtc && !dateField.value) {
+      const savedTimes = form.dataset.savedTimes === "true";
+      const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+      if (zone && (savedTimes || !zone.value)) zone.value = deviceZone;
+      if (dateField && form.dataset.appointmentUtc && (savedTimes || !dateField.value)) {
         dateField.value = localDateTimeValue(new Date(form.dataset.appointmentUtc));
       }
-      if (dueField && form.dataset.dueUtc && !dueField.value) {
+      if (dueField && form.dataset.dueUtc && (savedTimes || !dueField.value)) {
         dueField.value = localDateTimeValue(new Date(form.dataset.dueUtc));
       }
       const kind = form.querySelector('[name="kind"]');

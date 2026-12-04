@@ -2,13 +2,18 @@
 {% block title %}Edit item · Notes &amp; reminders{% endblock %}
 {% block content %}
   <h1>Edit item</h1>
-  <form method="post" class="stacked" data-appointment-utc="{{ appointment_utc }}" data-due-utc="{% if entry.due_at %}{{ entry.due_at|date:'c' }}{% endif %}">
+  <form method="post" class="stacked" data-appointment-utc="{{ appointment_utc }}" data-due-utc="{% if entry.due_at %}{{ entry.due_at|date:'c' }}{% endif %}" data-saved-times="{% if saved_times %}true{% else %}false{% endif %}">
     {% csrf_token %}
     {{ form.non_field_errors }}
     <label for="{{ form.body.id_for_label }}">Reminder or item</label>
     {{ form.body }}{{ form.body.errors }}
     <label for="{{ form.kind.id_for_label }}">Type</label>
     {{ form.kind }}{{ form.kind.errors }}
+    <label for="{{ form.tags.id_for_label }}">Tags</label>
+    {{ form.tags }}{{ form.tags.errors }}
+    <p class="hint">Choose any number of predefined tags.</p>
+    <label for="{{ form.organizer_list.id_for_label }}">List</label>
+    {{ form.organizer_list }}{{ form.organizer_list.errors }}
     {{ form.timezone_name }}
     <div data-task-fields>
       <label for="{{ form.due_local.id_for_label }}">Task due date and time</label>

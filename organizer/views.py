@@ -11,9 +11,15 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
-from organizer.forms import EntryEditForm, PushSubscriptionForm, QuickCaptureForm
-from organizer.models import Entry, PushSubscription, ReminderSchedule
-from organizer.queries import inbox_entries, today_entries, upcoming_entries
+from organizer.forms import (
+    EntryEditForm,
+    ListNameForm,
+    PushSubscriptionForm,
+    QuickCaptureForm,
+    TagFilterForm,
+)
+from organizer.models import Entry, OrganizerList, PushSubscription, ReminderSchedule
+from organizer.queries import inbox_entries, list_entries, today_entries, upcoming_entries
 from organizer.services.reminders import reconcile_schedule
 
 
@@ -46,6 +52,12 @@ def today(request):
 
 def inbox(request):
     _refresh_overdue()
+    tag_form = TagFilterForm(request.GET if "tags" in request.GET else None)
+    selected_tag_ids = (
+        tag_form.cleaned_data["tags"].values_list("pk", flat=True)
+        if tag_form.is_valid()
+        else ()
+    )
     return render(
         request,
         "organizer/inbox.html",
@@ -53,7 +65,10 @@ def inbox(request):
             "capture_form": QuickCaptureForm(
                 initial={"kind": Entry.Kind.NOTE}
             ),
-            "entries": inbox_entries(),
+            "entries": inbox_entries(selected_tag_ids),
+            "tag_form": tag_form,
+            "filters_active": tag_form.is_valid() and bool(selected_tag_ids),
+            "filter_submitted": "tags" in request.GET,
         },
     )
 
@@ -92,35 +107,95 @@ def capture(request):
 @require_http_methods(["GET", "POST"])
 def edit_entry(request, pk):
     entry = get_object_or_404(Entry.objects.select_related("reminder_schedule"), pk=pk)
+    original_kind = entry.kind
+    original_schedule = getattr(entry, "reminder_schedule", None)
     if request.method == "POST":
         form = EntryEditForm(request.POST, instance=entry)
         if form.is_valid():
-            with transaction.atomic():
-                entry = form.save(commit=False)
-                entry.due_at = form.cleaned_data.get("due_at")
-                entry.save()
-                if entry.kind == Entry.Kind.REMINDER:
-                    reconcile_schedule(
-                        entry,
-                        form.cleaned_data["appointment_at"],
-                        form.cleaned_data["lead_minutes"] * 60,
-                    )
-                else:
-                    reconcile_schedule(entry)
-            messages.success(request, "Item details saved.")
-            return redirect("organizer:inbox")
+            try:
+                with transaction.atomic():
+                    entry = form.save(commit=False)
+                    entry.due_at = form.cleaned_data.get("due_at")
+                    entry.organizer_list = form.cleaned_data["organizer_list"]
+                    entry.save()
+                    form.save_m2m()
+                    if entry.kind == Entry.Kind.REMINDER:
+                        appointment_at = form.cleaned_data["appointment_at"]
+                        lead_seconds = form.cleaned_data["lead_minutes"] * 60
+                        schedule_unchanged = (
+                            original_kind == Entry.Kind.REMINDER
+                            and original_schedule is not None
+                            and original_schedule.appointment_at == appointment_at
+                            and original_schedule.lead_seconds == lead_seconds
+                        )
+                        if not schedule_unchanged:
+                            reconcile_schedule(entry, appointment_at, lead_seconds)
+                    else:
+                        reconcile_schedule(entry)
+            except DatabaseError:
+                entry.refresh_from_db()
+                form.add_error(
+                    None,
+                    "We couldn't save this item. Your changes are still here; please try again.",
+                )
+                schedule = getattr(entry, "reminder_schedule", None)
+                appointment_utc = ""
+            else:
+                messages.success(request, "Item details saved.")
+                return redirect("organizer:inbox")
+        else:
+            schedule = getattr(entry, "reminder_schedule", None)
+            appointment_utc = ""
     else:
-        form = EntryEditForm(instance=entry)
-    schedule = getattr(entry, "reminder_schedule", None)
-    appointment_utc = (
-        schedule.appointment_at.isoformat()
-        if schedule and request.method == "GET"
-        else ""
-    )
+        timezone_name = unquote(request.COOKIES.get("device_timezone", "UTC"))
+        form = EntryEditForm(
+            instance=entry,
+            initial={"timezone_name": timezone_name},
+        )
+        schedule = getattr(entry, "reminder_schedule", None)
+        appointment_utc = schedule.appointment_at.isoformat() if schedule else ""
     return render(
         request,
         "organizer/item_edit.html",
-        {"form": form, "entry": entry, "appointment_utc": appointment_utc},
+        {
+            "form": form,
+            "entry": entry,
+            "appointment_utc": appointment_utc,
+            "saved_times": request.method == "GET",
+        },
+    )
+
+
+@require_http_methods(["GET", "POST"])
+def lists(request):
+    if request.method == "POST":
+        form = ListNameForm(request.POST)
+        if form.is_valid():
+            try:
+                organizer_list = form.save()
+            except DatabaseError:
+                form.add_error(
+                    None,
+                    "We couldn't create this list. Its name is still here; please try again.",
+                )
+            else:
+                messages.success(request, f"Created “{organizer_list.name}”.")
+                return redirect("organizer:list-detail", pk=organizer_list.pk)
+    else:
+        form = ListNameForm()
+    return render(
+        request,
+        "organizer/lists.html",
+        {"form": form, "lists": OrganizerList.objects.all()},
+    )
+
+
+def list_detail(request, pk):
+    organizer_list = get_object_or_404(OrganizerList, pk=pk)
+    return render(
+        request,
+        "organizer/list_detail.html",
+        {"organizer_list": organizer_list, "entries": list_entries(organizer_list)},
     )
 
 

@@ -5,6 +5,14 @@
         <div>
           <span class="kind">{{ entry.get_kind_display }}</span>
           <p>{{ entry.body }}</p>
+          {% if entry.tags.all %}
+            <ul class="tag-list" aria-label="Tags">
+              {% for tag in entry.tags.all %}<li>{{ tag.name }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+          {% if entry.organizer_list %}
+            <p class="status">List: <a href="{% url 'organizer:list-detail' entry.organizer_list.pk %}">{{ entry.organizer_list.name }}</a></p>
+          {% endif %}
           {% if entry.kind == "reminder" and entry.reminder_schedule %}
             <p class="status">
               Appointment: <time data-local-time="{{ entry.reminder_schedule.appointment_at|date:'c' }}">{{ entry.reminder_schedule.appointment_at|date:"D, M j, Y H:i" }}</time>
@@ -33,5 +41,9 @@
     {% endfor %}
   </ul>
 {% else %}
-  <p class="empty">Nothing here yet.</p>
+  {% if filters_active %}
+    <p class="empty">No items match these tags. <a href="{% url 'organizer:inbox' %}">Clear filters</a></p>
+  {% else %}
+    <p class="empty">{{ empty_message|default:"Nothing here yet." }}</p>
+  {% endif %}
 {% endif %}

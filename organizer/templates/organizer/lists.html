@@ -1,0 +1,25 @@
+{% extends "organizer/base.html" %}
+{% block title %}Lists · Notes &amp; reminders{% endblock %}
+{% block content %}
+  <h1>Lists</h1>
+  <section class="list-create" aria-labelledby="create-list-heading">
+    <h2 id="create-list-heading">Create a list</h2>
+    <form method="post" class="stacked">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <label for="{{ form.name.id_for_label }}">List name</label>
+      {{ form.name }}{{ form.name.errors }}
+      <button type="submit">Create list</button>
+    </form>
+  </section>
+  <h2>Your lists</h2>
+  {% if lists %}
+    <ul class="list-index">
+      {% for organizer_list in lists %}
+        <li><a href="{% url 'organizer:list-detail' organizer_list.pk %}">{{ organizer_list.name }}</a></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">You have no lists yet. Create one above, then add saved items through Edit.</p>
+  {% endif %}
+{% endblock %}
