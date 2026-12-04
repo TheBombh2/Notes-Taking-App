@@ -19,6 +19,12 @@ class QuickCaptureForm(forms.Form):
 
 
 class EntryEditForm(forms.ModelForm):
+    due_local = forms.DateTimeField(
+        required=False,
+        input_formats=["%Y-%m-%dT%H:%M"],
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}),
+        label="Task due date and time",
+    )
     appointment_local = forms.DateTimeField(
         required=False,
         input_formats=["%Y-%m-%dT%H:%M"],
@@ -53,6 +59,28 @@ class EntryEditForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
+        kind = cleaned.get("kind")
+        timezone_name = cleaned.get("timezone_name") or timezone.get_current_timezone_name()
+
+        if kind == Entry.Kind.TASK:
+            due = cleaned.get("due_local")
+            if due:
+                try:
+                    local_timezone = ZoneInfo(timezone_name)
+                except (ZoneInfoNotFoundError, ValueError):
+                    self.add_error("timezone_name", "Select a valid local timezone.")
+                else:
+                    wall_time = due.replace(tzinfo=None)
+                    aware = wall_time.replace(tzinfo=local_timezone)
+                    if aware.astimezone(datetime_timezone.utc).astimezone(local_timezone).replace(tzinfo=None) != wall_time:
+                        self.add_error("due_local", "This local time does not exist due to a clock change.")
+                    else:
+                        cleaned["due_at"] = aware
+            else:
+                cleaned["due_at"] = None
+        else:
+            cleaned["due_at"] = None
+
         if cleaned.get("kind") == Entry.Kind.REMINDER:
             appointment = cleaned.get("appointment_local")
             lead_minutes = cleaned.get("lead_minutes")

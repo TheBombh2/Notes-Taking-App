@@ -1,6 +1,7 @@
 import json
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import unquote
 
 from django.conf import settings
 from django.contrib import messages
@@ -12,7 +13,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from organizer.forms import EntryEditForm, PushSubscriptionForm, QuickCaptureForm
 from organizer.models import Entry, PushSubscription, ReminderSchedule
-from organizer.queries import inbox_entries, today_upcoming_entries
+from organizer.queries import inbox_entries, today_entries, upcoming_entries
 from organizer.services.classification import suggest_kind
 from organizer.services.reminders import reconcile_schedule
 
@@ -32,10 +33,15 @@ def _refresh_overdue():
 
 def today(request):
     _refresh_overdue()
+    timezone_name = unquote(request.COOKIES.get("device_timezone", "UTC"))
     return render(
         request,
         "organizer/today.html",
-        {"capture_form": QuickCaptureForm(), "entries": today_upcoming_entries()},
+        {
+            "capture_form": QuickCaptureForm(),
+            "today_entries": today_entries(timezone_name=timezone_name),
+            "upcoming_entries": upcoming_entries(timezone_name=timezone_name),
+        },
     )
 
 
@@ -73,7 +79,9 @@ def edit_entry(request, pk):
         form = EntryEditForm(request.POST, instance=entry)
         if form.is_valid():
             with transaction.atomic():
-                entry = form.save()
+                entry = form.save(commit=False)
+                entry.due_at = form.cleaned_data.get("due_at")
+                entry.save()
                 if entry.kind == Entry.Kind.REMINDER:
                     reconcile_schedule(
                         entry,
@@ -105,6 +113,16 @@ def delete_entry(request, pk):
     entry.delete()
     messages.success(request, "Item deleted.")
     return redirect("organizer:inbox")
+
+
+@require_POST
+def complete_task(request, pk):
+    entry = get_object_or_404(Entry, pk=pk)
+    if entry.kind == Entry.Kind.TASK and entry.completed_at is None:
+        entry.completed_at = timezone.now()
+        entry.save(update_fields=["completed_at", "updated_at"])
+        messages.success(request, "Task completed.")
+    return redirect("organizer:today")
 
 
 def notification_settings(request):

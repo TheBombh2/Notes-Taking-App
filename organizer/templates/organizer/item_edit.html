@@ -2,7 +2,7 @@
 {% block title %}Edit item · Notes &amp; reminders{% endblock %}
 {% block content %}
   <h1>Edit item</h1>
-  <form method="post" class="stacked" data-appointment-utc="{{ appointment_utc }}">
+  <form method="post" class="stacked" data-appointment-utc="{{ appointment_utc }}" data-due-utc="{% if entry.due_at %}{{ entry.due_at|date:'c' }}{% endif %}">
     {% csrf_token %}
     {{ form.non_field_errors }}
     <label for="{{ form.body.id_for_label }}">Reminder or item</label>
@@ -10,6 +10,11 @@
     <label for="{{ form.kind.id_for_label }}">Type</label>
     {{ form.kind }}{{ form.kind.errors }}
     {{ form.timezone_name }}
+    <div data-task-fields>
+      <label for="{{ form.due_local.id_for_label }}">Task due date and time</label>
+      {{ form.due_local }}{{ form.due_local.errors }}
+      <p class="hint">Optional. Leave blank for an undated task.</p>
+    </div>
     <div data-reminder-fields>
       <label for="{{ form.appointment_local.id_for_label }}">Appointment date and time</label>
       {{ form.appointment_local }}{{ form.appointment_local.errors }}

@@ -3,6 +3,8 @@
 {% block content %}
   <h1>Today and upcoming</h1>
   {% include "organizer/partials/capture_form.html" %}
-  <h2>Upcoming reminders</h2>
-  {% include "organizer/partials/entry_list.html" %}
+  <h2>Today</h2>
+  {% include "organizer/partials/entry_list.html" with entries=today_entries %}
+  <h2>Upcoming</h2>
+  {% include "organizer/partials/entry_list.html" with entries=upcoming_entries %}
 {% endblock %}
