@@ -1,7 +1,8 @@
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
-from django.db import transaction
+from django.db import close_old_connections, transaction
 from django.utils import timezone
 
 from organizer.models import PushSubscription, ReminderSchedule
@@ -14,6 +15,7 @@ from organizer.services.web_push import (
 )
 
 RETRY_DELAYS = (3, 6, 12)
+MAX_CONCURRENT_DELIVERIES = 50
 
 
 def recover_abandoned_claims(now=None):
@@ -57,7 +59,7 @@ def _claim_due(now=None):
             )
             .filter(models_next_attempt_due(now))
             .order_by("send_at")
-            .values_list("pk", flat=True)[:50]
+            .values_list("pk", flat=True)[:MAX_CONCURRENT_DELIVERIES]
         )
         for schedule_id in due_ids:
             updated = ReminderSchedule.objects.filter(
@@ -178,5 +180,23 @@ def _deliver(schedule_id, now_provider=timezone.now, sleep=time.sleep, sender=se
 
 
 def dispatch_due(now=None):
-    for schedule_id in _claim_due(now):
-        _deliver(schedule_id)
+    schedule_ids = _claim_due(now)
+    if not schedule_ids:
+        return
+
+    def deliver(schedule_id):
+        close_old_connections()
+        try:
+            _deliver(schedule_id)
+        finally:
+            close_old_connections()
+
+    with ThreadPoolExecutor(
+        max_workers=min(len(schedule_ids), MAX_CONCURRENT_DELIVERIES)
+    ) as executor:
+        futures = [
+            executor.submit(deliver, schedule_id)
+            for schedule_id in schedule_ids
+        ]
+        for future in futures:
+            future.result()
