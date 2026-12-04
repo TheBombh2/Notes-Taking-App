@@ -6,18 +6,33 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    const timezoneCookiePresent = document.cookie.split("; ").some(function (cookie) {
+      return cookie.startsWith("device_timezone=");
+    });
+    document.cookie = "device_timezone=" + encodeURIComponent(deviceZone) + "; path=/; SameSite=Lax";
+    if (!timezoneCookiePresent && window.location.pathname === "/") {
+      window.location.reload();
+      return;
+    }
     const form = document.querySelector("[data-appointment-utc]");
     if (form) {
       const zone = form.querySelector('[name="timezone_name"]');
       const dateField = form.querySelector('[name="appointment_local"]');
+      const dueField = form.querySelector('[name="due_local"]');
       if (zone && !zone.value) zone.value = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
       if (dateField && form.dataset.appointmentUtc && !dateField.value) {
         dateField.value = localDateTimeValue(new Date(form.dataset.appointmentUtc));
       }
+      if (dueField && form.dataset.dueUtc && !dueField.value) {
+        dueField.value = localDateTimeValue(new Date(form.dataset.dueUtc));
+      }
       const kind = form.querySelector('[name="kind"]');
       const timing = form.querySelector("[data-reminder-fields]");
+      const taskTiming = form.querySelector("[data-task-fields]");
       function updateTimingVisibility() {
         if (timing && kind) timing.hidden = kind.value !== "reminder";
+        if (taskTiming && kind) taskTiming.hidden = kind.value !== "task";
       }
       if (kind) {
         kind.addEventListener("change", updateTimingVisibility);

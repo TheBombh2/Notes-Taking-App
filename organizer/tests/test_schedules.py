@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
 
 from django.test import TestCase
 from django.urls import reverse
@@ -7,6 +8,7 @@ from django.utils import timezone as django_timezone
 from organizer.forms import EntryEditForm
 from organizer.models import Entry, ReminderSchedule
 from organizer.services.reminders import reconcile_schedule
+from organizer.queries import today_entries, upcoming_entries
 
 
 class ReminderScheduleTests(TestCase):
@@ -171,3 +173,145 @@ class ReminderScheduleTests(TestCase):
         self.assertContains(response, 'type="datetime-local"')
         self.assertContains(response, 'src="/static/organizer/app.js"')
         self.assertContains(response, schedule.appointment_at.isoformat())
+
+    def test_task_due_time_accepts_blank_and_device_local_value(self):
+        blank = EntryEditForm(
+            {
+                "body": "Study",
+                "kind": Entry.Kind.TASK,
+                "due_local": "",
+                "appointment_local": "",
+                "lead_minutes": "",
+                "timezone_name": "UTC",
+            },
+            instance=Entry.objects.create(body="Study", kind=Entry.Kind.TASK),
+        )
+        self.assertTrue(blank.is_valid(), blank.errors)
+        self.assertIsNone(blank.cleaned_data["due_at"])
+
+        supplied = EntryEditForm(
+            {
+                "body": "Study",
+                "kind": Entry.Kind.TASK,
+                "due_local": "2026-12-05T10:30",
+                "appointment_local": "",
+                "lead_minutes": "",
+                "timezone_name": "America/New_York",
+            },
+            instance=Entry.objects.create(body="Study", kind=Entry.Kind.TASK),
+        )
+        self.assertTrue(supplied.is_valid(), supplied.errors)
+        self.assertEqual(
+            supplied.cleaned_data["due_at"],
+            datetime(2026, 12, 5, 15, 30, tzinfo=timezone.utc),
+        )
+
+    def test_invalid_device_local_task_time_is_rejected(self):
+        form = EntryEditForm(
+            {
+                "body": "Study",
+                "kind": Entry.Kind.TASK,
+                "due_local": "2026-03-08T02:30",
+                "appointment_local": "",
+                "lead_minutes": "",
+                "timezone_name": "America/New_York",
+            },
+            instance=Entry.objects.create(body="Study", kind=Entry.Kind.TASK),
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("due_local", form.errors)
+
+    def test_today_and_upcoming_split_by_device_local_calendar(self):
+        now = datetime(2026, 12, 4, 15, 0, tzinfo=timezone.utc)
+        undated = Entry.objects.create(body="Undated", kind=Entry.Kind.TASK)
+        overdue = Entry.objects.create(
+            body="Overdue",
+            kind=Entry.Kind.TASK,
+            due_at=datetime(2026, 12, 3, 15, 0, tzinfo=timezone.utc),
+        )
+        today_task = Entry.objects.create(
+            body="Today",
+            kind=Entry.Kind.TASK,
+            due_at=datetime(2026, 12, 4, 20, 0, tzinfo=timezone.utc),
+        )
+        future_task = Entry.objects.create(
+            body="Future",
+            kind=Entry.Kind.TASK,
+            due_at=datetime(2026, 12, 6, 15, 0, tzinfo=timezone.utc),
+        )
+        completed = Entry.objects.create(
+            body="Done",
+            kind=Entry.Kind.TASK,
+            due_at=datetime(2026, 12, 4, 16, 0, tzinfo=timezone.utc),
+            completed_at=now,
+        )
+        note = Entry.objects.create(body="A note", kind=Entry.Kind.NOTE)
+
+        today_reminder = Entry.objects.create(
+            body="Today reminder", kind=Entry.Kind.REMINDER
+        )
+        reconcile_schedule(
+            today_reminder,
+            datetime(2026, 12, 4, 20, 0, tzinfo=timezone.utc),
+            900,
+            now=now,
+        )
+        future_reminder = Entry.objects.create(
+            body="Future reminder", kind=Entry.Kind.REMINDER
+        )
+        reconcile_schedule(
+            future_reminder,
+            datetime(2026, 12, 6, 15, 0, tzinfo=timezone.utc),
+            900,
+            now=now,
+        )
+
+        today = set(today_entries(now, "America/New_York").values_list("pk", flat=True))
+        upcoming = set(upcoming_entries(now, "America/New_York").values_list("pk", flat=True))
+        self.assertTrue({undated.pk, overdue.pk, today_task.pk, today_reminder.pk}.issubset(today))
+        self.assertIn(future_task.pk, upcoming)
+        self.assertIn(future_reminder.pk, upcoming)
+        self.assertNotIn(completed.pk, today)
+        self.assertNotIn(completed.pk, upcoming)
+        self.assertNotIn(note.pk, today)
+        self.assertNotIn(note.pk, upcoming)
+
+    def test_completion_persists_and_omits_task_from_active_views(self):
+        task = Entry.objects.create(body="Finish", kind=Entry.Kind.TASK)
+        response = self.client.post(
+            reverse("organizer:complete", args=[task.pk]),
+        )
+        self.assertRedirects(response, reverse("organizer:today"))
+        task.refresh_from_db()
+        self.assertIsNotNone(task.completed_at)
+        today = self.client.get(
+            reverse("organizer:today"),
+            HTTP_COOKIE="device_timezone=UTC",
+        )
+        self.assertNotContains(today, "Finish")
+
+    @patch("organizer.views.timezone.now")
+    def test_missed_today_reminder_remains_visible_and_encoded_timezone_is_decoded(self, mocked_now):
+        now = datetime(2026, 12, 5, 2, 30, tzinfo=timezone.utc)
+        mocked_now.return_value = now
+        reminder = Entry.objects.create(
+            body="Missed local today reminder",
+            kind=Entry.Kind.REMINDER,
+        )
+        reconcile_schedule(
+            reminder,
+            datetime(2026, 12, 5, 2, 30, tzinfo=timezone.utc),
+            900,
+            now=now,
+        )
+        reminder.reminder_schedule.state = ReminderSchedule.State.MISSED
+        reminder.reminder_schedule.save(update_fields=["state"])
+
+        response = self.client.get(
+            reverse("organizer:today"),
+            HTTP_COOKIE="device_timezone=Etc%2FGMT%2B5",
+        )
+        today = set(response.context["today_entries"].values_list("pk", flat=True))
+        upcoming = set(response.context["upcoming_entries"].values_list("pk", flat=True))
+        self.assertIn(reminder.pk, today)
+        self.assertNotIn(reminder.pk, upcoming)

@@ -1,3 +1,9 @@
+# Team Members
+
+Habib Rahat
+Belal Salem
+Phat Duong
+
 # Local notes and appointment reminders
 
 This is a single-user Django and SQLite application. Captures are saved before appointment details are requested. Reminder times are entered in the browser's local timezone and stored as timezone-aware instants; notification delivery requires the local worker and a browser subscription.

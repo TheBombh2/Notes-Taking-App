@@ -14,6 +14,14 @@
               <p class="hint">This reminder was missed; it remains here and no stale notification will be sent.</p>
             {% endif %}
           {% endif %}
+          {% if entry.kind == "task" and entry.due_at %}
+            <p class="status">Due: <time data-local-time="{{ entry.due_at|date:'c' }}">{{ entry.due_at|date:"D, M j, Y H:i" }}</time></p>
+          {% endif %}
+          {% if entry.kind == "task" and not entry.completed_at %}
+            <form method="post" action="{% url 'organizer:complete' entry.pk %}">
+              {% csrf_token %}<button class="link-button" type="submit">Complete</button>
+            </form>
+          {% endif %}
         </div>
         <div class="actions">
           <a href="{% url 'organizer:edit' entry.pk %}">Edit</a>
