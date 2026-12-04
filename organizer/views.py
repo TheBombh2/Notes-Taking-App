@@ -82,7 +82,7 @@ def edit_entry(request, pk):
                     )
                 else:
                     reconcile_schedule(entry)
-            messages.success(request, "Reminder details saved.")
+            messages.success(request, "Item details saved.")
             return redirect("organizer:inbox")
     else:
         form = EntryEditForm(instance=entry)

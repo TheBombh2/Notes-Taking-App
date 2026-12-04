@@ -136,6 +136,29 @@ class ReminderScheduleTests(TestCase):
             ReminderSchedule.objects.get().state, ReminderSchedule.State.CANCELLED
         )
 
+    def test_correcting_reminder_hides_appointment_from_inbox(self):
+        schedule = reconcile_schedule(
+            self.entry,
+            django_timezone.now() + timedelta(hours=1),
+            15 * 60,
+        )
+        schedule.state = ReminderSchedule.State.ACCEPTED
+        schedule.save(update_fields=["state"])
+
+        self.client.post(
+            reverse("organizer:edit", args=[self.entry.pk]),
+            {
+                "body": self.entry.body,
+                "kind": Entry.Kind.NOTE,
+                "appointment_local": "",
+                "lead_minutes": "",
+                "timezone_name": "UTC",
+            },
+        )
+
+        inbox = self.client.get(reverse("organizer:inbox"))
+        self.assertNotContains(inbox, "Appointment:")
+
     def test_edit_page_renders_local_time_controls(self):
         schedule = reconcile_schedule(
             self.entry,

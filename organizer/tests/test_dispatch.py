@@ -1,5 +1,6 @@
 from datetime import timedelta
-from unittest.mock import Mock
+from threading import Barrier
+from unittest.mock import Mock, patch
 
 from django.test import TestCase
 from django.utils import timezone as django_timezone
@@ -40,6 +41,33 @@ class DispatchTests(TestCase):
         self.schedule.refresh_from_db()
         self.assertEqual(self.schedule.state, ReminderSchedule.State.SENDING)
         self.assertEqual(_claim_due(self.now), [])
+
+    def test_due_schedules_are_dispatched_concurrently(self):
+        second_entry = Entry.objects.create(
+            body="Pick up the prescription",
+            kind=Entry.Kind.REMINDER,
+        )
+        second_schedule = ReminderSchedule.objects.create(
+            entry=second_entry,
+            appointment_at=self.now + timedelta(minutes=10),
+            lead_seconds=300,
+            send_at=self.schedule.send_at,
+        )
+        barrier = Barrier(2)
+
+        def wait_for_peer(schedule_id):
+            barrier.wait(timeout=2)
+
+        with patch(
+            "organizer.services.dispatch._deliver",
+            side_effect=wait_for_peer,
+        ) as deliver:
+            dispatch_due(now=self.now)
+
+        self.assertCountEqual(
+            [call.args[0] for call in deliver.call_args_list],
+            [self.schedule.pk, second_schedule.pk],
+        )
 
     def test_accepted_push_records_evidence_and_does_not_duplicate(self):
         accepted_at = self.now + timedelta(seconds=4)

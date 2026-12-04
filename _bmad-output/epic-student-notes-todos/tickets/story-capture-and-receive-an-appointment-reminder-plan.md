@@ -104,3 +104,10 @@ context:
 - Configure the documented Task Scheduler job; restart a crashed worker and verify one process, 10-second polling, and no duplicate delivery.
 - Verify background delivery/click-through on supported Windows 11 browsers and denied, unsupported, expired, and stale-push fallbacks.
 - Measure provider acceptance from calculated send time; verify at least 99% of eligible schedules meet 60 seconds.
+
+## Code Review
+
+### 2026-12-04
+**Code review complete.** 0 decision-needed, 1 patch, 0 defer, 0 rejected.
+
+- [x] [Review][Patch] A slow reminder can make later claimed reminders miss their delivery window [organizer/services/dispatch.py:60]
