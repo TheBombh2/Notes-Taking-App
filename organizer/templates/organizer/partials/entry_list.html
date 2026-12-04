@@ -5,7 +5,7 @@
         <div>
           <span class="kind">{{ entry.get_kind_display }}</span>
           <p>{{ entry.body }}</p>
-          {% if entry.reminder_schedule %}
+          {% if entry.kind == "reminder" and entry.reminder_schedule %}
             <p class="status">
               Appointment: <time data-local-time="{{ entry.reminder_schedule.appointment_at|date:'c' }}">{{ entry.reminder_schedule.appointment_at|date:"D, M j, Y H:i" }}</time>
               · {{ entry.reminder_schedule.get_state_display }}
