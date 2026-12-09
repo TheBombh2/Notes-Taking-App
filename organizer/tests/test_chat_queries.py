@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone as datetime_timezone
 from unittest.mock import patch
 
 from django.test import TestCase
@@ -61,6 +61,24 @@ class ChatIntentValidationTests(TestCase):
 
 
 class ChatQueryTests(TestCase):
+    def test_tomorrow_calendar_window_uses_device_timezone(self):
+        from organizer.queries import chat_calendar_bounds
+
+        now = datetime(2026, 12, 9, 23, 30, tzinfo=datetime_timezone.utc)
+        start, end = chat_calendar_bounds(
+            "tomorrow",
+            now=now,
+            timezone_name="America/New_York",
+        )
+        self.assertEqual(
+            start.astimezone(datetime_timezone.utc).isoformat(),
+            "2026-12-10T05:00:00+00:00",
+        )
+        self.assertEqual(
+            end.astimezone(datetime_timezone.utc).isoformat(),
+            "2026-12-11T05:00:00+00:00",
+        )
+
     def test_note_search_is_case_insensitive_bounded_and_reports_truncation(self):
         for index in range(22):
             Entry.objects.create(body=f"Biology note {index}", kind=Entry.Kind.NOTE)

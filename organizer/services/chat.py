@@ -1,12 +1,15 @@
 import json
+import logging
 import re
 import urllib.error
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.db import transaction
 from django.utils import timezone
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from organizer.models import ChatAction, ChatTurn, Entry, OrganizerList, ReminderSchedule, Tag
 from organizer.queries import retrieve_chat_records, search_saved_notes
@@ -17,34 +20,58 @@ OLLAMA_URL = "http://127.0.0.1:11434"
 MODEL_ID = "qwen3:1.7b"
 REQUEST_TIMEOUT_SECONDS = 90
 PENDING_TURN_GRACE_SECONDS = 15
+logger = logging.getLogger(__name__)
 
-INTENT_SCHEMA = {
-    "type": "object",
-    "additionalProperties": False,
-    "required": [
-        "intent", "kind", "date_window", "task_state", "reminder_state",
-        "keywords", "clarifying_question",
-    ],
-    "properties": {
-        "intent": {"type": "string", "enum": ["query", "clarify", "unsupported"]},
-        "kind": {"type": "string", "enum": ["task", "reminder", "any"]},
-        "date_window": {
-            "type": "string",
-            "enum": ["today", "tomorrow", "this_week", "next_week", "overdue", "upcoming", "all"],
-        },
-        "task_state": {"type": ["string", "null"], "enum": ["open", "completed", "all", None]},
-        "reminder_state": {
-            "type": ["string", "null"],
-            "enum": ["scheduled", "missed", "cancelled", "all", None],
-        },
-        "keywords": {
-            "type": "array",
-            "maxItems": 5,
-            "items": {"type": "string", "maxLength": 80},
-        },
-        "clarifying_question": {"type": ["string", "null"], "maxLength": 300},
-    },
-}
+
+class IntentDTO(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    intent: Literal["query", "clarify", "unsupported"]
+    kind: Literal["task", "reminder", "any"]
+    date_window: Literal["today", "tomorrow", "this_week", "next_week", "overdue", "upcoming", "all"]
+    task_state: Literal["open", "completed", "all"] | None
+    reminder_state: Literal["scheduled", "missed", "cancelled", "all"] | None
+    keywords: list[Annotated[str, Field(min_length=1, max_length=80)]] = Field(max_length=5)
+    clarifying_question: str | None = Field(max_length=300)
+
+
+class MutationCommandDTO(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    action_kind: Literal[
+        "create_task", "create_reminder", "edit_task", "edit_reminder",
+        "complete_task", "cancel_reminder", "delete_entry", "create_note",
+        "apply_predefined_tag", "create_and_apply_course_tag", "create_list",
+        "assign_list", "remove_list",
+    ]
+    body: str | None = Field(default=None, max_length=2000)
+    change_body: str | None = Field(default=None, max_length=2000)
+    target_kind: Literal["task", "reminder", "note", "entry", "any"] | None = None
+    target_keywords: list[Annotated[str, Field(min_length=1, max_length=80)]] = Field(
+        default_factory=list,
+        max_length=5,
+    )
+    due_local: str | None = Field(default=None, max_length=100)
+    appointment_local: str | None = Field(default=None, max_length=100)
+    lead_seconds: int | None = Field(default=None, ge=300, le=2592000)
+    clear_due: bool = False
+    explicit_complete: bool = False
+    tag_slug: str | None = Field(default=None, max_length=50)
+    tag_name: str | None = Field(default=None, max_length=80)
+    course_tag: bool = False
+    list_name: str | None = Field(default=None, max_length=100)
+    membership: Literal["assign", "remove"] | None = None
+
+
+class SearchNotesDTO(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    intent: Literal["search_notes"]
+    phrase: str = Field(min_length=1, max_length=2000)
+
+
+INTENT_SCHEMA = IntentDTO.model_json_schema()
+SEARCH_NOTES_SCHEMA = SearchNotesDTO.model_json_schema()
 
 
 class ChatServiceError(Exception):
@@ -54,7 +81,11 @@ class ChatServiceError(Exception):
 
 
 def validate_intent(value):
-    if not isinstance(value, dict) or set(value) != set(INTENT_SCHEMA["required"]):
+    required_intent_fields = {
+        "intent", "kind", "date_window", "task_state", "reminder_state",
+        "keywords", "clarifying_question",
+    }
+    if not isinstance(value, dict) or set(value) != required_intent_fields:
         raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
     intent = value["intent"]
     kind = value["kind"]
@@ -120,28 +151,7 @@ MUTATION_FIELDS = {
     "list_name", "membership",
 }
 
-MUTATION_COMMAND_SCHEMA = {
-    "type": "object",
-    "additionalProperties": False,
-    "required": ["action_kind"],
-    "properties": {
-        "action_kind": {"type": "string", "enum": sorted(MUTATION_ACTIONS)},
-        "body": {"type": ["string", "null"], "maxLength": 2000},
-        "change_body": {"type": ["string", "null"], "maxLength": 2000},
-        "target_kind": {"type": ["string", "null"], "enum": ["task", "reminder", "note", "entry", "any", None]},
-        "target_keywords": {"type": "array", "maxItems": 5, "items": {"type": "string", "maxLength": 80}},
-        "due_local": {"type": ["string", "null"], "maxLength": 100},
-        "appointment_local": {"type": ["string", "null"], "maxLength": 100},
-        "lead_seconds": {"type": ["integer", "null"], "minimum": 300, "maximum": 2592000},
-        "clear_due": {"type": "boolean"},
-        "explicit_complete": {"type": "boolean"},
-        "tag_slug": {"type": ["string", "null"], "maxLength": 50},
-        "tag_name": {"type": ["string", "null"], "maxLength": 80},
-        "course_tag": {"type": "boolean"},
-        "list_name": {"type": ["string", "null"], "maxLength": 100},
-        "membership": {"type": ["string", "null"], "enum": ["assign", "remove", None]},
-    },
-}
+MUTATION_COMMAND_SCHEMA = MutationCommandDTO.model_json_schema()
 
 
 def validate_mutation_command(value):
@@ -273,6 +283,62 @@ def validate_search_notes(value):
     return {"intent": "search_notes", "phrase": phrase.strip()}
 
 
+def strip_reasoning_blocks(content):
+    if not isinstance(content, str):
+        return content
+    return re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL | re.IGNORECASE).strip()
+
+
+def parse_model_json(content):
+    stripped = strip_reasoning_blocks(content)
+    try:
+        return json.loads(stripped)
+    except json.JSONDecodeError as error:
+        logger.error("Invalid Ollama response content: %s", content)
+        raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT) from error
+
+
+def log_invalid_model_output(content):
+    logger.error("Invalid Ollama response content: %s", content)
+
+
+def parse_and_validate_model_json(content, schema_model, validator, exclude_unset=False):
+    parsed = parse_model_json(content)
+    try:
+        model = schema_model.model_validate(parsed, strict=True)
+    except ValidationError as error:
+        log_invalid_model_output(content)
+        raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT) from error
+    try:
+        return validator(model.model_dump(exclude_unset=exclude_unset))
+    except ChatServiceError:
+        log_invalid_model_output(content)
+        raise
+
+
+def resolve_local_timezone(timezone_name):
+    try:
+        return ZoneInfo(timezone_name or "UTC")
+    except (ZoneInfoNotFoundError, ValueError):
+        return ZoneInfo("UTC")
+
+
+def local_now(timezone_name):
+    return timezone.now().astimezone(resolve_local_timezone(timezone_name))
+
+
+def local_date_context(timezone_name, now=None):
+    local_datetime = now or local_now(timezone_name)
+    local_timezone_name = getattr(local_datetime.tzinfo, "key", timezone_name or "UTC")
+    return (
+        f"Current device-local context: weekday={local_datetime.strftime('%A')}; "
+        f"date={local_datetime.strftime('%Y-%m-%d')}; "
+        f"time={local_datetime.strftime('%I:%M %p')}; timezone={local_timezone_name}. "
+        "Resolve today, tomorrow, and relative dates using this context. "
+        "Do not turn date words into search keywords."
+    )
+
+
 class LocalChatAdapter:
     def __init__(
         self,
@@ -306,30 +372,67 @@ class LocalChatAdapter:
             for model in body["models"]
         )
 
-    def infer(self, current_message, recent_complete_turns):
+    def infer(self, current_message, recent_complete_turns, timezone_name="UTC"):
+        current_local = local_now(timezone_name)
         messages = [
             {
                 "role": "system",
                 "content": (
+                    local_date_context(timezone_name, now=current_local) + " "
                     "Convert the student's question into exactly one JSON intent matching the "
-                    "provided schema. Return no prose. For an ordinary question, use intent=query "
-                    "and clarifying_question=null. Use clarify only when the request is genuinely "
-                    "ambiguous or incomplete; 'What tasks are due today?' is a complete query. "
-                    "Set date_window to today, tomorrow, this_week, next_week, overdue, upcoming, "
-                    "or all according to the requested time range. For a task query, set "
-                    "task_state to open unless completed tasks or all states are requested, and "
-                    "set reminder_state=null. For a reminder query set task_state=null and choose "
-                    "reminder_state=scheduled unless another state is requested. For kind=any, "
-                    "set both state fields. Put only specific identifying words from the request "
-                    "in keywords; omit generic words such as task, reminder, due, and today. "
-                    "Use an empty keyword list when no specific identifier was given. Never use "
-                    "record content, record IDs, SQL, or arbitrary fields. The application "
-                    "retrieves and formats every answer from saved records. For example, "
-                    "'What tasks are due today?' means {\"intent\":\"query\",\"kind\":\"task\","
-                    "\"date_window\":\"today\",\"task_state\":\"open\",\"reminder_state\":null,"
-                    "\"keywords\":[],\"clarifying_question\":null}. Use kind=any only when the "
-                    "student asks about both tasks and reminders or uses a genuinely general "
-                    "phrase such as 'saved items'; in that case both state fields must be set."
+                    "provided schema. Return no prose. "
+                    "Unsupported chitchat or requests outside local notes, tasks, and reminders "
+                    "use intent=unsupported with kind=any, date_window=all, task_state=null, "
+                    "reminder_state=null, keywords=[], clarifying_question=null. "
+                    "Questions about saved items use intent=query and never mutate data. "
+                    "Kind rules: use kind=task for tasks/to-dos/work items, kind=reminder for "
+                    "reminders/alerts/notifications, and kind=any when asking for both tasks and "
+                    "reminders or generic saved items/calendar/agenda. "
+                    "State rules for intent=query (CRITICAL): "
+                    "1) When kind=task: task_state MUST be open (default), completed, or all, and reminder_state MUST be null. "
+                    "2) When kind=reminder: task_state MUST be null, and reminder_state MUST be scheduled (default), missed, cancelled, or all (NEVER null). "
+                    "3) When kind=any: BOTH task_state (default open) AND reminder_state (default scheduled) MUST be non-null. "
+                    "Date window rules: "
+                    "today=today; "
+                    "tomorrow=tomorrow/next day/following day; "
+                    "this_week=this week/later this week; "
+                    "next_week=next week/following week/week after this one; "
+                    "overdue=overdue/late/past due/missed in the past; "
+                    "upcoming=upcoming/future/coming up/ahead/next without a named period; "
+                    "all=no date mentioned, all dates, any date, or regardless of due date. "
+                    "Keywords rules: keywords MUST be [] for broad queries. Only include specific "
+                    "subject words (such as a course or topic) actually present in the user's message. "
+                    "Never invent extra keywords and never put generic words (task, to-do, reminder, "
+                    "alert, due, deadline, unfinished, incomplete, open, late, future, saved, tomorrow, "
+                    "next day, work items) in keywords. "
+                    "Examples: "
+                    "'How are you today?' => "
+                    '{"intent":"unsupported","kind":"any","date_window":"all",'
+                    '"task_state":null,"reminder_state":null,"keywords":[],"clarifying_question":null}; '
+                    "'What unfinished tasks do I have for today?' => "
+                    '{"intent":"query","kind":"task","date_window":"today","task_state":"open",'
+                    '"reminder_state":null,"keywords":[],"clarifying_question":null}; '
+                    "'List all unfinished tasks I have saved.' => "
+                    '{"intent":"query","kind":"task","date_window":"all","task_state":"open",'
+                    '"reminder_state":null,"keywords":[],"clarifying_question":null}; '
+                    "'Which open tasks are late?' => "
+                    '{"intent":"query","kind":"task","date_window":"overdue","task_state":"open",'
+                    '"reminder_state":null,"keywords":[],"clarifying_question":null}; '
+                    "'Show reminders set for today.' => "
+                    '{"intent":"query","kind":"reminder","date_window":"today","task_state":null,'
+                    '"reminder_state":"scheduled","keywords":[],"clarifying_question":null}; '
+                    "'Show my missed reminders that are overdue.' => "
+                    '{"intent":"query","kind":"reminder","date_window":"overdue","task_state":null,'
+                    '"reminder_state":"missed","keywords":[],"clarifying_question":null}; '
+                    "'What is on my calendar for tomorrow?' => "
+                    '{"intent":"query","kind":"any","date_window":"tomorrow","task_state":"open",'
+                    '"reminder_state":"scheduled","keywords":[],"clarifying_question":null}; '
+                    "'Search my tasks for physics' => "
+                    '{"intent":"query","kind":"task","date_window":"all","task_state":"open",'
+                    '"reminder_state":null,"keywords":["physics"],"clarifying_question":null}. '
+                    "Use clarify only for genuinely ambiguous requests. "
+                    "Never use record content, IDs, SQL, or arbitrary fields; the application "
+                    "retrieves and formats answers from saved records."
                 ),
             }
         ]
@@ -350,6 +453,11 @@ class LocalChatAdapter:
             "options": options,
             "think": False,
         }
+        content, model_id = self._post_chat(payload)
+        validated = parse_and_validate_model_json(content, IntentDTO, validate_intent)
+        return validated, model_id
+
+    def _post_chat(self, payload):
         request = urllib.request.Request(
             f"{self.base_url}/api/chat",
             data=json.dumps(payload).encode("utf-8"),
@@ -358,7 +466,7 @@ class LocalChatAdapter:
         )
         try:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                body = json.loads(response.read().decode("utf-8"))
+                raw_response = response.read().decode("utf-8")
         except urllib.error.URLError as error:
             reason = getattr(error, "reason", None)
             if isinstance(reason, TimeoutError):
@@ -366,35 +474,31 @@ class LocalChatAdapter:
             raise ChatServiceError(ChatTurn.FailureCode.RUNTIME_UNAVAILABLE)
         except TimeoutError:
             raise ChatServiceError(ChatTurn.FailureCode.TIMEOUT)
-        except (json.JSONDecodeError, UnicodeDecodeError, OSError):
+        except (UnicodeDecodeError, OSError):
             raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
 
+        try:
+            body = json.loads(raw_response)
+        except json.JSONDecodeError as error:
+            log_invalid_model_output(raw_response)
+            raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT) from error
+
         if not isinstance(body, dict):
+            log_invalid_model_output(raw_response)
             raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
-        model_id = body.get("model") or self.model_id
         message = body.get("message")
         content = message.get("content") if isinstance(message, dict) else None
         if not isinstance(content, str):
+            log_invalid_model_output(raw_response)
             raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
-        try:
-            parsed = json.loads(content)
-        except json.JSONDecodeError:
-            raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
-        return validate_intent(parsed), model_id
+        return content, body.get("model") or self.model_id
 
-    def infer_search_notes(self, current_message, recent_complete_turns):
-        schema = {
-            "type": "object",
-            "additionalProperties": False,
-            "required": ["intent", "phrase"],
-            "properties": {
-                "intent": {"type": "string", "enum": ["search_notes"]},
-                "phrase": {"type": "string", "minLength": 1, "maxLength": 2000},
-            },
-        }
+    def infer_search_notes(self, current_message, recent_complete_turns, timezone_name="UTC"):
+        schema = SEARCH_NOTES_SCHEMA
         messages = [{
             "role": "system",
             "content": (
+                local_date_context(timezone_name) + " "
                 "Convert a request to search saved notes into "
                 '{"intent":"search_notes","phrase":"..."}'
                 "Return no prose. Search only note bodies; the application performs the lookup."
@@ -413,39 +517,18 @@ class LocalChatAdapter:
             "options": {"temperature": 0, "num_ctx": 4096, **({"num_gpu": self.num_gpu} if self.num_gpu is not None else {})},
             "think": False,
         }
-        request = urllib.request.Request(
-            f"{self.base_url}/api/chat",
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "Accept": "application/json"},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                body = json.loads(response.read().decode("utf-8"))
-        except urllib.error.URLError as error:
-            reason = getattr(error, "reason", None)
-            if isinstance(reason, TimeoutError):
-                raise ChatServiceError(ChatTurn.FailureCode.TIMEOUT)
-            raise ChatServiceError(ChatTurn.FailureCode.RUNTIME_UNAVAILABLE)
-        except TimeoutError:
-            raise ChatServiceError(ChatTurn.FailureCode.TIMEOUT)
-        except (json.JSONDecodeError, UnicodeDecodeError, OSError):
-            raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
-        message = body.get("message") if isinstance(body, dict) else None
-        content = message.get("content") if isinstance(message, dict) else None
-        if not isinstance(content, str):
-            raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
-        try:
-            parsed = json.loads(content)
-        except json.JSONDecodeError:
-            raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
-        return validate_search_notes(parsed), body.get("model") or self.model_id
+        content, model_id = self._post_chat(payload)
+        validated = parse_and_validate_model_json(content, SearchNotesDTO, validate_search_notes)
+        return validated, model_id
 
-    def infer_mutation(self, current_message, recent_complete_turns):
+    def infer_mutation(self, current_message, recent_complete_turns, timezone_name="UTC"):
         mutation_schema = MUTATION_COMMAND_SCHEMA
+        current_local = local_now(timezone_name)
+        tomorrow_date = (current_local.date() + timedelta(days=1)).isoformat()
         messages = [{
             "role": "system",
             "content": (
+                local_date_context(timezone_name, now=current_local) + " "
                 "Convert the student's task/reminder request into exactly one closed JSON mutation "
                 "command. Return no prose and never include IDs, SQL, ORM fields, or executable "
                 "calls. Supported action_kind values are create_task, create_reminder, edit_task, "
@@ -459,7 +542,15 @@ class LocalChatAdapter:
                 "time. A missing reminder appointment must remain null. Omitted reminder lead is "
                 "null and the application will default it to 900 seconds. Set explicit_complete "
                 "true only for an explicit task-completion request. For an incomplete organization "
-                "request, leave its required field out rather than guessing; the application will ask."
+                "request, leave its required field out rather than guessing; the application will ask. "
+                f"Examples: 'I have to go shopping tomorrow at 4 p.m.' means "
+                f'{{"action_kind":"create_task","body":"go shopping","due_local":"{tomorrow_date}T16:00"}}. '
+                f"'Remind me to study biology at 3:30 p.m. tomorrow' means "
+                f'{{"action_kind":"create_reminder","body":"study biology",'
+                f'"appointment_local":"{tomorrow_date}T15:30","lead_seconds":null}}. '
+                "Routing is exclusive: questions about saved calendar items are read-only queries "
+                "and never create_task/create_reminder; item-search questions are search_notes "
+                "or read-only lookup, not mutation."
             ),
         }]
         for turn in recent_complete_turns:
@@ -475,33 +566,14 @@ class LocalChatAdapter:
             "options": {"temperature": 0, "num_ctx": 4096, **({"num_gpu": self.num_gpu} if self.num_gpu is not None else {})},
             "think": False,
         }
-        request = urllib.request.Request(
-            f"{self.base_url}/api/chat",
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "Accept": "application/json"},
-            method="POST",
+        content, model_id = self._post_chat(payload)
+        validated = parse_and_validate_model_json(
+            content,
+            MutationCommandDTO,
+            validate_mutation_command,
+            exclude_unset=True,
         )
-        try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                body = json.loads(response.read().decode("utf-8"))
-        except urllib.error.URLError as error:
-            reason = getattr(error, "reason", None)
-            if isinstance(reason, TimeoutError):
-                raise ChatServiceError(ChatTurn.FailureCode.TIMEOUT)
-            raise ChatServiceError(ChatTurn.FailureCode.RUNTIME_UNAVAILABLE)
-        except TimeoutError:
-            raise ChatServiceError(ChatTurn.FailureCode.TIMEOUT)
-        except (json.JSONDecodeError, UnicodeDecodeError, OSError):
-            raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
-        message = body.get("message") if isinstance(body, dict) else None
-        content = message.get("content") if isinstance(message, dict) else None
-        if not isinstance(content, str):
-            raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
-        try:
-            parsed = json.loads(content)
-        except json.JSONDecodeError:
-            raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
-        return validate_mutation_command(parsed), body.get("model") or self.model_id
+        return validated, model_id
 
 
 def recent_completed_context():
@@ -792,21 +864,30 @@ def process_chat_turn(turn, timezone_name, adapter=None):
             r".{0,60}\bnotes?\b|\bnotes?\b.{0,60}\b(?:mention|contain|include)\b",
             text_lower,
         ))
-        mutation_request = not search_request and any(
+        read_request = bool(re.match(
+            r"^\s*(?:(?:please|can you|could you|would you)\s+)*"
+            r"(?:what|when|where|which|show|list|search|find|look up|tell me|"
+            r"give me|can i see|do i have|are there|is there)\b"
+            r".{0,80}\b(?:tasks?|to-dos?|reminders?|items?|calendar|agenda|notes?)\b",
+            text_lower,
+        ))
+        mutation_request = not search_request and not read_request and any(
             word in text_lower
             for word in (
                 "create ", "add ", "buy ", "remind ", "schedule ", "edit ",
                 "change ", "complete ", "finish ", "mark ", "cancel ", "delete ",
-                "remove ", "update ", "tag ", "list ", "note ", "task ", "prepare for ", "remember to ",
-                "move ", "put ", "place ", "assign ", "i need ", "i have to ", "due ",
+                "remove ", "update ", "tag ", "prepare for ", "remember to ",
+                "move ", "put ", "place ", "assign ", "i need ", "i have to ",
+                "save ", "write ", "keep ", "start ", "capture ", "make ",
+                "store ", "record ",
             )
         )
         if hasattr(adapter, "infer_search_notes") and search_request:
-            search, model_id = adapter.infer_search_notes(turn.user_text, recent)
+            search, model_id = adapter.infer_search_notes(turn.user_text, recent, timezone_name)
             records, partial = search_saved_notes(search["phrase"])
             answer = format_note_search_answer(records, partial)
         elif hasattr(adapter, "infer_mutation") and mutation_request:
-            mutation, model_id = adapter.infer_mutation(turn.user_text, recent)
+            mutation, model_id = adapter.infer_mutation(turn.user_text, recent, timezone_name)
             clarification = organization_clarification(mutation)
             if clarification:
                 ChatAction.objects.create(
@@ -1035,11 +1116,11 @@ def process_chat_turn(turn, timezone_name, adapter=None):
                             action.save(update_fields=["target_entry", "target_snapshot", "status", "preview", "updated_at"])
                             answer = preview + "\n\nReview this change, then choose Confirm or Cancel."
         else:
-            intent, model_id = adapter.infer(turn.user_text, recent)
+            intent, model_id = adapter.infer(turn.user_text, recent, timezone_name)
             if intent["intent"] == "clarify":
                 answer = intent["clarifying_question"]
             elif intent["intent"] == "unsupported":
-                answer = "I can answer questions only about saved tasks and reminders. I can’t change saved items."
+                answer = "I can help only with this app’s local notes, tasks, and reminders. I can’t handle that request."
             else:
                 records = retrieve_chat_records(intent, timezone_name=timezone_name)
                 answer = format_grounded_answer(records, intent, timezone_name=timezone_name)

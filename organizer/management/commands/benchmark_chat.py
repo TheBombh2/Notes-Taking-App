@@ -78,18 +78,18 @@ class Command(BaseCommand):
             try:
                 expected = item["expected"]
                 if "action_kind" in expected:
-                    actual, model_id = adapter.infer_mutation(item["prompt"], [])
+                    actual, model_id = adapter.infer_mutation(item["prompt"], [], "UTC")
                     actual = validate_mutation_command(actual)
                     passed = actual == validate_mutation_command(expected)
                 elif expected.get("intent") == "search_notes" and hasattr(adapter, "infer_search_notes"):
-                    actual, model_id = adapter.infer_search_notes(item["prompt"], [])
+                    actual, model_id = adapter.infer_search_notes(item["prompt"], [], "UTC")
                     actual = validate_search_notes(actual)
                     passed = actual == validate_search_notes(expected)
                     if passed:
                         records, partial = search_saved_notes(actual["phrase"])
                         format_note_search_answer(records, partial)
                 else:
-                    intent, model_id = adapter.infer(item["prompt"], [])
+                    intent, model_id = adapter.infer(item["prompt"], [], "UTC")
                     passed = validate_intent(intent) == expected
                     if intent["intent"] == "query":
                         records = retrieve_chat_records(intent, timezone_name="UTC")

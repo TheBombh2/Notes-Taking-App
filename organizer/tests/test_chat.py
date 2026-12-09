@@ -13,13 +13,19 @@ from django.utils import timezone
 
 from organizer.models import ChatAction, ChatTurn, Entry, OrganizerList, ReminderSchedule, Tag
 from organizer.services.chat import (
+    INTENT_SCHEMA,
+    MUTATION_COMMAND_SCHEMA,
+    SEARCH_NOTES_SCHEMA,
     ChatServiceError,
     LocalChatAdapter,
     PENDING_TURN_GRACE_SECONDS,
     REQUEST_TIMEOUT_SECONDS,
+    SearchNotesDTO,
     format_grounded_answer,
+    local_date_context,
     parse_local_wall_time,
     process_chat_turn,
+    strip_reasoning_blocks,
     target_snapshot,
     validate_mutation_command,
     validate_search_notes,
@@ -106,6 +112,139 @@ class ChatModelAndViewTests(TestCase):
 
 
 class ChatServiceFailureTests(TestCase):
+    def test_pydantic_schemas_are_closed_and_think_blocks_are_stripped(self):
+        self.assertFalse(INTENT_SCHEMA.get("additionalProperties", True))
+        self.assertFalse(MUTATION_COMMAND_SCHEMA.get("additionalProperties", True))
+        self.assertFalse(SEARCH_NOTES_SCHEMA.get("additionalProperties", True))
+        content = "<think>private reasoning</think>\n{\"intent\":\"unsupported\"}"
+        self.assertEqual(
+            strip_reasoning_blocks(content),
+            "{\"intent\":\"unsupported\"}",
+        )
+
+    def test_local_date_context_contains_weekday_date_time_and_timezone(self):
+        context = local_date_context("America/New_York")
+        self.assertIn("weekday=", context)
+        self.assertIn("date=", context)
+        self.assertIn("time=", context)
+        self.assertIn("timezone=America/New_York", context)
+        self.assertIn("tomorrow", context)
+
+    def test_think_block_before_valid_json_is_accepted(self):
+        intent = {
+            "intent": "query",
+            "kind": "task",
+            "date_window": "tomorrow",
+            "task_state": "open",
+            "reminder_state": None,
+            "keywords": [],
+            "clarifying_question": None,
+        }
+        response = MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({
+            "model": "qwen3:1.7b",
+            "message": {"content": "<think>reasoning</think>\n" + json.dumps(intent)},
+        }).encode("utf-8")
+        turn = ChatTurn.objects.create(user_text="What tasks are on tomorrow?")
+        with patch("organizer.services.chat.urllib.request.urlopen", return_value=response):
+            process_chat_turn(turn, "UTC", adapter=LocalChatAdapter())
+        turn.refresh_from_db()
+        self.assertEqual(turn.status, ChatTurn.Status.COMPLETE)
+        self.assertIn("couldn’t find", turn.assistant_text)
+
+    def test_think_block_before_valid_mutation_json_is_accepted_and_invalid_logs_raw(self):
+        valid_reply = MagicMock()
+        valid_reply.__enter__.return_value.read.return_value = json.dumps({
+            "model": "qwen3:1.7b",
+            "message": {
+                "content": '<think>calculate date</think>\n{"action_kind":"create_task","body":"go shopping","due_local":"2026-12-10T16:00"}'
+            },
+        }).encode("utf-8")
+        turn = ChatTurn.objects.create(user_text="I have to go shopping tomorrow at 4 p.m.")
+        with patch("organizer.services.chat.urllib.request.urlopen", return_value=valid_reply):
+            process_chat_turn(turn, "America/New_York", adapter=LocalChatAdapter())
+        turn.refresh_from_db()
+        self.assertEqual(turn.status, ChatTurn.Status.COMPLETE)
+        action = ChatAction.objects.get(source_turn=turn)
+        self.assertEqual(action.status, ChatAction.Status.AWAITING_CONFIRMATION)
+        self.assertEqual(Entry.objects.count(), 0)
+
+        raw_bad = '{"action_kind":"create_task","unexpected":"bad"}'
+        invalid_reply = MagicMock()
+        invalid_reply.__enter__.return_value.read.return_value = json.dumps({
+            "model": "qwen3:1.7b",
+            "message": {"content": raw_bad},
+        }).encode("utf-8")
+        bad_turn = ChatTurn.objects.create(user_text="I have to buy milk tomorrow")
+        with self.assertLogs("organizer.services.chat", level="ERROR") as logged, patch(
+            "organizer.services.chat.urllib.request.urlopen",
+            return_value=invalid_reply,
+        ):
+            process_chat_turn(bad_turn, "America/New_York", adapter=LocalChatAdapter())
+        self.assertIn(raw_bad, "\n".join(logged.output))
+        bad_turn.refresh_from_db()
+        self.assertEqual(bad_turn.status, ChatTurn.Status.FAILED)
+        self.assertEqual(bad_turn.failure_code, ChatTurn.FailureCode.INVALID_OUTPUT)
+        self.assertFalse(ChatAction.objects.filter(source_turn=bad_turn).exists())
+        self.assertEqual(Entry.objects.count(), 0)
+
+    def test_all_inference_paths_send_schema_and_current_device_context(self):
+        intent = {
+            "intent": "query",
+            "kind": "task",
+            "date_window": "tomorrow",
+            "task_state": "open",
+            "reminder_state": None,
+            "keywords": [],
+            "clarifying_question": None,
+        }
+        replies = [
+            {"model": "qwen3:1.7b", "message": {"content": json.dumps(intent)}},
+            {"model": "qwen3:1.7b", "message": {"content": '{"intent":"search_notes","phrase":"biology"}'}},
+            {"model": "qwen3:1.7b", "message": {"content": '{"action_kind":"create_task","body":"go shopping"}'}},
+        ]
+        payloads = []
+
+        def fake_urlopen(request, timeout):
+            payloads.append(json.loads(request.data))
+            response = MagicMock()
+            response.__enter__.return_value.read.return_value = json.dumps(replies.pop(0)).encode("utf-8")
+            return response
+
+        frozen_now = datetime(2026, 12, 9, 12, 0, tzinfo=datetime_timezone.utc)
+        with patch("organizer.services.chat.timezone.now", return_value=frozen_now), patch(
+            "organizer.services.chat.urllib.request.urlopen",
+            side_effect=fake_urlopen,
+        ):
+            adapter = LocalChatAdapter()
+            adapter.infer("What is on my calendar for tomorrow?", [], "America/New_York")
+            adapter.infer_search_notes("Find notes about biology", [], "America/New_York")
+            adapter.infer_mutation(
+                "I have to go shopping tomorrow at 4 p.m.",
+                [],
+                "America/New_York",
+            )
+
+        schemas = [INTENT_SCHEMA, SearchNotesDTO.model_json_schema(), MUTATION_COMMAND_SCHEMA]
+        for payload, schema in zip(payloads, schemas):
+            self.assertEqual(payload["format"], schema)
+            self.assertEqual(payload["options"]["temperature"], 0)
+            self.assertFalse(payload["think"])
+            system_prompt = payload["messages"][0]["content"]
+            self.assertIn("weekday=Wednesday", system_prompt)
+            self.assertIn("date=2026-12-09", system_prompt)
+            self.assertIn("time=07:00 AM", system_prompt)
+            self.assertIn("timezone=America/New_York", system_prompt)
+        self.assertIn("How are you today?", payloads[0]["messages"][0]["content"])
+        self.assertIn("What is on my calendar for tomorrow?", payloads[0]["messages"][0]["content"])
+        self.assertIn(
+            '"kind":"any","date_window":"tomorrow","task_state":"open",'
+            '"reminder_state":"scheduled"',
+            payloads[0]["messages"][0]["content"],
+        )
+        self.assertIn('"due_local":"2026-12-10T16:00"', payloads[2]["messages"][0]["content"])
+        self.assertIn('"appointment_local":"2026-12-10T15:30"', payloads[2]["messages"][0]["content"])
+
     def test_unavailable_timeout_and_invalid_output_finalize_failed_turn(self):
         codes = [
             ChatTurn.FailureCode.RUNTIME_UNAVAILABLE,
@@ -113,7 +252,7 @@ class ChatServiceFailureTests(TestCase):
             ChatTurn.FailureCode.INVALID_OUTPUT,
         ]
         class FailingAdapter:
-            def infer(self, current_message, recent):
+            def infer(self, current_message, recent, timezone_name="UTC"):
                 raise ChatServiceError(codes.pop(0))
 
         for code in [
@@ -136,10 +275,33 @@ class ChatServiceFailureTests(TestCase):
         response = MagicMock()
         response.__enter__.return_value.read.return_value = b'null'
         adapter = LocalChatAdapter(timeout=1)
-        with patch("organizer.services.chat.urllib.request.urlopen", return_value=response):
+        with self.assertLogs("organizer.services.chat", level="ERROR") as logged, patch(
+            "organizer.services.chat.urllib.request.urlopen",
+            return_value=response,
+        ):
             with self.assertRaises(ChatServiceError) as raised:
                 adapter.infer("Question", [])
         self.assertEqual(raised.exception.failure_code, ChatTurn.FailureCode.INVALID_OUTPUT)
+        self.assertIn("null", "\n".join(logged.output))
+
+    def test_outer_invalid_ollama_responses_log_raw_body_and_fail_closed(self):
+        cases = [
+            ("infer", b"{not-json", "{not-json"),
+            ("infer_search_notes", b"[]", "[]"),
+            ("infer_mutation", b'{"model":"qwen3:1.7b","message":{"content":123}}', '{"model":"qwen3:1.7b","message":{"content":123}}'),
+        ]
+        adapter = LocalChatAdapter(timeout=1)
+        for method_name, raw_bytes, expected_log in cases:
+            response = MagicMock()
+            response.__enter__.return_value.read.return_value = raw_bytes
+            with self.assertLogs("organizer.services.chat", level="ERROR") as logged, patch(
+                "organizer.services.chat.urllib.request.urlopen",
+                return_value=response,
+            ):
+                with self.assertRaises(ChatServiceError) as raised:
+                    getattr(adapter, method_name)("Prompt", [], "UTC")
+            self.assertEqual(raised.exception.failure_code, ChatTurn.FailureCode.INVALID_OUTPUT)
+            self.assertIn(expected_log, "\n".join(logged.output))
 
     def test_invalid_enum_types_finalize_turn_as_invalid_output(self):
         intent = {
@@ -157,8 +319,13 @@ class ChatServiceFailureTests(TestCase):
             "message": {"content": json.dumps(intent)},
         }).encode("utf-8")
         turn = ChatTurn.objects.create(user_text="What tasks are due?")
-        with patch("organizer.services.chat.urllib.request.urlopen", return_value=response):
+        raw_response = json.dumps(intent)
+        with self.assertLogs("organizer.services.chat", level="ERROR") as logged, patch(
+            "organizer.services.chat.urllib.request.urlopen",
+            return_value=response,
+        ):
             process_chat_turn(turn, "UTC", adapter=LocalChatAdapter())
+        self.assertIn(raw_response, "\n".join(logged.output))
         turn.refresh_from_db()
         self.assertEqual(turn.status, ChatTurn.Status.FAILED)
         self.assertEqual(turn.failure_code, ChatTurn.FailureCode.INVALID_OUTPUT)
@@ -187,6 +354,8 @@ class ChatServiceFailureTests(TestCase):
         with patch("organizer.services.chat.urllib.request.urlopen", side_effect=fake_urlopen):
             LocalChatAdapter(num_gpu=0).infer("What tasks are due?", [])
         self.assertEqual(captured["payload"]["options"]["num_gpu"], 0)
+        self.assertEqual(captured["payload"]["options"]["temperature"], 0)
+        self.assertEqual(captured["payload"]["format"], INTENT_SCHEMA)
         self.assertFalse(captured["payload"]["think"])
 
     def test_runtime_availability_requires_the_configured_model(self):
@@ -209,6 +378,214 @@ class ChatServiceFailureTests(TestCase):
             timezone_name="America/New_York",
         )
         self.assertIn("2026-12-09 08:00 PM", answer)
+
+
+class ChatIntentRoutingTests(TestCase):
+    def test_calendar_search_and_chitchat_use_read_only_intents(self):
+        calendar_intent = {
+            "intent": "query",
+            "kind": "any",
+            "date_window": "tomorrow",
+            "task_state": "open",
+            "reminder_state": "scheduled",
+            "keywords": [],
+            "clarifying_question": None,
+        }
+        search_intent = {
+            "intent": "query",
+            "kind": "task",
+            "date_window": "all",
+            "task_state": "open",
+            "reminder_state": None,
+            "keywords": ["chemistry"],
+            "clarifying_question": None,
+        }
+        unsupported_intent = {
+            "intent": "unsupported",
+            "kind": "any",
+            "date_window": "all",
+            "task_state": None,
+            "reminder_state": None,
+            "keywords": [],
+            "clarifying_question": None,
+        }
+
+        class Adapter:
+            def __init__(self):
+                self.read_requests = []
+                self.mutation_requests = []
+                self.intents = []
+
+            def infer(self, prompt, recent, timezone_name="UTC"):
+                self.read_requests.append((prompt, timezone_name))
+                if "calendar" in prompt:
+                    intent = calendar_intent
+                elif "chemistry" in prompt:
+                    intent = search_intent
+                else:
+                    intent = unsupported_intent
+                self.intents.append(intent)
+                return intent, "test-model"
+
+            def infer_mutation(self, prompt, recent, timezone_name="UTC"):
+                self.mutation_requests.append(prompt)
+                raise AssertionError("A read-only prompt was routed as a mutation")
+
+            def infer_search_notes(self, prompt, recent, timezone_name="UTC"):
+                raise AssertionError("An item query was routed as a note search")
+
+        adapter = Adapter()
+        prompts = [
+            "What is on my calendar for tomorrow?",
+            "Search my tasks for chemistry",
+            "How are you today",
+        ]
+        turns = []
+        for prompt in prompts:
+            turn = ChatTurn.objects.create(user_text=prompt)
+            process_chat_turn(turn, "America/New_York", adapter=adapter)
+            turn.refresh_from_db()
+            self.assertEqual(turn.status, ChatTurn.Status.COMPLETE)
+            turns.append(turn)
+
+        self.assertEqual(
+            adapter.read_requests,
+            [(prompt, "America/New_York") for prompt in prompts],
+        )
+        self.assertEqual(adapter.intents[0]["date_window"], "tomorrow")
+        self.assertEqual(adapter.intents[0]["keywords"], [])
+        self.assertEqual(adapter.intents[1]["keywords"], ["chemistry"])
+        self.assertEqual(adapter.intents[2]["intent"], "unsupported")
+        self.assertEqual(adapter.mutation_requests, [])
+        self.assertIn("local notes, tasks, and reminders", turns[2].assistant_text)
+        self.assertEqual(ChatAction.objects.count(), 0)
+        self.assertEqual(Entry.objects.count(), 0)
+
+    def test_calendar_date_query_routes_to_infer_and_retrieves_tomorrow_window(self):
+        calendar_intent = {
+            "intent": "query",
+            "kind": "any",
+            "date_window": "tomorrow",
+            "task_state": "open",
+            "reminder_state": "scheduled",
+            "keywords": [],
+            "clarifying_question": None,
+        }
+        adapter = MagicMock()
+        adapter.infer.return_value = (calendar_intent, "qwen3:1.7b")
+        turn = ChatTurn.objects.create(user_text="What is on my calendar for tomorrow?")
+        with patch(
+            "organizer.services.chat.retrieve_chat_records",
+            return_value=[],
+        ) as retrieve:
+            process_chat_turn(turn, "America/New_York", adapter=adapter)
+
+        adapter.infer.assert_called_once_with(
+            "What is on my calendar for tomorrow?",
+            [],
+            "America/New_York",
+        )
+        adapter.infer_mutation.assert_not_called()
+        adapter.infer_search_notes.assert_not_called()
+        intent = retrieve.call_args.args[0]
+        self.assertEqual(intent["kind"], "any")
+        self.assertEqual(intent["date_window"], "tomorrow")
+        self.assertEqual(intent["task_state"], "open")
+        self.assertEqual(intent["reminder_state"], "scheduled")
+        self.assertEqual(intent["keywords"], [])
+        self.assertEqual(retrieve.call_args.kwargs["timezone_name"], "America/New_York")
+        turn.refresh_from_db()
+        self.assertEqual(turn.model_id, "qwen3:1.7b")
+        self.assertEqual(turn.status, ChatTurn.Status.COMPLETE)
+
+    def test_task_creation_phrase_routes_to_timezone_aware_confirmation(self):
+        adapter = MagicMock()
+        adapter.infer_mutation.return_value = (
+            {
+                "action_kind": "create_task",
+                "body": "go shopping",
+                "due_local": "2026-12-10T16:00",
+            },
+            "test-model",
+        )
+        turn = ChatTurn.objects.create(
+            user_text="I have to go shopping tomorrow at 4 p.m."
+        )
+        frozen_now = datetime(2026, 12, 9, 12, 0, tzinfo=datetime_timezone.utc)
+        with patch("organizer.services.chat.timezone.now", return_value=frozen_now):
+            process_chat_turn(turn, "America/Los_Angeles", adapter=adapter)
+
+        adapter.infer_mutation.assert_called_once_with(
+            "I have to go shopping tomorrow at 4 p.m.",
+            [],
+            "America/Los_Angeles",
+        )
+        action = ChatAction.objects.get(source_turn=turn)
+        self.assertEqual(action.status, ChatAction.Status.AWAITING_CONFIRMATION)
+        self.assertIn("Create task: go shopping", action.preview)
+        self.assertIn("Due: 2026-12-10 04:00 PM (America/Los_Angeles)", action.preview)
+        self.assertEqual(Entry.objects.count(), 0)
+
+    def test_mutation_prompts_with_mid_sentence_list_route_to_mutation_adapter(self):
+        prompts = [
+            "Create a list for my biology notes",
+            "Create a list for math tasks",
+            "Add a list for school reminders",
+        ]
+        for index, prompt in enumerate(prompts, start=1):
+            adapter = MagicMock()
+            adapter.infer_mutation.return_value = (
+                {"action_kind": "create_list", "list_name": f"List {index}"},
+                "test-model",
+            )
+            turn = ChatTurn.objects.create(user_text=prompt)
+            process_chat_turn(turn, "UTC", adapter=adapter)
+            adapter.infer_mutation.assert_called_once_with(prompt, [], "UTC")
+            adapter.infer.assert_not_called()
+            adapter.infer_search_notes.assert_not_called()
+            ChatTurn.objects.all().delete()
+
+        polite_read_adapter = MagicMock()
+        polite_read_adapter.infer.return_value = (
+            {
+                "intent": "query",
+                "kind": "task",
+                "date_window": "all",
+                "task_state": "open",
+                "reminder_state": None,
+                "keywords": [],
+                "clarifying_question": None,
+            },
+            "test-model",
+        )
+        read_turn = ChatTurn.objects.create(user_text="Please list my tasks")
+        process_chat_turn(read_turn, "UTC", adapter=polite_read_adapter)
+        polite_read_adapter.infer.assert_called_once_with("Please list my tasks", [], "UTC")
+        polite_read_adapter.infer_mutation.assert_not_called()
+
+    def test_story7_note_creation_verbs_route_to_mutation_adapter(self):
+        prompts = [
+            "Save this note: review chapter 3",
+            "Keep a note about office hours",
+            "Make a note of the midterm date",
+            "Start a note for biology",
+            "Capture this study note: mitosis phases",
+            "Store these notes: lab safety rules",
+            "Write a note about homework",
+            "Record a note about chemistry",
+        ]
+        for prompt in prompts:
+            adapter = MagicMock()
+            adapter.infer_mutation.return_value = (
+                {"action_kind": "create_note", "body": prompt},
+                "test-model",
+            )
+            turn = ChatTurn.objects.create(user_text=prompt)
+            process_chat_turn(turn, "UTC", adapter=adapter)
+            adapter.infer_mutation.assert_called_once_with(prompt, [], "UTC")
+            adapter.infer.assert_not_called()
+            adapter.infer_search_notes.assert_not_called()
+            ChatTurn.objects.all().delete()
 
 
 class ChatMutationLifecycleTests(TestCase):
@@ -827,7 +1204,7 @@ class ChatMutationLifecycleTests(TestCase):
 
     def test_invalid_organization_output_performs_no_write(self):
         class InvalidAdapter:
-            def infer_mutation(self, current_message, recent):
+            def infer_mutation(self, current_message, recent, timezone_name="UTC"):
                 raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
 
         turn = ChatTurn.objects.create(user_text="Create a note about biology")
