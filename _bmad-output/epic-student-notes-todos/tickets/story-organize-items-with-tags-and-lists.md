@@ -23,7 +23,7 @@ risk: medium
 
 ## Description
 
-Students can apply predefined tags to notes, tasks, and reminders, then filter the inbox by one or more tags. They can create mixed-type lists and assign each item to at most one list.
+Students can apply predefined tags to notes, tasks, and reminders, then filter the inbox by one or more tags. The local AI chatbot may additionally create and apply course-specific tags. Students can create mixed-type lists and assign each item to at most one list.
 
 ## Requirements
 
@@ -64,7 +64,7 @@ Students can apply predefined tags to notes, tasks, and reminders, then filter t
 
 ## Boundaries
 
-- Must not change: tags use only the fixed PRD catalog; users cannot create or edit catalog tags.
+- Must not change: the predefined tag catalog remains fixed and uneditable; only the AI chatbot may create course-specific tags, and other custom tags remain unsupported.
 - Must not change: tag or list changes do not alter an item's type, due date, or reminder schedule.
 
 ## Notes
