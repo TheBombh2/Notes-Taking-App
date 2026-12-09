@@ -11,7 +11,8 @@ from organizer.queries import retrieve_chat_records
 
 OLLAMA_URL = "http://127.0.0.1:11434"
 MODEL_ID = "qwen3:1.7b"
-REQUEST_TIMEOUT_SECONDS = 15
+REQUEST_TIMEOUT_SECONDS = 90
+PENDING_TURN_GRACE_SECONDS = 15
 
 INTENT_SCHEMA = {
     "type": "object",
@@ -125,10 +126,25 @@ class LocalChatAdapter:
             {
                 "role": "system",
                 "content": (
-                    "You convert a student's question about saved tasks and reminders into one "
-                    "closed JSON intent. Return only the required JSON object. Never use record "
-                    "content, record IDs, SQL, or arbitrary fields. A query answer will be "
-                    "retrieved by the application, not by you."
+                    "Convert the student's question into exactly one JSON intent matching the "
+                    "provided schema. Return no prose. For an ordinary question, use intent=query "
+                    "and clarifying_question=null. Use clarify only when the request is genuinely "
+                    "ambiguous or incomplete; 'What tasks are due today?' is a complete query. "
+                    "Set date_window to today, tomorrow, this_week, next_week, overdue, upcoming, "
+                    "or all according to the requested time range. For a task query, set "
+                    "task_state to open unless completed tasks or all states are requested, and "
+                    "set reminder_state=null. For a reminder query set task_state=null and choose "
+                    "reminder_state=scheduled unless another state is requested. For kind=any, "
+                    "set both state fields. Put only specific identifying words from the request "
+                    "in keywords; omit generic words such as task, reminder, due, and today. "
+                    "Use an empty keyword list when no specific identifier was given. Never use "
+                    "record content, record IDs, SQL, or arbitrary fields. The application "
+                    "retrieves and formats every answer from saved records. For example, "
+                    "'What tasks are due today?' means {\"intent\":\"query\",\"kind\":\"task\","
+                    "\"date_window\":\"today\",\"task_state\":\"open\",\"reminder_state\":null,"
+                    "\"keywords\":[],\"clarifying_question\":null}. Use kind=any only when the "
+                    "student asks about both tasks and reminders or uses a genuinely general "
+                    "phrase such as 'saved items'; in that case both state fields must be set."
                 ),
             }
         ]
@@ -144,6 +160,7 @@ class LocalChatAdapter:
             "stream": False,
             "format": INTENT_SCHEMA,
             "options": {"temperature": 0, "num_ctx": 4096},
+            "think": False,
         }
         request = urllib.request.Request(
             f"{self.base_url}/api/chat",

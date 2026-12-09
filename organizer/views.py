@@ -27,7 +27,12 @@ from organizer.models import (
 )
 from organizer.queries import inbox_entries, list_entries, today_entries, upcoming_entries
 from organizer.services.reminders import reconcile_schedule
-from organizer.services.chat import LocalChatAdapter, process_chat_turn
+from organizer.services.chat import (
+    PENDING_TURN_GRACE_SECONDS,
+    REQUEST_TIMEOUT_SECONDS,
+    LocalChatAdapter,
+    process_chat_turn,
+)
 
 
 def _refresh_overdue():
@@ -225,7 +230,9 @@ def complete_task(request, pk):
 
 
 def _mark_stale_pending_turns():
-    cutoff = timezone.now() - timedelta(seconds=20)
+    cutoff = timezone.now() - timedelta(
+        seconds=REQUEST_TIMEOUT_SECONDS + PENDING_TURN_GRACE_SECONDS
+    )
     stale = ChatTurn.objects.filter(
         status=ChatTurn.Status.PENDING,
         created_at__lte=cutoff,

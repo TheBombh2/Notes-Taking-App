@@ -15,6 +15,8 @@ from organizer.models import ChatTurn, Entry
 from organizer.services.chat import (
     ChatServiceError,
     LocalChatAdapter,
+    PENDING_TURN_GRACE_SECONDS,
+    REQUEST_TIMEOUT_SECONDS,
     format_grounded_answer,
     process_chat_turn,
 )
@@ -89,7 +91,8 @@ class ChatModelAndViewTests(TestCase):
     def test_stale_pending_turn_is_marked_interrupted(self):
         turn = ChatTurn.objects.create(user_text="Interrupted")
         ChatTurn.objects.filter(pk=turn.pk).update(
-            created_at=timezone.now() - timedelta(seconds=21)
+            created_at=timezone.now()
+            - timedelta(seconds=REQUEST_TIMEOUT_SECONDS + PENDING_TURN_GRACE_SECONDS + 1)
         )
         response = self.client.get(reverse("organizer:chat"))
         self.assertEqual(response.status_code, 200)

@@ -23,6 +23,18 @@ python manage.py runserver
 
 Open `http://127.0.0.1:8000/`. Capture a thought, then edit a suggested Reminder to enter its appointment and lead (5 minutes through 30 days). Django's timezone setting defaults to UTC; the browser supplies its IANA timezone when saving appointment inputs.
 
+## Local chatbot setup
+
+The Chat page uses Ollama on this computer only; prompts are not sent to a cloud AI service. Install Ollama for Windows, open a new PowerShell session, then download the model used by the app:
+
+```powershell
+winget install --id Ollama.Ollama --exact
+ollama pull qwen3:1.7b
+ollama list
+```
+
+Keep Ollama running while using Chat. If it is not already running, start it with `ollama serve`. Then start Django with `python manage.py runserver` and open **Chat** from the app navigation. The first request may take longer while the model loads. If the local runtime or model is unavailable, Chat reports that state and the rest of the app remains usable.
+
 ## Web Push prerequisites
 
 Web Push needs a VAPID public/private key pair and a claim email. Keep the private key local and private; never commit it. Set these environment variables in the same Windows account/session that starts both Django and the worker:
