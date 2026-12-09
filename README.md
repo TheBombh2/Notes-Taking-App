@@ -4,6 +4,8 @@
 
 A single-user local **Django + SQLite** web application for capturing notes, tasks, and appointment reminders with deterministic pre-save classification, tags and mixed-type lists, a local AI chatbot powered by Ollama (`qwen3:1.7b`), and optional local Web Push notifications. No login or cloud API keys are required.
 
+> **Repository Layout Note:** Following standard Django project conventions, the application source code and automated tests live in **`organizer/`** (with project configuration in `config/` and the entry point in `manage.py`) rather than a top-level `src/` or `tests/` directory.
+
 ---
 
 ## 1. Quick Start (Run the Web App + Local AI Chatbot)
