@@ -1,97 +1,117 @@
 ---
-name: Student notes and todos
-description: Provisional reference for the current epic UI; values are observed in the shipped stylesheet, not a user-approved visual direction.
+name: Study Ledger
+description: Epic-level visual direction for a calm, paper-and-ink student notes and todos app.
 status: final
-updated: "2026-12-04"
+updated: "2026-12-09"
 sources:
-  - ../../../organizer/static/organizer/app.css
+  - ./EXPERIENCE.md
+  - ./ux-epic-student-notes-and-todos.md
+  - ../tickets/story-organize-items-with-tags-and-lists.md
 colors:
-  background: '#f4f6f8'
-  text-primary: '#17212b'
-  navigation: '#16324f'
-  on-navigation: '#ffffff'
-  action: '#1769aa'
+  background: '#fbf8f0'
+  surface: '#fffdf7'
+  surface-muted: '#f4efe4'
+  text-primary: '#282d29'
+  text-secondary: '#625a4f'
+  action: '#59452b'
   on-action: '#ffffff'
-  surface: '#ffffff'
-  border: '#d5dde5'
-  control-border: '#8797a8'
-  text-secondary: '#526273'
-  item-type: '#24577d'
-  error: '#a32121'
-  status-success: '#e4f4e9'
+  accent-clay: '#a43b2c'
+  border: '#d5ccbb'
+  control-border: '#80715f'
+  focus: '#826341'
+  error: '#8b2f27'
 typography:
   body:
-    fontFamily: system-ui, sans-serif
+    fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif'
     fontSize: 1rem
     fontWeight: '400'
+    lineHeight: '1.5'
   heading:
-    fontFamily: system-ui, sans-serif
-    fontWeight: '700'
+    fontFamily: 'Georgia, "Times New Roman", serif'
+    fontWeight: '500'
+    lineHeight: '1.2'
+  label:
+    fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif'
+    fontSize: 0.875rem
+    fontWeight: '600'
 rounded:
-  sm: 0.3rem
-  md: 0.6rem
+  sm: 0
+  md: 0.125rem
 spacing:
-  base: 1rem
+  unit: 0.5rem
+  gutter: 1rem
+  section: 1.5rem
+  content-max: 54rem
 components:
   quick-capture:
-    background: '{colors.surface}'
-    border: '1px solid {colors.border}'
-    radius: '{rounded.md}'
-    padding: '{spacing.base}'
+    background: '{colors.background}'
+    borderBlock: '1px solid {colors.border}'
+    padding: '{spacing.gutter}'
+  capture-control:
+    background: transparent
+    border: '0'
+    borderBottom: '1px solid {colors.control-border}'
+    radius: '{rounded.sm}'
   primary-button:
     background: '{colors.action}'
     foreground: '{colors.on-action}'
-    radius: '{rounded.sm}'
-    padding: '0.55rem 0.85rem'
+    radius: '{rounded.md}'
   item-row:
-    background: '{colors.surface}'
+    background: transparent
+    borderTop: '1px solid {colors.border}'
+    padding: '{spacing.gutter}'
+  tag-chip:
+    background: '{colors.surface-muted}'
+    foreground: '{colors.text-primary}'
     border: '1px solid {colors.border}'
     radius: '{rounded.md}'
-    padding: '{spacing.base}'
   type-label:
-    color: '{colors.item-type}'
-  form-control:
-    border: '1px solid {colors.control-border}'
-    radius: '{rounded.sm}'
+    color: '{colors.focus}'
 ---
 
 ## Brand & Style
 
-This is an observed baseline extracted from the current [app stylesheet](../../../organizer/static/organizer/app.css), not a newly selected brand system. The first design exploration remains lo-fi; replace or confirm these values after the user chooses a visual direction.
+Study Ledger should feel like a well-kept study notebook: warm paper, clear ink, and calm order. Use serif headings for a quiet editorial note, with practical sans-serif body text, labels, and controls. Keep the product useful before it feels decorative: quick capture leads, organization stays easy to scan, and the interface avoids productivity hype.
 
 ## Colors
 
-- `background` and `surface` distinguish the page canvas from content blocks.
-- `navigation` and `action` are the current dark-blue header and primary button colors; their text uses white.
-- `text-primary`, `text-secondary`, `item-type`, `border`, `control-border`, `error`, and `status-success` are observed text, label, and state colors.
+- `background` is the warm paper canvas; `surface` distinguishes form controls and raised content without a bright-white glare.
+- `text-primary` and `text-secondary` carry reading hierarchy. Keep essential copy in the primary ink color.
+- `action` is the restrained dark-brown primary action color; `on-action` labels it clearly.
+- `accent-clay` is a sparing secondary accent for emphasis, never the only signal for a state.
+- `border` and `control-border` separate content and define usable controls. `focus` and `error` remain distinct, readable states.
 
 ## Typography
 
-The current UI uses the platform `system-ui` stack. Preserve readable browser-native sizing unless a later visual direction deliberately changes it.
+Use the Georgia serif stack for page and section headings only. System sans-serif carries item text, helper copy, labels, buttons, and form controls. Keep body text at a readable 1rem baseline and let it wrap naturally; avoid all-caps body text and decorative display sizes.
 
 ## Layout & Spacing
 
-The current layout centers a 54rem content column and uses 1rem page padding, with a single-column mobile layout below 600px. This is an observed implementation baseline, not an approved layout constraint.
+Keep the current readable content measure near `{spacing.content-max}` with `{spacing.gutter}` page gutters. Quick capture remains the first prominent surface on Today and Inbox. Separate item rows with quiet rules rather than nested cards. At narrow widths, stack navigation and item actions, preserve the route hierarchy, and prevent horizontal scrolling; the exact breakpoint may be tuned during implementation.
 
 ## Shapes
 
-The current CSS uses 0.3rem control/button corners and 0.6rem content-block corners.
+Use square edges or only `{rounded.md}` rounding. Prefer thin rules and open space over shadows, pill tags, or a stack of elevated cards. Tag chips may have a subtle rectangular outline but should remain secondary to item text.
 
 ## Components
 
-| Component | Current visual treatment |
+| Component | Visual treatment |
 |---|---|
-| Quick capture | White card, border, medium radius, 1rem padding (`{components.quick-capture}`) |
-| Primary button | Blue fill, white text, small radius (`{components.primary-button}`) |
-| Item row | White surface, border, medium radius, 1rem padding (`{components.item-row}`) |
-| Type label | Blue text (`{components.type-label}`) |
-| Form control | Full-width field with gray-blue border and small radius (`{components.form-control}`) |
+| Quick capture | Open, paper-toned region with clear separation rules; visually primary on Today and Inbox (`{components.quick-capture}`) |
+| Capture controls | Understated underline/bottom border; keep the suggested type label and selected value visible before Add (`{components.capture-control}`) |
+| Primary action | Dark ink-brown fill with white text; reserve for the main form action (`{components.primary-button}`) |
+| Item row | Unfilled row separated by a fine rule; body and type lead, dates and membership follow (`{components.item-row}`) |
+| Tag chip | Small, rectangular, low-contrast surface with readable ink; never a pill or the only cue (`{components.tag-chip}`) |
+| Type label | Quiet clay/ink accent, distinct from body content (`{components.type-label}`) |
 
-This describes the current implementation only; component styling and hierarchy should be revisited after the user picks a visual direction.
+Use this direction across Today, Inbox, Edit, Lists, and Notification settings. Behavioral rules remain in [EXPERIENCE.md](./EXPERIENCE.md); visual styling must not move tags or list membership into quick capture or change the one-Add type correction flow.
 
 ## Do's and Don'ts
 
 | Do | Don't |
 |---|---|
-| Keep the current tokens provisional until a visual direction is chosen | Treat observed CSS as confirmed brand identity |
-| Preserve clear distinctions between primary actions, secondary actions, and destructive actions | Let Delete compete with capture or task completion |
+| Keep capture visually first and organization metadata secondary | Let filters, tags, or list controls compete with capture |
+| Use serif headings and sans-serif reading/control text | Set long item content or controls in decorative serif type |
+| Use warm paper, dark ink, quiet separators, and restrained clay emphasis | Treat the old blue stylesheet as the selected direction |
+| Keep keyboard focus, errors, empty states, and selected states visibly legible | Rely on color alone or use low-contrast text for quietness |
+| Preserve compact, responsive item scanning | Add shadows, gradients, pill-heavy UI, or dashboard-style decoration |

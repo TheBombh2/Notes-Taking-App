@@ -43,6 +43,13 @@ context:
 
 </frozen-after-approval>
 
+## UX Review Criteria Addendum
+
+Added 2026-12-09 after selection of the Study Ledger direction. This applies to follow-up visual styling only and does not change the story's approved delivery or reminder behavior.
+
+- Review Today/Inbox capture, Edit reminder timing, and Notification settings against the epic [DESIGN.md](../ux-epic-student-notes-and-todos/DESIGN.md) and [EXPERIENCE.md](../ux-epic-student-notes-and-todos/EXPERIENCE.md). Keep the type suggestion visible before Add and retain the reminder timing and permission states.
+- At 390px and 1440px viewport widths, preserve readable labels, visible focus, and existing empty/error/unavailable messaging without horizontal scrolling.
+
 ## Code Map
 
 - `manage.py`, `config/`, `requirements.txt` -- new Django/SQLite runtime; no app or package manifest exists.

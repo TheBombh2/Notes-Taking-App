@@ -1,7 +1,7 @@
 ---
 title: "Student notes and todos — experience contract"
 status: final
-updated: "2026-12-04"
+updated: "2026-12-09"
 sources:
   - ../epic-student-notes-todos.md
   - ../prd-epic-student-notes-todos/prd-epic-student-notes-todos.md
@@ -14,9 +14,9 @@ companions:
 
 ## Foundation
 
-Responsive, local single-student web app using Django-rendered pages. No login is required. The core promise is fast capture followed by dependable retrieval and action—not guaranteed push delivery. Keep students' content on the local app; no external classification is introduced. The app has no inherited UX design system; [DESIGN.md](./DESIGN.md) is an observed, provisional baseline.
+Responsive, local single-student web app using Django-rendered pages. No login is required. The core promise is fast capture followed by dependable retrieval and action—not guaranteed push delivery. Keep students' content on the local app; no external classification is introduced. The app has no inherited UX design system; [DESIGN.md](./DESIGN.md) is the selected epic-level Study Ledger direction.
 
-The protagonist is the student role from the epic; no individual persona name or demographics were supplied. **Spines win on conflict:** this EXPERIENCE.md governs behavior; DESIGN.md governs only the current, provisional visual baseline. Product decisions in the [PRD](../prd-epic-student-notes-todos/prd-epic-student-notes-todos.md) govern tags and lists; this contract maps them to screens and interactions.
+The protagonist is the student role from the epic; no individual persona name or demographics were supplied. **Spines win on conflict:** this EXPERIENCE.md governs behavior; DESIGN.md governs visual treatment. Product decisions in the [PRD](../prd-epic-student-notes-todos/prd-epic-student-notes-todos.md) govern tags and lists; this contract maps them to screens and interactions.
 
 ## Information Architecture
 
@@ -87,11 +87,11 @@ Controls have programmatic labels and keyboard operation; focus is visible and f
 
 ## Responsive & Platform
 
-The current app is a responsive web app. On narrow screens, stack navigation and item actions, keep controls usable without horizontal scrolling, and preserve the same route/content hierarchy. The current CSS switches layout at 600px; whether to retain that breakpoint or refine it remains open.
+The current app is a responsive web app. On narrow screens, stack navigation and item actions, keep controls usable without horizontal scrolling, and preserve the same route/content hierarchy. The existing 600px breakpoint may be refined during styling; the contract requires responsive behavior, not a fixed breakpoint.
 
 ## Inspiration & Anti-patterns
 
-The user chose lo-fi wireframes first and provided no visual reference. The current stylesheet is an implementation baseline only. Avoid committing to a new brand aesthetic until the user reacts to concrete options.
+The user chose lo-fi wireframes first, then selected **Study Ledger**: warm paper, quiet serif headings, practical sans-serif controls, and restrained ink-and-clay accents. See [DESIGN.md](./DESIGN.md) for the visual contract. No external reference was supplied; the current stylesheet is implementation history, not the visual baseline.
 
 Reject: mandatory separate type confirmation; appointment, tags, or list fields in the initial capture form; false notification guarantees; hidden missed reminders; accidental duplicate schedules; destructive actions styled like primary actions.
 

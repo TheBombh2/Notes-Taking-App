@@ -33,6 +33,13 @@ context:
 
 </frozen-after-approval>
 
+## UX Review Criteria Addendum
+
+Added 2026-12-09 after selection of the Study Ledger direction. This applies to follow-up visual styling only and does not change the story's approved capture behavior.
+
+- Review the Today/Inbox capture form and Edit type control against the epic [DESIGN.md](../ux-epic-student-notes-and-todos/DESIGN.md). The suggested type remains visible before submission; it updates only while untouched, a manual choice persists as text changes, clearing resets to Note, and one Add saves the selected type.
+- Keep tags and list assignment out of quick capture. At 390px and 1440px viewport widths, the selected type, Add action, validation errors, and focus state remain clear without horizontal scrolling.
+
 ## Code Map
 
 - `organizer/services/classification.py` -- deterministic, local AD-4 classifier: reminder cues precede task cues and otherwise return Note.

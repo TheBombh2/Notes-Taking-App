@@ -45,6 +45,13 @@ context:
 
 </frozen-after-approval>
 
+## UX Review Criteria Addendum
+
+Added 2026-12-09 after selection of the Study Ledger direction. This applies to follow-up visual styling only and does not change the story's approved task grouping or completion behavior.
+
+- Review Today/Upcoming and task rows against the epic [DESIGN.md](../ux-epic-student-notes-and-todos/DESIGN.md) and [EXPERIENCE.md](../ux-epic-student-notes-and-todos/EXPERIENCE.md). Keep task type, due timing, completion, and reminder state distinguishable with quiet separators and readable hierarchy.
+- At 390px and 1440px viewport widths, preserve the Today/Upcoming order, keyboard focus, and empty/error states without horizontal scrolling; do not make notes appear actionable or alter completion behavior.
+
 ## Code Map
 
 - `organizer/models.py` -- reuse `Entry.due_at` and `Entry.completed_at`; no new persistence model is needed.

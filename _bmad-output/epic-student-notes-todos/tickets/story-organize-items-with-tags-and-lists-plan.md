@@ -45,6 +45,13 @@ context:
 
 </frozen-after-approval>
 
+## UX Review Criteria Addendum
+
+Added 2026-12-09 after selection of the Study Ledger direction. This applies to follow-up visual styling only and does not change the story's approved organization behavior.
+
+- Review Inbox tag filters, Edit organization controls, Lists, and item metadata against the epic [DESIGN.md](../ux-epic-student-notes-and-todos/DESIGN.md) and [EXPERIENCE.md](../ux-epic-student-notes-and-todos/EXPERIENCE.md). Keep tags and list membership secondary to capture and item content; Lists remains in main navigation, tags/list assignment stays in Edit, and tag filters use OR matching.
+- At 390px and 1440px viewport widths, keep tag choices, list selection, saved membership, and filter results readable and keyboard-operable without horizontal scrolling. Retain the single-list limit and explicit save-error recovery.
+
 ## Code Map
 
 - `organizer/models.py` — add Tag, OrganizerList, Entry tags many-to-many, and nullable Entry.organizer_list.

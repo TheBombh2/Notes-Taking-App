@@ -3,7 +3,7 @@ title: "Student notes and todos — epic UX design"
 template: ux-epic
 status: final
 created: "2026-12-04"
-updated: "2026-12-04"
+updated: "2026-12-09"
 sources:
   - ../epic-student-notes-todos.md
   - ../prd-epic-student-notes-todos/prd-epic-student-notes-todos.md
@@ -11,6 +11,7 @@ sources:
   - ../tickets/story-capture-and-receive-an-appointment-reminder.md
   - ../tickets/story-capture-and-correct-notes-and-tasks.md
   - ../tickets/story-review-and-complete-actionable-items.md
+  - ../tickets/story-organize-items-with-tags-and-lists.md
   - ../../../organizer/templates/organizer/base.html
   - ../../../organizer/templates/organizer/inbox.html
   - ../../../organizer/templates/organizer/today.html
@@ -42,11 +43,11 @@ companions:
 
 ## Context and inherited system
 
-This epic serves students who need one quick place to capture notes, tasks, and appointment reminders, then find the actionable items again. The settled scope is in the [epic](../epic-student-notes-todos.md), [product requirements](../prd-epic-student-notes-todos/prd-epic-student-notes-todos.md), and [architecture](../arch-epic-student-notes-todos/arch-epic-student-notes-todos.md); the three built journeys are [appointment reminders](../tickets/story-capture-and-receive-an-appointment-reminder.md), [capture and type correction](../tickets/story-capture-and-correct-notes-and-tasks.md), and [Today/Upcoming](../tickets/story-review-and-complete-actionable-items.md).
+This epic serves students who need one quick place to capture notes, tasks, and appointment reminders, then find the actionable items again. The settled scope is in the [epic](../epic-student-notes-todos.md), [product requirements](../prd-epic-student-notes-todos/prd-epic-student-notes-todos.md), and [architecture](../arch-epic-student-notes-todos/arch-epic-student-notes-todos.md); the four built journeys are [appointment reminders](../tickets/story-capture-and-receive-an-appointment-reminder.md), [capture and type correction](../tickets/story-capture-and-correct-notes-and-tasks.md), [Today/Upcoming](../tickets/story-review-and-complete-actionable-items.md), and [tag/list organization](../tickets/story-organize-items-with-tags-and-lists.md).
 
-No parent UX `DESIGN.md` or `EXPERIENCE.md` was found. This run therefore defines a local experience contract and a compact, provisional design token reference. The shipped Django-rendered pages currently use a simple blue/white layout, captured in [the current stylesheet](../../../organizer/static/organizer/app.css); it is evidence of the implementation, not a confirmed brand direction.
+No parent UX `DESIGN.md` or `EXPERIENCE.md` was found. This run therefore defines an epic-local experience contract and visual system. The shipped Django-rendered pages currently use a simple blue/white layout, captured in [the current stylesheet](../../../organizer/static/organizer/app.css); it is implementation history, not the selected visual direction.
 
-The user chose to explore **lo-fi flows and wireframes first**. Visual inspiration and the final styled direction are not yet supplied.
+The user first chose **lo-fi flows and wireframes**, then selected **Study Ledger**: warm paper, quiet serif headings, practical sans-serif controls, and restrained ink-and-clay accents. No external visual reference was supplied; the direction was chosen from a comparison of the same capture and Today content in three distinct treatments.
 
 ## Screens and IA
 
@@ -58,7 +59,7 @@ The user chose to explore **lo-fi flows and wireframes first**. Visual inspirati
 | Lists | `/lists/`, `/lists/<id>/` | Create and open user lists containing mixed item types; manage membership from Edit item | R1, R2 / E01-FR-08 |
 | Notification settings | `/settings/notifications/` | Understand notification availability and enable/disable this browser's subscription | R3 / E01-FR-05 |
 
-Today and Inbox share the same quick-capture entry point. After text entry, a deterministic type is preselected and may be changed before the same Add action saves it; there is no separate type-confirmation step. Appointment and task timing, tags, and list assignment stay out of quick capture so organization does not slow the initial save. The fixed tag catalog, all-type eligibility, multi-tag assignment, OR filter rule, mixed-type lists, and one-list-per-item limit follow the settled [PRD](../prd-epic-student-notes-todos/prd-epic-student-notes-todos.md#functional-requirements).
+Today and Inbox share the same quick-capture entry point. The deterministic type suggestion updates with draft text until manually changed; a manual choice persists as the text changes, and clearing the draft resets it to Note. Reminder cues take precedence over task cues; ambiguous content and a date alone default to Note. One Add action saves the final selection, with no separate type-confirmation step. Appointment and task timing, tags, and list assignment stay out of quick capture so organization does not slow the initial save. The fixed tag catalog, all-type eligibility, multi-tag assignment, OR filter rule, mixed-type lists, and one-list-per-item limit follow the settled [PRD](../prd-epic-student-notes-todos/prd-epic-student-notes-todos.md#functional-requirements).
 
 ## Flows and journeys
 
@@ -91,9 +92,9 @@ An unchanged reminder edit is idempotent. A changed schedule recalculates its no
 
 ## Component and visual deltas
 
-Keep Quick capture the dominant, low-friction entry point on Today and Inbox. Its type control displays the deterministic suggestion before submission; leaving it unchanged saves that type, while choosing another type corrects it in the same form. Item rows show type, relevant timing/state, saved tag chips, and list membership where present; Edit remains available and destructive Delete does not compete with capture or completion. Inbox tag filters accept multiple catalog tags and match any selected tag. Edit provides multi-tag assignment and a single list selector; a Lists surface creates lists and shows their mixed-type contents. Edit conditionally reveals task due or reminder appointment/lead fields. Notification settings separate current status from explicit Enable/Disable actions.
+Keep Quick capture the dominant, low-friction entry point on Today and Inbox. Its type control displays the deterministic suggestion before submission; leaving it unchanged saves that type, while choosing another type corrects it in the same form. Item rows show type, relevant timing/state, saved tag chips, and list membership where present; Edit remains available and destructive Delete does not compete with capture or completion. Inbox tag filters accept multiple catalog tags and match any selected tag. Edit provides multi-tag assignment and a single list selector; Lists remains a main-navigation destination for creating and viewing mixed-type lists. Edit conditionally reveals task due or reminder appointment/lead fields. Notification settings separate current status from explicit Enable/Disable actions.
 
-The lo-fi board preserves these concepts while leaving a new visual direction undecided. The companion [DESIGN.md](./DESIGN.md) records current CSS tokens as a provisional baseline only; it is not authorization to redesign the brand.
+Apply Study Ledger from the companion [DESIGN.md](./DESIGN.md): warm paper surfaces, serif headings, sans-serif controls and body copy, restrained ink actions, and quiet separators. Keep Quick capture visually primary while tags and list membership remain scannable secondary metadata. This direction changes visual treatment only; type suggestion, organization placement, filtering, and save/recovery behavior remain governed by [EXPERIENCE.md](./EXPERIENCE.md) and the PRD.
 
 ## Microcopy and accessibility
 
@@ -116,15 +117,14 @@ Make every control keyboard reachable and programmatically labeled; associate va
 ## Mockups and visual references
 
 - [Lo-fi flow board](./wireframes/lofi-flow-board.html) — Today, Inbox/tag filter, item edit/tag and list selection, Lists, and notification settings. Its state controls cover empty/no-match views, capture validation, missed reminder, denied permission, and pending notification setup.
-- No external visual references have been supplied.
+- The selected Study Ledger style is documented in [DESIGN.md](./DESIGN.md); no external visual references were supplied.
 
 ## System impact and deferred
 
-No parent UX system exists to inherit from. Keep this design scoped to the current epic. The local [DESIGN.md](./DESIGN.md) is a provisional record of shipped CSS, not a parent-system proposal. Tag and list rules are settled in PRD E01-FR-06–08. The current shipped UI does not yet expose these controls; this contract describes the target experience rather than claiming they are implemented. The linked capture story still describes type correction after capture, so reconcile that ticket to the PRD's pre-save selection before implementation.
+No parent UX system exists to inherit from. Keep this design scoped to the current epic. The local [DESIGN.md](./DESIGN.md) is the selected epic-level visual contract, not a parent-system proposal. Tag and list rules are settled in PRD E01-FR-06–08 and are present in the shipped UI. All four built story plans—[reminders](../tickets/story-capture-and-receive-an-appointment-reminder-plan.md), [capture/type correction](../tickets/story-capture-and-correct-notes-and-tasks-plan.md), [Today/Upcoming](../tickets/story-review-and-complete-actionable-items-plan.md), and [organization](../tickets/story-organize-items-with-tags-and-lists-plan.md)—now include scoped review criteria for any follow-up visual styling.
 
 ## Open questions
 
-- **Visual direction:** Owner: user. No aesthetic reference was supplied; the companion DESIGN.md records shipped CSS only. Revisit before a styled refresh or new visual tokens.
-- [ASSUMPTION: The type suggestion updates as draft text changes until the student manually changes it; that override remains selected for the draft, and clearing the text resets it to Note.]
-- [ASSUMPTION: Tags and list membership are assigned after capture through Edit item, and Lists is a main-navigation destination. Confirm these interaction placements before implementation.]
-- **Implementation handoff:** Owner: Product/Engineering. The linked capture story and current app predate the final type-before-save, tag, and list decisions; align their implementation criteria with this contract and PRD E01-FR-01–02, E01-FR-06–08.
+- No open interaction-placement or visual-direction decisions remain. The agreed type suggestion behavior and tag/list placement match the epic's recorded decisions and [EXPERIENCE.md](./EXPERIENCE.md).
+- **Exact microcopy:** Owner: user. The copy table is proposed; revisit during the next styled-screen review if the wording needs adjustment.
+- **Implementation handoff:** Owner: Product/Engineering. Follow-up visual styling should use the Study Ledger tokens and the review addenda in the four built story plans; preserve the behavior in PRD E01-FR-01–02 and E01-FR-06–08.
