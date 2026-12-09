@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Startup Diagnostic — Study Ledger</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --ink: #141923;
+    --muted: #526074;
+    --border: #dfe5ee;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --strong-bg: #ecfdf5;
+    --strong-ink: #047857;
+    --mid-bg: #fffbeb;
+    --mid-ink: #b45309;
+    --weak-bg: #fef2f2;
+    --weak-ink: #b91c1c;
+    --cta-bg: #0f172a;
+    --cta-ink: #f8fafc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    padding: 32px 20px 64px;
+  }
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    display: grid;
+    gap: 20px;
+  }
+  header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .kicker {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 28px;
+    line-height: 1.2;
+  }
+  .subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 620px;
+  }
+  .stage-pill {
+    background: var(--accent-soft);
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 12px 16px;
+    min-width: 240px;
+  }
+  .stage-pill .label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+  .stage-pill .val {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 2px 0;
+  }
+  .stage-pill .meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+  }
+  .card h2 {
+    margin: 0 0 14px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .verdict-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .box {
+    border-radius: 10px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+  }
+  .box.strong { background: var(--strong-bg); border-color: #a7f3d0; }
+  .box.weak { background: var(--weak-bg); border-color: #fecaca; }
+  .box h3 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .box.strong h3 { color: var(--strong-ink); }
+  .box.weak h3 { color: var(--weak-ink); }
+  ul { margin: 0; padding-left: 18px; }
+  li { margin-bottom: 6px; font-size: 14px; }
+  .core-q {
+    margin-top: 16px;
+    padding: 14px 18px;
+    background: #f8fafc;
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    font-size: 15px;
+  }
+  .core-q strong { color: var(--accent); }
+  .meter-wrap {
+    margin-top: 8px;
+  }
+  .answers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .b-strong { background: var(--strong-bg); color: var(--strong-ink); }
+  .b-mid { background: var(--mid-bg); color: var(--mid-ink); }
+  .b-weak { background: var(--weak-bg); color: var(--weak-ink); }
+  .answer-card p { margin: 0 0 8px; font-size: 14px; }
+  .answer-card .ev {
+    font-size: 12.5px;
+    color: var(--muted);
+    border-top: 1px dashed var(--border);
+    padding-top: 8px;
+    margin-top: 10px;
+  }
+  .cta {
+    background: var(--cta-bg);
+    color: var(--cta-ink);
+    border-radius: 14px;
+    padding: 24px 28px;
+  }
+  .cta .kicker { color: #93c5fd; }
+  .cta h2 { margin: 0 0 10px; color: #fff; font-size: 20px; }
+  .cta-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .cta-chip {
+    background: rgba(255,255,255,0.1);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .cta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .cta-box {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 14px;
+  }
+  .cta-box.pass { border-color: #34d399; }
+  .cta-box.fail { border-color: #f87171; }
+  .cta-box strong { display: block; margin-bottom: 4px; }
+  .cta-box.pass strong { color: #6ee7b7; }
+  .cta-box.fail strong { color: #fca5a5; }
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  @media (max-width: 720px) {
+    .verdict-grid, .answers-grid, .cta-grid { grid-template-columns: 1fr; }
+    header { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <div class="kicker">Startup Diagnostic · Final · 2026-12-09</div>
+      <h1>Study Ledger</h1>
+      <p class="subtitle">Local-first Django + SQLite + Ollama (<code>qwen3:1.7b</code>) notes, tasks, and reminders web app for university students.</p>
+    </div>
+    <div class="stage-pill">
+      <div class="label">Current Stage</div>
+      <div class="val">Built Product · Pre-User</div>
+      <div class="meta">0 external users · 0 paying customers<br>Team: Habib Rahat, Belal Salem, Phat Duong</div>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>What the Answers Show</h2>
+    <div class="verdict-grid">
+      <div class="box strong">
+        <h3>Rests on Evidence</h3>
+        <ul>
+          <li><strong>Working local-first build:</strong> Django + SQLite + Ollama (<code>qwen3:1.7b</code>), timezone-aware reminders, Windows Task Scheduler worker + Web Push, graceful offline fallback.</li>
+          <li><strong>Honest competitor baseline:</strong> Free Apple Notes / Notion / Google Calendar / ChatGPT tabs; realistic that CS students won't pay monthly SaaS fees.</li>
+          <li><strong>Findable ICP:</strong> CS/Data Science/Engineering students on 8 GB RAM laptops studying offline who already use Python, Git, or VS Code.</li>
+        </ul>
+      </div>
+      <div class="box weak">
+        <h3>Rests on Hope (Weak Points)</h3>
+        <ul>
+          <li><strong>Zero external usage:</strong> Nobody outside the 3-person team has replaced their workflow with Study Ledger for a full study week.</li>
+          <li><strong>Unverified technical claims:</strong> Fragmentation hours/missed deadlines unmeasured; <code>~2 GB RAM</code> not benchmarked on an 8 GB laptop; Task Scheduler worker is Windows-only.</li>
+          <li><strong>Wedge tension:</strong> If CS students run <code>ollama pull</code> easily, the $9 zero-setup installer fits non-CS thesis students better, while the $150/semester GDPR pilot fits departments.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="core-q">
+      <strong>The one question that matters most now:</strong> Will a real student outside the team actually switch to Study Ledger for one full study week—using the offline AI + reminder loop—and miss it if it disappeared?
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Evidence Strength Across Diagnostic Answers</h2>
+    <div class="meter-wrap">
+      <svg viewBox="0 0 860 175" width="100%" height="auto" role="img" aria-label="Evidence strength by diagnostic dimension">
+        <style>
+          .lbl { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #141923; }
+          .tag { font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #526074; }
+          .track { fill: #eef2f6; rx: 6; }
+        </style>
+        <text x="0" y="24" class="lbl">1. Stage &amp; Build</text>
+        <rect x="210" y="10" width="460" height="18" class="track"/>
+        <rect x="210" y="10" width="415" height="18" rx="6" fill="#10b981"/>
+        <text x="685" y="24" class="tag">Verified (built, 0 users)</text>
+
+        <text x="0" y="62" class="lbl">2. Who Needs It Most</text>
+        <rect x="210" y="48" width="460" height="18" class="track"/>
+        <rect x="210" y="48" width="320" height="18" rx="6" fill="#f59e0b"/>
+        <text x="685" y="62" class="tag">Specific, unbenchmarked</text>
+
+        <text x="0" y="100" class="lbl">3. Status Quo &amp; Cost</text>
+        <rect x="210" y="86" width="460" height="18" class="track"/>
+        <rect x="210" y="86" width="290" height="18" rx="6" fill="#f59e0b"/>
+        <text x="685" y="100" class="tag">Stack clear, hours unknown</text>
+
+        <text x="0" y="138" class="lbl">4. Smallest Paid Version</text>
+        <rect x="210" y="124" width="460" height="18" class="track"/>
+        <rect x="210" y="124" width="160" height="18" rx="6" fill="#f59e0b"/>
+        <text x="685" y="138" class="tag">Untested hypotheses</text>
+
+        <text x="0" y="170" class="lbl">5. External Demand</text>
+        <rect x="210" y="156" width="460" height="18" class="track"/>
+        <rect x="210" y="156" width="36" height="18" rx="6" fill="#ef4444"/>
+        <text x="685" y="170" class="tag">None yet (weakest link)</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="answers-grid">
+    <div class="card answer-card">
+      <h2>Demand <span class="badge b-weak">None Yet</span></h2>
+      <p><strong>Founder answer:</strong> "I don't have that person yet."</p>
+      <p class="ev"><strong>Evidence:</strong> 0 external users, 0 paying customers, and no external student has committed or given up time/effort to adopt Study Ledger as of 2026-12-09.</p>
+    </div>
+
+    <div class="card answer-card">
+      <h2>Status Quo <span class="badge b-mid">Partial Evidence</span></h2>
+      <p>Students juggle 3–4 tools: Apple Notes / Keep / Notion, Google Calendar / Moodle / Canvas, Todoist / WhatsApp self-messages, and ChatGPT tabs.</p>
+      <p><strong>Cost:</strong> $0/mo (free tiers) or ~$10–$20/mo (Notion AI / ChatGPT Plus), plus slipped deadlines from fragmentation, cloud privacy concerns, and offline failure.</p>
+      <p class="ev"><strong>Open question:</strong> Hours lost per week and % missed deadlines are not yet measured.</p>
+    </div>
+
+    <div class="card answer-card">
+      <h2>Who Needs It Most <span class="badge b-mid">Sharp ICP</span></h2>
+      <p>CS, Data Science, or Engineering student on an older/budget <strong>8 GB RAM</strong> laptop studying on trains, in basement labs, or dorms with unreliable Wi-Fi—already comfortable with Python, Git, and VS Code.</p>
+      <p class="ev"><strong>Evidence:</strong> Findable in a room, but no individual classmate named yet and <code>~2 GB RAM</code> claim not yet benchmarked.</p>
+    </div>
+
+    <div class="card answer-card">
+      <h2>Smallest Paid Version <span class="badge b-mid">Untested</span></h2>
+      <p><strong>1. $9 one-time "Zero-Setup Desktop Bundle":</strong> Pre-packaged installer (app + worker + <code>qwen3:1.7b</code>) — refined toward non-CS thesis students.</p>
+      <p><strong>2. $150/semester department pilot:</strong> Offline, GDPR-compliant AI study planner for a university CS lab or study-skills program.</p>
+      <p class="ev"><strong>Evidence:</strong> Neither offer has been pitched or paid for yet.</p>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="kicker">Next Action · One Dated Assignment</div>
+    <h2>5-Student, 5-Day Live Windows Trial</h2>
+    <div class="cta-meta">
+      <span class="cta-chip"><strong>Due:</strong> 2026-12-16</span>
+      <span class="cta-chip"><strong>Owner:</strong> Belal Salem / Study Ledger Team</span>
+      <span class="cta-chip"><strong>Follow-on:</strong> validation-experiment · customer-interview-script</span>
+    </div>
+    <p style="margin:0;font-size:15px;">Recruit <strong>5 CS, Data Science, or Engineering classmates</strong> outside the team on Windows laptops. Watch each install Study Ledger + <code>qwen3:1.7b</code> (recording actual setup minutes and peak RAM on an 8 GB machine) and ask them to capture real lecture notes and at least 3 upcoming assignment reminders over 5 days.</p>
+    <div class="cta-grid">
+      <div class="cta-box pass">
+        <strong>Hold Course (Pass)</strong>
+        At least 3 of 5 students are still logging notes/reminders unprompted on Day 5, and at least 2 say they would be annoyed if Study Ledger disappeared.
+      </div>
+      <div class="cta-box fail">
+        <strong>Change the Plan (Fail)</strong>
+        Fewer than 2 of 5 stick past Day 2 — stop adding features and pivot the wedge (zero-setup bundle for non-CS thesis students or $150/semester GDPR department pilot).
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Omitted sections (0 external users as of 2026-12-09): <em>What surprised you</em>, <em>Three years out</em>. Source record: <code>startup-diagnostic-study-ledger.md</code>.
+  </footer>
+</div>
+</body>
+</html>
