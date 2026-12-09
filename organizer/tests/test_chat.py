@@ -137,6 +137,54 @@ class ChatServiceFailureTests(TestCase):
                 adapter.infer("Question", [])
         self.assertEqual(raised.exception.failure_code, ChatTurn.FailureCode.INVALID_OUTPUT)
 
+    def test_invalid_enum_types_finalize_turn_as_invalid_output(self):
+        intent = {
+            "intent": [],
+            "kind": "task",
+            "date_window": "all",
+            "task_state": "open",
+            "reminder_state": None,
+            "keywords": [],
+            "clarifying_question": None,
+        }
+        response = MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({
+            "model": "qwen3:1.7b",
+            "message": {"content": json.dumps(intent)},
+        }).encode("utf-8")
+        turn = ChatTurn.objects.create(user_text="What tasks are due?")
+        with patch("organizer.services.chat.urllib.request.urlopen", return_value=response):
+            process_chat_turn(turn, "UTC", adapter=LocalChatAdapter())
+        turn.refresh_from_db()
+        self.assertEqual(turn.status, ChatTurn.Status.FAILED)
+        self.assertEqual(turn.failure_code, ChatTurn.FailureCode.INVALID_OUTPUT)
+
+    def test_adapter_can_force_cpu_without_thinking(self):
+        intent = {
+            "intent": "query",
+            "kind": "task",
+            "date_window": "all",
+            "task_state": "open",
+            "reminder_state": None,
+            "keywords": [],
+            "clarifying_question": None,
+        }
+        response = MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({
+            "model": "qwen3:1.7b",
+            "message": {"content": json.dumps(intent)},
+        }).encode("utf-8")
+        captured = {}
+
+        def fake_urlopen(request, timeout):
+            captured["payload"] = json.loads(request.data)
+            return response
+
+        with patch("organizer.services.chat.urllib.request.urlopen", side_effect=fake_urlopen):
+            LocalChatAdapter(num_gpu=0).infer("What tasks are due?", [])
+        self.assertEqual(captured["payload"]["options"]["num_gpu"], 0)
+        self.assertFalse(captured["payload"]["think"])
+
     def test_runtime_availability_requires_the_configured_model(self):
         response = MagicMock()
         response.status = 200
@@ -195,8 +243,74 @@ class ChatBenchmarkTests(TestCase):
             request_url = getattr(args[0], "full_url", args[0])
             if "/api/version" in request_url:
                 response.__enter__.return_value.read.return_value = b'{"version":"test"}'
+            elif "/api/tags" in request_url:
+                response.__enter__.return_value.read.return_value = (
+                    b'{"models":[{"name":"test-model","digest":"test-digest"}]}'
+                )
             else:
-                response.__enter__.return_value.read.return_value = b'{"digest":"test-digest"}'
+                raise AssertionError(f"Unexpected Ollama request: {request_url}")
+            return response
+
+        with tempfile.TemporaryDirectory() as directory:
+            prompt_path = Path(directory) / "prompts.json"
+            prompt_path.write_text(json.dumps(prompts), encoding="utf-8")
+            report_path = Path(directory) / "report.json"
+            with patch(
+                "organizer.management.commands.benchmark_chat.LocalChatAdapter",
+                return_value=fake_adapter,
+            ) as adapter_factory, patch(
+                "organizer.management.commands.benchmark_chat.urllib.request.urlopen",
+                side_effect=fake_urlopen,
+            ):
+                call_command(
+                    "benchmark_chat",
+                    prompts=str(prompt_path),
+                    device="test laptop",
+                    output=str(report_path),
+                )
+            adapter_factory.assert_called_once_with(num_gpu=0)
+
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual(report["prompt_count"], 100)
+            self.assertEqual(report["parsing_pass_count"], 100)
+            self.assertEqual(report["parsing_fail_count"], 0)
+            self.assertEqual(report["parsing_accuracy_percent"], 100)
+            self.assertIsNotNone(report["median_answer_seconds"])
+            self.assertFalse(report["representative_4_8_gb"])
+            self.assertEqual(report["context"]["num_gpu"], 0)
+            self.assertFalse(report["context"]["think"])
+            self.assertEqual(report["model_digest"], "test-digest")
+
+    def test_benchmark_excludes_failed_prompts_from_latency(self):
+        intent = {
+            "intent": "query",
+            "kind": "task",
+            "date_window": "today",
+            "task_state": "open",
+            "reminder_state": None,
+            "keywords": [],
+            "clarifying_question": None,
+        }
+        prompts = [{"prompt": f"Question {index}", "expected": intent} for index in range(100)]
+        fake_adapter = MagicMock()
+        fake_adapter.base_url = "http://127.0.0.1:11434"
+        fake_adapter.model_id = "test-model"
+        fake_adapter.runtime_available.return_value = True
+        fake_adapter.infer.side_effect = [RuntimeError("inference failed")] + [
+            (intent, "test-model") for _ in range(99)
+        ]
+
+        def fake_urlopen(*args, **kwargs):
+            response = MagicMock()
+            request_url = getattr(args[0], "full_url", args[0])
+            if "/api/version" in request_url:
+                response.__enter__.return_value.read.return_value = b'{"version":"test"}'
+            elif "/api/tags" in request_url:
+                response.__enter__.return_value.read.return_value = (
+                    b'{"models":[{"name":"test-model","digest":"test-digest"}]}'
+                )
+            else:
+                raise AssertionError(f"Unexpected Ollama request: {request_url}")
             return response
 
         with tempfile.TemporaryDirectory() as directory:
@@ -218,9 +332,5 @@ class ChatBenchmarkTests(TestCase):
                 )
 
             report = json.loads(report_path.read_text(encoding="utf-8"))
-            self.assertEqual(report["prompt_count"], 100)
-            self.assertEqual(report["parsing_pass_count"], 100)
-            self.assertEqual(report["parsing_fail_count"], 0)
-            self.assertEqual(report["parsing_accuracy_percent"], 100)
-            self.assertIsNotNone(report["median_answer_seconds"])
-            self.assertFalse(report["representative_4_8_gb"])
+            self.assertEqual(report["parsing_fail_count"], 1)
+            self.assertEqual(len(report["latency_seconds"]), 99)

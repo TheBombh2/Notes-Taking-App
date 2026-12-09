@@ -37,7 +37,7 @@ class Command(BaseCommand):
         if not isinstance(data, list) or len(data) != 100:
             raise CommandError("The benchmark prompt set must contain exactly 100 prompts.")
 
-        adapter = LocalChatAdapter()
+        adapter = LocalChatAdapter(num_gpu=0)
         results = []
         durations = []
         if not adapter.runtime_available():
@@ -51,17 +51,22 @@ class Command(BaseCommand):
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError):
             runtime_version = "unknown"
         try:
-            show_request = urllib.request.Request(
-                f"{adapter.base_url}/api/show",
-                data=json.dumps({"model": adapter.model_id}).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            with urllib.request.urlopen(show_request, timeout=3) as response:
-                show = json.loads(response.read().decode("utf-8"))
-                model_digest = show.get("digest") or show.get("details", {}).get("digest")
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError):
-            model_digest = "unknown"
+            with urllib.request.urlopen(f"{adapter.base_url}/api/tags", timeout=2) as response:
+                tags = json.loads(response.read().decode("utf-8"))
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, UnicodeDecodeError, OSError) as error:
+            raise CommandError(f"Could not read the exact Ollama model digest: {error}")
+        if not isinstance(tags, dict) or not isinstance(tags.get("models"), list):
+            raise CommandError("Ollama returned an invalid model list; cannot record the model digest.")
+        model = next(
+            (
+                item for item in tags["models"]
+                if isinstance(item, dict) and item.get("name") == adapter.model_id
+            ),
+            None,
+        )
+        model_digest = model.get("digest") if model else None
+        if not isinstance(model_digest, str) or not model_digest:
+            raise CommandError(f"Could not find an exact digest for {adapter.model_id}.")
 
         for index, item in enumerate(data, start=1):
             if not isinstance(item, dict) or not isinstance(item.get("prompt"), str) or not isinstance(item.get("expected"), dict):
@@ -86,7 +91,6 @@ class Command(BaseCommand):
                 })
             except Exception as error:
                 elapsed = time.perf_counter() - started
-                durations.append(elapsed)
                 results.append({
                     "prompt": index,
                     "passed": False,
@@ -106,7 +110,12 @@ class Command(BaseCommand):
             "model": adapter.model_id,
             "model_digest": model_digest,
             "ollama_version": runtime_version,
-            "context": {"num_ctx": 4096, "temperature": 0},
+            "context": {
+                "num_ctx": 4096,
+                "temperature": 0,
+                "num_gpu": 0,
+                "think": False,
+            },
             "prompt_count": 100,
             "parsing_pass_count": passed_count,
             "parsing_fail_count": 100 - passed_count,

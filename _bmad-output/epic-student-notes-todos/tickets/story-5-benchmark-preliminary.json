@@ -1,0 +1,2563 @@
+{
+  "benchmark": "story-5-chat-retrieval",
+  "recorded_at": "2026-12-09T14:21:49.213156+00:00",
+  "device": "MSI GF65 Thin 10UE, 16 GB RAM (CPU-only)",
+  "evidence_label": "preliminary laptop evidence",
+  "representative_4_8_gb": false,
+  "model": "qwen3:1.7b",
+  "model_digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+  "ollama_version": "0.40.21",
+  "context": {
+    "num_ctx": 4096,
+    "temperature": 0,
+    "num_gpu": 0,
+    "think": false
+  },
+  "prompt_count": 100,
+  "parsing_pass_count": 40,
+  "parsing_fail_count": 60,
+  "parsing_accuracy_percent": 40.0,
+  "median_answer_seconds": 3.183983,
+  "latency_seconds": [
+    2.06386,
+    3.004307,
+    3.024154,
+    3.025345,
+    3.026515,
+    3.030919,
+    3.032213,
+    3.032322,
+    3.034941,
+    3.035173,
+    3.042253,
+    3.042841,
+    3.048044,
+    3.048311,
+    3.051853,
+    3.058175,
+    3.058625,
+    3.062273,
+    3.070217,
+    3.073617,
+    3.080845,
+    3.085814,
+    3.086008,
+    3.08644,
+    3.087671,
+    3.088246,
+    3.094716,
+    3.097615,
+    3.10035,
+    3.100998,
+    3.105821,
+    3.11781,
+    3.12055,
+    3.127885,
+    3.129188,
+    3.135276,
+    3.138161,
+    3.148517,
+    3.150122,
+    3.154699,
+    3.169266,
+    3.171952,
+    3.173021,
+    3.181932,
+    3.183983,
+    3.185656,
+    3.228522,
+    3.232624,
+    3.245885,
+    3.27264,
+    3.276536,
+    3.294573,
+    3.314343,
+    3.32534,
+    3.343411,
+    3.387576,
+    3.396294,
+    3.41906,
+    3.428533,
+    3.458976,
+    3.462134,
+    3.478773,
+    3.486777,
+    3.505136,
+    3.513169,
+    3.530558,
+    3.531804,
+    3.545201,
+    3.546995,
+    3.554173,
+    3.56235,
+    3.567865,
+    3.573343,
+    3.584448,
+    3.590082,
+    3.616631,
+    3.647213,
+    3.662868,
+    3.682308,
+    3.693585,
+    3.70763,
+    3.74487,
+    3.758693,
+    3.816305,
+    3.83329,
+    3.899595,
+    3.932175,
+    3.932841,
+    4.146238
+  ],
+  "results": [
+    {
+      "prompt": 1,
+      "passed": true,
+      "elapsed_seconds": 3.024154,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 2,
+      "passed": false,
+      "elapsed_seconds": 3.32534,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "unfinished"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 3,
+      "passed": true,
+      "elapsed_seconds": 3.058625,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 4,
+      "passed": false,
+      "elapsed_seconds": 3.171952,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "tasks"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 5,
+      "passed": false,
+      "elapsed_seconds": 3.27264,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "scheduled"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 6,
+      "passed": false,
+      "elapsed_seconds": 3.531804,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "tasks",
+          "due",
+          "incomplete"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 7,
+      "passed": true,
+      "elapsed_seconds": 3.032322,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 8,
+      "passed": true,
+      "elapsed_seconds": 3.048311,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "tomorrow",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "tomorrow",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 9,
+      "passed": true,
+      "elapsed_seconds": 3.129188,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "tomorrow",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "tomorrow",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 10,
+      "passed": false,
+      "elapsed_seconds": 3.486777,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "tomorrow",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "unfinished",
+          "tasks"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "tomorrow",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 11,
+      "passed": false,
+      "elapsed_seconds": 3.245885,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "tomorrow",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "scheduled"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "tomorrow",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 12,
+      "passed": true,
+      "elapsed_seconds": 3.070217,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "tomorrow",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "tomorrow",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 13,
+      "passed": false,
+      "elapsed_seconds": 3.013151,
+      "actual": null,
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "tomorrow",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 14,
+      "passed": true,
+      "elapsed_seconds": 3.088246,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "tomorrow",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "tomorrow",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 15,
+      "passed": true,
+      "elapsed_seconds": 3.042253,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "this_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "this_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 16,
+      "passed": false,
+      "elapsed_seconds": 3.932841,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "this_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "unfinished",
+          "tasks",
+          "list",
+          "this week"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "this_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 17,
+      "passed": true,
+      "elapsed_seconds": 3.181932,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "this_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "this_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 18,
+      "passed": true,
+      "elapsed_seconds": 3.10035,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "this_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "this_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 19,
+      "passed": false,
+      "elapsed_seconds": 3.56235,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "this_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "deadlines",
+          "later this week"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "this_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 20,
+      "passed": true,
+      "elapsed_seconds": 3.080845,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "this_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "this_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 21,
+      "passed": false,
+      "elapsed_seconds": 3.478773,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "this_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "this week's incomplete tasks"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "this_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 22,
+      "passed": true,
+      "elapsed_seconds": 3.12055,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 23,
+      "passed": false,
+      "elapsed_seconds": 3.428533,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "unfinished",
+          "scheduled"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 24,
+      "passed": true,
+      "elapsed_seconds": 3.08644,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 25,
+      "passed": false,
+      "elapsed_seconds": 3.276536,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "deadlines"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 26,
+      "passed": false,
+      "elapsed_seconds": 3.70763,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "upcoming",
+          "tasks",
+          "week"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 27,
+      "passed": false,
+      "elapsed_seconds": 3.342292,
+      "actual": null,
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 28,
+      "passed": true,
+      "elapsed_seconds": 3.154699,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 29,
+      "passed": true,
+      "elapsed_seconds": 3.026515,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "overdue",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "overdue",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 30,
+      "passed": false,
+      "elapsed_seconds": 3.693585,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "overdue",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "unfinished",
+          "past",
+          "due date"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "overdue",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 31,
+      "passed": false,
+      "elapsed_seconds": 3.662868,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "overdue",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "tasks",
+          "uncompleted",
+          "late"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "overdue",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 32,
+      "passed": false,
+      "elapsed_seconds": 3.816305,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "overdue",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "deadlines",
+          "passed",
+          "still",
+          "open"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "overdue",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 33,
+      "passed": false,
+      "elapsed_seconds": 3.616631,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "overdue",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "overdue",
+          "incomplete"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "overdue",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 34,
+      "passed": true,
+      "elapsed_seconds": 3.11781,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "overdue",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "overdue",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 35,
+      "passed": false,
+      "elapsed_seconds": 3.314343,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "overdue",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "late"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "overdue",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 36,
+      "passed": true,
+      "elapsed_seconds": 3.042841,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "upcoming",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "upcoming",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 37,
+      "passed": true,
+      "elapsed_seconds": 3.073617,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "upcoming",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "upcoming",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 38,
+      "passed": false,
+      "elapsed_seconds": 3.546995,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "future",
+          "tasks",
+          "unfinished"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "upcoming",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 39,
+      "passed": false,
+      "elapsed_seconds": 3.682308,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "future",
+          "due dates"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "upcoming",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 40,
+      "passed": false,
+      "elapsed_seconds": 3.932175,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "next",
+          "tasks",
+          "not",
+          "done",
+          "yet"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "upcoming",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 41,
+      "passed": false,
+      "elapsed_seconds": 2.06386,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "upcoming",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 42,
+      "passed": false,
+      "elapsed_seconds": 3.138161,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "upcoming",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 43,
+      "passed": true,
+      "elapsed_seconds": 3.034941,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "all",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "all",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 44,
+      "passed": false,
+      "elapsed_seconds": 3.396294,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "unfinished",
+          "saved"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "all",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 45,
+      "passed": false,
+      "elapsed_seconds": 3.555334,
+      "actual": null,
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "all",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 46,
+      "passed": true,
+      "elapsed_seconds": 3.169266,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "all",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "all",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 47,
+      "passed": false,
+      "elapsed_seconds": 3.505136,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [
+          "list",
+          "pending",
+          "tasks"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "all",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 48,
+      "passed": true,
+      "elapsed_seconds": 3.062273,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "all",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "all",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 49,
+      "passed": false,
+      "elapsed_seconds": 3.051853,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "all",
+        "task_state": "open",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 50,
+      "passed": true,
+      "elapsed_seconds": 3.004307,
+      "actual": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "all",
+        "task_state": "completed",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "all",
+        "task_state": "completed",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 51,
+      "passed": false,
+      "elapsed_seconds": 3.086008,
+      "actual": {
+        "intent": "query",
+        "kind": "any",
+        "date_window": "all",
+        "task_state": "all",
+        "reminder_state": "all",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "task",
+        "date_window": "all",
+        "task_state": "all",
+        "reminder_state": null,
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 52,
+      "passed": true,
+      "elapsed_seconds": 3.097615,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "today",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "today",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 53,
+      "passed": true,
+      "elapsed_seconds": 3.030919,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "today",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "today",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 54,
+      "passed": false,
+      "elapsed_seconds": 3.573343,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "today",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [
+          "reminders",
+          "coming up today"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "today",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 55,
+      "passed": true,
+      "elapsed_seconds": 3.232624,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "today",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "today",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 56,
+      "passed": true,
+      "elapsed_seconds": 3.135276,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "today",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "today",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 57,
+      "passed": false,
+      "elapsed_seconds": 3.513169,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "today",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [
+          "reminders",
+          "later today"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "today",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 58,
+      "passed": true,
+      "elapsed_seconds": 3.058175,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "tomorrow",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "tomorrow",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 59,
+      "passed": true,
+      "elapsed_seconds": 3.100998,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "tomorrow",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "tomorrow",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 60,
+      "passed": false,
+      "elapsed_seconds": 3.590082,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "next_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [
+          "reminders",
+          "next day"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "tomorrow",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 61,
+      "passed": false,
+      "elapsed_seconds": 3.758693,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "tomorrow",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [
+          "active",
+          "reminders",
+          "tomorrow"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "tomorrow",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 62,
+      "passed": false,
+      "elapsed_seconds": 3.41906,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "tomorrow",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [
+          "scheduled",
+          "alerts"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "tomorrow",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 63,
+      "passed": true,
+      "elapsed_seconds": 3.085814,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "tomorrow",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "tomorrow",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 64,
+      "passed": true,
+      "elapsed_seconds": 3.087671,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "this_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "this_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 65,
+      "passed": true,
+      "elapsed_seconds": 3.185656,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "this_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "this_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 66,
+      "passed": true,
+      "elapsed_seconds": 3.173021,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "this_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "this_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 67,
+      "passed": false,
+      "elapsed_seconds": 4.146238,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "this_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [
+          "reminders",
+          "go",
+          "off",
+          "before",
+          "this week ends"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "this_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 68,
+      "passed": true,
+      "elapsed_seconds": 3.387576,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "this_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "this_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 69,
+      "passed": true,
+      "elapsed_seconds": 3.105821,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "this_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "this_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 70,
+      "passed": true,
+      "elapsed_seconds": 3.094716,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "next_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "next_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 71,
+      "passed": false,
+      "elapsed_seconds": 3.294573,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "next_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [
+          "alerts"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "next_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 72,
+      "passed": false,
+      "elapsed_seconds": 3.83329,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "next_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [
+          "active",
+          "reminders",
+          "due",
+          "next week"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "next_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 73,
+      "passed": false,
+      "elapsed_seconds": 3.343411,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "next_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [
+          "reminders"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "next_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 74,
+      "passed": false,
+      "elapsed_seconds": 3.899595,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "next_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [
+          "scheduled",
+          "reminders",
+          "next week"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "next_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 75,
+      "passed": false,
+      "elapsed_seconds": 3.545201,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "next_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [
+          "reminders",
+          "next week"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "next_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 76,
+      "passed": true,
+      "elapsed_seconds": 3.148517,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "overdue",
+        "task_state": null,
+        "reminder_state": "missed",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "overdue",
+        "task_state": null,
+        "reminder_state": "missed",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 77,
+      "passed": false,
+      "elapsed_seconds": 3.554173,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "overdue",
+        "task_state": null,
+        "reminder_state": "missed",
+        "keywords": [
+          "reminders",
+          "missed"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "overdue",
+        "task_state": null,
+        "reminder_state": "missed",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 78,
+      "passed": false,
+      "elapsed_seconds": 3.647213,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "all",
+        "task_state": null,
+        "reminder_state": "missed",
+        "keywords": [
+          "past",
+          "reminders",
+          "missed"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "overdue",
+        "task_state": null,
+        "reminder_state": "missed",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 79,
+      "passed": false,
+      "elapsed_seconds": 3.659168,
+      "actual": null,
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "overdue",
+        "task_state": null,
+        "reminder_state": "missed",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 80,
+      "passed": false,
+      "elapsed_seconds": 3.74487,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "overdue",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [
+          "overdue",
+          "reminders",
+          "missed"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "overdue",
+        "task_state": null,
+        "reminder_state": "missed",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 81,
+      "passed": true,
+      "elapsed_seconds": 3.048044,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "upcoming",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "upcoming",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 82,
+      "passed": false,
+      "elapsed_seconds": 3.183983,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "next_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "upcoming",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 83,
+      "passed": false,
+      "elapsed_seconds": 3.584448,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "next_week",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [
+          "next",
+          "scheduled",
+          "alerts"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "upcoming",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 84,
+      "passed": false,
+      "elapsed_seconds": 3.530558,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "today",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [
+          "reminders",
+          "still coming up"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "upcoming",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 85,
+      "passed": false,
+      "elapsed_seconds": 3.468089,
+      "actual": null,
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "upcoming",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 86,
+      "passed": true,
+      "elapsed_seconds": 3.127885,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "all",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "all",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 87,
+      "passed": false,
+      "elapsed_seconds": 3.032213,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "today",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "all",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 88,
+      "passed": false,
+      "elapsed_seconds": 3.025345,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "today",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "all",
+        "task_state": null,
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 89,
+      "passed": false,
+      "elapsed_seconds": 2.989412,
+      "actual": null,
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "all",
+        "task_state": null,
+        "reminder_state": "all",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 90,
+      "passed": false,
+      "elapsed_seconds": 3.035173,
+      "actual": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "today",
+        "task_state": null,
+        "reminder_state": "cancelled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "reminder",
+        "date_window": "all",
+        "task_state": null,
+        "reminder_state": "cancelled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 91,
+      "passed": false,
+      "elapsed_seconds": 3.458976,
+      "actual": {
+        "intent": "query",
+        "kind": "any",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": "scheduled",
+        "keywords": [
+          "tasks",
+          "reminders"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "any",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 92,
+      "passed": false,
+      "elapsed_seconds": 3.567865,
+      "actual": {
+        "intent": "query",
+        "kind": "any",
+        "date_window": "tomorrow",
+        "task_state": "open",
+        "reminder_state": "scheduled",
+        "keywords": [
+          "open tasks",
+          "scheduled reminders"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "any",
+        "date_window": "tomorrow",
+        "task_state": "open",
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 93,
+      "passed": false,
+      "elapsed_seconds": 3.212762,
+      "actual": null,
+      "expected": {
+        "intent": "query",
+        "kind": "any",
+        "date_window": "this_week",
+        "task_state": "open",
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 94,
+      "passed": false,
+      "elapsed_seconds": 3.462134,
+      "actual": {
+        "intent": "query",
+        "kind": "any",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": "scheduled",
+        "keywords": [
+          "tasks",
+          "alerts"
+        ],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "any",
+        "date_window": "next_week",
+        "task_state": "open",
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 95,
+      "passed": false,
+      "elapsed_seconds": 3.072621,
+      "actual": null,
+      "expected": {
+        "intent": "query",
+        "kind": "any",
+        "date_window": "overdue",
+        "task_state": "open",
+        "reminder_state": "missed",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 96,
+      "passed": true,
+      "elapsed_seconds": 3.150122,
+      "actual": {
+        "intent": "query",
+        "kind": "any",
+        "date_window": "upcoming",
+        "task_state": "open",
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "any",
+        "date_window": "upcoming",
+        "task_state": "open",
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 97,
+      "passed": false,
+      "elapsed_seconds": 3.213119,
+      "actual": null,
+      "expected": {
+        "intent": "query",
+        "kind": "any",
+        "date_window": "today",
+        "task_state": "open",
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 98,
+      "passed": false,
+      "elapsed_seconds": 3.234892,
+      "actual": null,
+      "expected": {
+        "intent": "query",
+        "kind": "any",
+        "date_window": "tomorrow",
+        "task_state": "open",
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 99,
+      "passed": true,
+      "elapsed_seconds": 3.228522,
+      "actual": {
+        "intent": "query",
+        "kind": "any",
+        "date_window": "all",
+        "task_state": "open",
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "expected": {
+        "intent": "query",
+        "kind": "any",
+        "date_window": "all",
+        "task_state": "open",
+        "reminder_state": "scheduled",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 100,
+      "passed": false,
+      "elapsed_seconds": 3.018225,
+      "actual": null,
+      "expected": {
+        "intent": "query",
+        "kind": "any",
+        "date_window": "all",
+        "task_state": "all",
+        "reminder_state": "all",
+        "keywords": [],
+        "clarifying_question": null
+      },
+      "error_code": "invalid_output"
+    }
+  ]
+}

@@ -96,7 +96,8 @@ context:
 ## Implementation Notes
 
 - Implemented the local read-only chat surface, SQLite transcript lifecycle, strict structured-output adapter, bounded ORM retrieval, navigation, responsive UI states, and benchmark command.
-- Ollama is not running in the current environment, so the live 100-prompt benchmark could not execute. The benchmark command and report-format tests pass, and the plan labels this as preliminary laptop evidence rather than representative-device validation.
+- At the original build, Ollama was unavailable, so the live 100-prompt benchmark could not execute then. It was later run as preliminary laptop evidence below; this does not count as representative-device validation.
+- Preliminary CPU-only run on the MSI GF65 Thin 10UE (16 GB RAM): `qwen3:1.7b`, Ollama 0.40.21, model digest `8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7`, `num_gpu: 0`, `think: false`. Exact parsing: 40/100 (40.0%); median ordinary-query latency: 3.183983 seconds across 89 completed query answers. This 16 GB result is not the representative 4–8 GB gate and misses the provisional parsing aspiration; leave the gate open. [Prompt set](./story-5-benchmark-prompts.json) · [Full report](./story-5-benchmark-preliminary.json).
 
 ## Plan Change Log
 
@@ -108,6 +109,10 @@ context:
 - false — views.py/chat.py: a late clear updates a deleted row with `update_fields`; Django performs an update with no matching row and does not recreate the turn. The cited database-error claim was not reproduced.
 - medium — patch — views.py/models.py: pending-turn check and create were not protected by a database invariant. ChatTurn now has a partial unique constraint and chat_turn catches the integrity result.
 - medium — patch — chat.py: runtime_available accepted any successful `/api/tags` response. It now requires the configured `qwen3:1.7b` model name in the returned model list.
+- medium — patch — organizer/services/chat.py:63: non-string enum fields could raise TypeError instead of producing an invalid-output failure. Type guards now reject malformed enum values, and the regression test confirms the turn is finalized as failed.
+- medium — patch — organizer/management/commands/benchmark_chat.py:87-89: failed inference/retrieval durations polluted the ordinary-answer median. Failed prompts no longer contribute latency samples; a benchmark regression test verifies this.
+- medium — defer — organizer/services/chat.py:14: the request timeout remains 90 seconds although the architecture's starting assumption is 15 seconds. This pre-existing runtime behavior was not changed by the benchmark; track timeout reconciliation separately.
+- medium — defer — organizer/views.py:264: synchronous inference prevents the pending message from rendering until the request completes. Server-side duplicate prevention is already enforced; the deferred gap is immediate pending feedback, required by the UX contract.
 
 ## Design Notes
 

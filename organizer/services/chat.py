@@ -60,11 +60,19 @@ def validate_intent(value):
     keywords = value["keywords"]
     question = value["clarifying_question"]
 
-    if intent not in {"query", "clarify", "unsupported"}:
+    if not isinstance(intent, str) or intent not in {"query", "clarify", "unsupported"}:
         raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
-    if kind not in {"task", "reminder", "any"}:
+    if not isinstance(kind, str) or kind not in {"task", "reminder", "any"}:
         raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
-    if date_window not in {"today", "tomorrow", "this_week", "next_week", "overdue", "upcoming", "all"}:
+    if not isinstance(date_window, str) or date_window not in {
+        "today", "tomorrow", "this_week", "next_week", "overdue", "upcoming", "all"
+    }:
+        raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
+    if (
+        task_state is not None and not isinstance(task_state, str)
+    ) or (
+        reminder_state is not None and not isinstance(reminder_state, str)
+    ):
         raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
     if not isinstance(keywords, list) or len(keywords) > 5:
         raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
@@ -96,10 +104,17 @@ def validate_intent(value):
 
 
 class LocalChatAdapter:
-    def __init__(self, base_url=OLLAMA_URL, model_id=MODEL_ID, timeout=REQUEST_TIMEOUT_SECONDS):
+    def __init__(
+        self,
+        base_url=OLLAMA_URL,
+        model_id=MODEL_ID,
+        timeout=REQUEST_TIMEOUT_SECONDS,
+        num_gpu=None,
+    ):
         self.base_url = base_url.rstrip("/")
         self.model_id = model_id
         self.timeout = timeout
+        self.num_gpu = num_gpu
 
     def runtime_available(self):
         request = urllib.request.Request(
@@ -154,12 +169,15 @@ class LocalChatAdapter:
                 messages.append({"role": "assistant", "content": turn.assistant_text[:600]})
         messages.append({"role": "user", "content": current_message[:2000]})
 
+        options = {"temperature": 0, "num_ctx": 4096}
+        if self.num_gpu is not None:
+            options["num_gpu"] = self.num_gpu
         payload = {
             "model": self.model_id,
             "messages": messages,
             "stream": False,
             "format": INTENT_SCHEMA,
-            "options": {"temperature": 0, "num_ctx": 4096},
+            "options": options,
             "think": False,
         }
         request = urllib.request.Request(
