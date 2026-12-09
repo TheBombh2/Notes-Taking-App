@@ -120,6 +120,13 @@
       "skillPath": "skills/core-tools/bmad-forge-idea/SKILL.md",
       "computedHash": "6c7dd041e55094a157f9dd7af47e2229ce6dbc8ca1323fc9c734cbfa66e08821"
     },
+    "bmad-founder-agent-advisor": {
+      "source": "bmad-code-org/BMAD-METHOD",
+      "commit": "5b9138e610fb5f9d16e302b4be3f5f031f440864",
+      "sourceType": "github",
+      "skillPath": "skills/founder/bmad-founder-agent-advisor/SKILL.md",
+      "computedHash": "ade80402a2a1e26f29780b0763865678b0bf4adb98b5036670453b33a10e7188"
+    },
     "bmad-ingest": {
       "source": "bmad-code-org/BMAD-METHOD",
       "commit": "6f79ae327c59d65be3ee502c0fd0fd625caa7978",
