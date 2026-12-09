@@ -7,7 +7,7 @@
   <div class="chat-heading">
     <div>
       <h1 id="chat-title">Chat</h1>
-      <p class="intro">Ask about saved tasks and reminders. This chat stays on this device.</p>
+      <p class="intro">Ask about saved items or organize notes, tags, and lists. This chat stays on this device.</p>
     </div>
     <p class="runtime-status {% if not runtime_available %}runtime-unavailable{% endif %}" role="status" aria-live="polite">
       <span aria-hidden="true"></span>
@@ -40,8 +40,8 @@
                     <label for="choice-{{ action.id }}">Choose a numbered item</label>
                     <select id="choice-{{ action.id }}" name="option" required>
                       <option value="">Choose…</option>
-                      {% for candidate_id in action.candidate_entry_ids %}
-                        <option value="{{ forloop.counter }}">{{ forloop.counter }}</option>
+                      {% for candidate in action.candidate_entries %}
+                        <option value="{{ forloop.counter }}">{{ forloop.counter }}. {{ candidate.body }}</option>
                       {% endfor %}
                     </select>
                     <button type="submit" class="secondary-button">Choose</button>

@@ -253,6 +253,7 @@ The one-minute target is provider acceptance within 60 seconds of `send_at` for 
 - **Binds:** E01-FR-06 and E01-FR-07.
 - **Prevents:** Divergent tag catalogs, custom tags outside the settled PRD, and accidental AND filtering.
 - **Rule:** Seed the PRD-defined catalog as stable `Tag` records and expose no user CRUD for the catalog. Entries may have multiple catalog tags. Filtering by multiple selected tags returns each entry matching any selected tag exactly once; clearing the selection returns all entries.
+- **Course-tag alignment:** The fixed catalog remains predefined. Local chatbot course labels are additional `Tag(scope="course")` records and may be created only after explicit confirmation. A course slug collision with a predefined tag never changes or overwrites that predefined row.
 
 ### AD-8 — At most one user list per entry
 - **Binds:** E01-FR-08.

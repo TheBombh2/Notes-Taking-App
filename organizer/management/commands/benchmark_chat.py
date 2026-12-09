@@ -11,10 +11,12 @@ from django.core.management.base import BaseCommand, CommandError
 from organizer.services.chat import (
     LocalChatAdapter,
     format_grounded_answer,
+    format_note_search_answer,
     validate_intent,
     validate_mutation_command,
+    validate_search_notes,
 )
-from organizer.queries import retrieve_chat_records
+from organizer.queries import retrieve_chat_records, search_saved_notes
 
 
 class Command(BaseCommand):
@@ -78,7 +80,14 @@ class Command(BaseCommand):
                 if "action_kind" in expected:
                     actual, model_id = adapter.infer_mutation(item["prompt"], [])
                     actual = validate_mutation_command(actual)
-                    passed = actual == expected
+                    passed = actual == validate_mutation_command(expected)
+                elif expected.get("intent") == "search_notes" and hasattr(adapter, "infer_search_notes"):
+                    actual, model_id = adapter.infer_search_notes(item["prompt"], [])
+                    actual = validate_search_notes(actual)
+                    passed = actual == validate_search_notes(expected)
+                    if passed:
+                        records, partial = search_saved_notes(actual["phrase"])
+                        format_note_search_answer(records, partial)
                 else:
                     intent, model_id = adapter.infer(item["prompt"], [])
                     passed = validate_intent(intent) == expected
@@ -87,7 +96,10 @@ class Command(BaseCommand):
                         format_grounded_answer(records, intent, timezone_name="UTC")
                     actual = intent
                 elapsed = time.perf_counter() - started
-                if passed and ("action_kind" in expected or (actual["intent"] == "query")):
+                if passed and (
+                    "action_kind" in expected
+                    or actual["intent"] in {"query", "search_notes"}
+                ):
                     durations.append(elapsed)
                 results.append({
                     "prompt": index,
@@ -110,7 +122,7 @@ class Command(BaseCommand):
 
         passed_count = sum(1 for result in results if result["passed"])
         report = {
-            "benchmark": "story-5-chat-retrieval",
+            "benchmark": "local-chat-organization",
             "recorded_at": datetime.now(timezone.utc).isoformat(),
             "device": options["device"],
             "evidence_label": "preliminary laptop evidence" if not options["representative"] else "representative 4-8 GB device evidence",

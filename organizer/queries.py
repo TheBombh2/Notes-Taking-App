@@ -7,6 +7,23 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from organizer.models import Entry, OrganizerList
 
 
+def search_saved_notes(phrase, limit=20):
+    """Search saved note bodies only and never search or return mutation targets."""
+    if not isinstance(phrase, str) or not phrase.strip():
+        return [], False
+    result_limit = max(1, min(limit, 20))
+    matches = list(
+        Entry.objects.filter(
+            kind=Entry.Kind.NOTE,
+            body__icontains=phrase.strip(),
+        )
+        .select_related("organizer_list")
+        .prefetch_related("tags")
+        .order_by("-created_at", "-pk")[:result_limit + 1]
+    )
+    return matches[:result_limit], len(matches) > result_limit
+
+
 def inbox_entries(tag_ids=None):
     entries = (
         Entry.objects.select_related("reminder_schedule", "organizer_list")

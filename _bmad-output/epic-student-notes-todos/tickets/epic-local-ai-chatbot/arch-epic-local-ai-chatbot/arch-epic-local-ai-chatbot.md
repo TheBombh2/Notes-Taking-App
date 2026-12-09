@@ -309,7 +309,7 @@ The parent architecture currently runs through AD-8; these chatbot decisions con
 - **Binds:** E02-FR-06 and the parent tag catalog rules.
 - **Prevents:** Arbitrary custom-tag categories or chatbot changes to seeded tags.
 - **Rule:** Add `Tag.scope` (`predefined` or `course`) with existing tags defaulting to predefined. Chat may apply a predefined tag or create/apply a course tag only after confirmation; slug collisions never reclassify or overwrite a predefined tag. This child decision requires parent AD-7 alignment before Story 7 implementation.
-- [PENDING PARENT ALIGNMENT]
+- [ADOPTED — parent AD-7 aligned]
 
 ### AD-17 — Reminder cancellation preserves item and delivery truth
 - **Binds:** E02-FR-05 and the parent reminder schedule lifecycle.

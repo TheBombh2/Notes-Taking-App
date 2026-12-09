@@ -1,0 +1,940 @@
+[
+  {
+    "prompt": "Create a note saying Biology lab safety steps.",
+    "expected": {
+      "action_kind": "create_note",
+      "body": "Biology lab safety steps"
+    }
+  },
+  {
+    "prompt": "Save this note: Cell structure revision.",
+    "expected": {
+      "action_kind": "create_note",
+      "body": "Cell structure revision"
+    }
+  },
+  {
+    "prompt": "Write this into a new note: Mitosis vocabulary.",
+    "expected": {
+      "action_kind": "create_note",
+      "body": "Mitosis vocabulary"
+    }
+  },
+  {
+    "prompt": "Keep a note with the text Photosynthesis summary.",
+    "expected": {
+      "action_kind": "create_note",
+      "body": "Photosynthesis summary"
+    }
+  },
+  {
+    "prompt": "Add a note containing Genetics practice questions.",
+    "expected": {
+      "action_kind": "create_note",
+      "body": "Genetics practice questions"
+    }
+  },
+  {
+    "prompt": "Start a note titled Ecology field notes.",
+    "expected": {
+      "action_kind": "create_note",
+      "body": "Ecology field notes"
+    }
+  },
+  {
+    "prompt": "Capture this study note: Chemistry bonding rules.",
+    "expected": {
+      "action_kind": "create_note",
+      "body": "Chemistry bonding rules"
+    }
+  },
+  {
+    "prompt": "Please save the following as a note: Periodic table patterns.",
+    "expected": {
+      "action_kind": "create_note",
+      "body": "Periodic table patterns"
+    }
+  },
+  {
+    "prompt": "Make a note of Physics motion formulas.",
+    "expected": {
+      "action_kind": "create_note",
+      "body": "Physics motion formulas"
+    }
+  },
+  {
+    "prompt": "Store these notes: Statistics sampling examples.",
+    "expected": {
+      "action_kind": "create_note",
+      "body": "Statistics sampling examples"
+    }
+  },
+  {
+    "prompt": "Create a study note for History source analysis.",
+    "expected": {
+      "action_kind": "create_note",
+      "body": "History source analysis"
+    }
+  },
+  {
+    "prompt": "Put Literature essay outline in a new note.",
+    "expected": {
+      "action_kind": "create_note",
+      "body": "Literature essay outline"
+    }
+  },
+  {
+    "prompt": "Record French verb review as a note.",
+    "expected": {
+      "action_kind": "create_note",
+      "body": "French verb review"
+    }
+  },
+  {
+    "prompt": "New note: Calculus derivative rules.",
+    "expected": {
+      "action_kind": "create_note",
+      "body": "Calculus derivative rules"
+    }
+  },
+  {
+    "prompt": "Save this thought as a note: Research methods checklist.",
+    "expected": {
+      "action_kind": "create_note",
+      "body": "Research methods checklist"
+    }
+  },
+  {
+    "prompt": "Find notes containing biology.",
+    "expected": {
+      "intent": "search_notes",
+      "phrase": "biology"
+    }
+  },
+  {
+    "prompt": "Search my notes for cell structure.",
+    "expected": {
+      "intent": "search_notes",
+      "phrase": "cell structure"
+    }
+  },
+  {
+    "prompt": "Look through saved notes for mitosis.",
+    "expected": {
+      "intent": "search_notes",
+      "phrase": "mitosis"
+    }
+  },
+  {
+    "prompt": "Can you find my note about photosynthesis?",
+    "expected": {
+      "intent": "search_notes",
+      "phrase": "photosynthesis"
+    }
+  },
+  {
+    "prompt": "Show me notes that mention genetics.",
+    "expected": {
+      "intent": "search_notes",
+      "phrase": "genetics"
+    }
+  },
+  {
+    "prompt": "Search saved notes for the words ecology.",
+    "expected": {
+      "intent": "search_notes",
+      "phrase": "ecology"
+    }
+  },
+  {
+    "prompt": "Locate notes on chemical bonds.",
+    "expected": {
+      "intent": "search_notes",
+      "phrase": "chemical bonds"
+    }
+  },
+  {
+    "prompt": "Find any study notes mentioning periodic table.",
+    "expected": {
+      "intent": "search_notes",
+      "phrase": "periodic table"
+    }
+  },
+  {
+    "prompt": "Look for a note with motion in it.",
+    "expected": {
+      "intent": "search_notes",
+      "phrase": "motion"
+    }
+  },
+  {
+    "prompt": "Search the notes I saved about sampling.",
+    "expected": {
+      "intent": "search_notes",
+      "phrase": "sampling"
+    }
+  },
+  {
+    "prompt": "Which notes include primary sources?",
+    "expected": {
+      "intent": "search_notes",
+      "phrase": "primary sources"
+    }
+  },
+  {
+    "prompt": "Please find saved material on essay outline.",
+    "expected": {
+      "intent": "search_notes",
+      "phrase": "essay outline"
+    }
+  },
+  {
+    "prompt": "Find my notes about French verbs.",
+    "expected": {
+      "intent": "search_notes",
+      "phrase": "French verbs"
+    }
+  },
+  {
+    "prompt": "Search note content for derivatives.",
+    "expected": {
+      "intent": "search_notes",
+      "phrase": "derivatives"
+    }
+  },
+  {
+    "prompt": "Bring up notes mentioning research methods.",
+    "expected": {
+      "intent": "search_notes",
+      "phrase": "research methods"
+    }
+  },
+  {
+    "prompt": "Apply the exam tag to my note called Biology lab report.",
+    "expected": {
+      "action_kind": "apply_predefined_tag",
+      "tag_slug": "exam",
+      "target_kind": "note",
+      "target_keywords": [
+        "Biology lab report"
+      ]
+    }
+  },
+  {
+    "prompt": "Add the predefined deadline tag to Cell diagram notes.",
+    "expected": {
+      "action_kind": "apply_predefined_tag",
+      "tag_slug": "deadline",
+      "target_kind": "note",
+      "target_keywords": [
+        "Cell diagram notes"
+      ]
+    }
+  },
+  {
+    "prompt": "Tag my saved note Mitosis worksheet as lab.",
+    "expected": {
+      "action_kind": "apply_predefined_tag",
+      "tag_slug": "lab",
+      "target_kind": "note",
+      "target_keywords": [
+        "Mitosis worksheet"
+      ]
+    }
+  },
+  {
+    "prompt": "Please label Plant growth log with the reading tag.",
+    "expected": {
+      "action_kind": "apply_predefined_tag",
+      "tag_slug": "reading",
+      "target_kind": "note",
+      "target_keywords": [
+        "Plant growth log"
+      ]
+    }
+  },
+  {
+    "prompt": "Put the research tag on my note Genetics flashcards.",
+    "expected": {
+      "action_kind": "apply_predefined_tag",
+      "tag_slug": "research",
+      "target_kind": "note",
+      "target_keywords": [
+        "Genetics flashcards"
+      ]
+    }
+  },
+  {
+    "prompt": "Use the existing study-group tag for Pond ecology notes.",
+    "expected": {
+      "action_kind": "apply_predefined_tag",
+      "tag_slug": "study-group",
+      "target_kind": "note",
+      "target_keywords": [
+        "Pond ecology notes"
+      ]
+    }
+  },
+  {
+    "prompt": "Mark Bonding assignment with the predefined tag homework.",
+    "expected": {
+      "action_kind": "apply_predefined_tag",
+      "tag_slug": "homework",
+      "target_kind": "note",
+      "target_keywords": [
+        "Bonding assignment"
+      ]
+    }
+  },
+  {
+    "prompt": "Add urgent to the tags on Element trends sheet.",
+    "expected": {
+      "action_kind": "apply_predefined_tag",
+      "tag_slug": "urgent",
+      "target_kind": "note",
+      "target_keywords": [
+        "Element trends sheet"
+      ]
+    }
+  },
+  {
+    "prompt": "Apply existing tag lecture to my saved item Motion lab writeup.",
+    "expected": {
+      "action_kind": "apply_predefined_tag",
+      "tag_slug": "lecture",
+      "target_kind": "note",
+      "target_keywords": [
+        "Motion lab writeup"
+      ]
+    }
+  },
+  {
+    "prompt": "Give Survey statistics the revision label from the tag catalog.",
+    "expected": {
+      "action_kind": "apply_predefined_tag",
+      "tag_slug": "revision",
+      "target_kind": "note",
+      "target_keywords": [
+        "Survey statistics"
+      ]
+    }
+  },
+  {
+    "prompt": "Set the tag on Archive analysis to include presentation.",
+    "expected": {
+      "action_kind": "apply_predefined_tag",
+      "tag_slug": "presentation",
+      "target_kind": "note",
+      "target_keywords": [
+        "Archive analysis"
+      ]
+    }
+  },
+  {
+    "prompt": "Choose predefined tag practice-test for Novel essay draft.",
+    "expected": {
+      "action_kind": "apply_predefined_tag",
+      "tag_slug": "practice-test",
+      "target_kind": "note",
+      "target_keywords": [
+        "Novel essay draft"
+      ]
+    }
+  },
+  {
+    "prompt": "Add a summary label to the item titled French revision.",
+    "expected": {
+      "action_kind": "apply_predefined_tag",
+      "tag_slug": "summary",
+      "target_kind": "note",
+      "target_keywords": [
+        "French revision"
+      ]
+    }
+  },
+  {
+    "prompt": "Can you apply definitions to my note Derivative exercises?",
+    "expected": {
+      "action_kind": "apply_predefined_tag",
+      "tag_slug": "definitions",
+      "target_kind": "note",
+      "target_keywords": [
+        "Derivative exercises"
+      ]
+    }
+  },
+  {
+    "prompt": "Keep the other tags and add feedback to Methods handout.",
+    "expected": {
+      "action_kind": "apply_predefined_tag",
+      "tag_slug": "feedback",
+      "target_kind": "note",
+      "target_keywords": [
+        "Methods handout"
+      ]
+    }
+  },
+  {
+    "prompt": "Create and apply the course-specific tag BIO 101 to Biology lab report.",
+    "expected": {
+      "action_kind": "create_and_apply_course_tag",
+      "tag_name": "BIO 101",
+      "tag_slug": "bio-101",
+      "course_tag": true,
+      "target_kind": "note",
+      "target_keywords": [
+        "Biology lab report"
+      ]
+    }
+  },
+  {
+    "prompt": "Add a course tag named CHEM 110 to my note Cell diagram notes.",
+    "expected": {
+      "action_kind": "create_and_apply_course_tag",
+      "tag_name": "CHEM 110",
+      "tag_slug": "chem-110",
+      "course_tag": true,
+      "target_kind": "note",
+      "target_keywords": [
+        "Cell diagram notes"
+      ]
+    }
+  },
+  {
+    "prompt": "Use HIST 204 as a course-specific label for Mitosis worksheet.",
+    "expected": {
+      "action_kind": "create_and_apply_course_tag",
+      "tag_name": "HIST 204",
+      "tag_slug": "hist-204",
+      "course_tag": true,
+      "target_kind": "note",
+      "target_keywords": [
+        "Mitosis worksheet"
+      ]
+    }
+  },
+  {
+    "prompt": "Make the course tag ENG 150 and apply it to Plant growth log.",
+    "expected": {
+      "action_kind": "create_and_apply_course_tag",
+      "tag_name": "ENG 150",
+      "tag_slug": "eng-150",
+      "course_tag": true,
+      "target_kind": "note",
+      "target_keywords": [
+        "Plant growth log"
+      ]
+    }
+  },
+  {
+    "prompt": "Apply my course label MATH 221 to the item Genetics flashcards.",
+    "expected": {
+      "action_kind": "create_and_apply_course_tag",
+      "tag_name": "MATH 221",
+      "tag_slug": "math-221",
+      "course_tag": true,
+      "target_kind": "note",
+      "target_keywords": [
+        "Genetics flashcards"
+      ]
+    }
+  },
+  {
+    "prompt": "Create the course tag BIO lab for Pond ecology notes.",
+    "expected": {
+      "action_kind": "create_and_apply_course_tag",
+      "tag_name": "BIO lab",
+      "tag_slug": "bio-lab",
+      "course_tag": true,
+      "target_kind": "note",
+      "target_keywords": [
+        "Pond ecology notes"
+      ]
+    }
+  },
+  {
+    "prompt": "Tag Bonding assignment with a new course-specific label, Physics 1.",
+    "expected": {
+      "action_kind": "create_and_apply_course_tag",
+      "tag_name": "Physics 1",
+      "tag_slug": "physics-1",
+      "course_tag": true,
+      "target_kind": "note",
+      "target_keywords": [
+        "Bonding assignment"
+      ]
+    }
+  },
+  {
+    "prompt": "Add course-specific tag French 2 to the saved note Element trends sheet.",
+    "expected": {
+      "action_kind": "create_and_apply_course_tag",
+      "tag_name": "French 2",
+      "tag_slug": "french-2",
+      "course_tag": true,
+      "target_kind": "note",
+      "target_keywords": [
+        "Element trends sheet"
+      ]
+    }
+  },
+  {
+    "prompt": "Please create and apply ECO 101 as a course tag on Motion lab writeup.",
+    "expected": {
+      "action_kind": "create_and_apply_course_tag",
+      "tag_name": "ECO 101",
+      "tag_slug": "eco-101",
+      "course_tag": true,
+      "target_kind": "note",
+      "target_keywords": [
+        "Motion lab writeup"
+      ]
+    }
+  },
+  {
+    "prompt": "Set up a course label called STAT 210 for Survey statistics.",
+    "expected": {
+      "action_kind": "create_and_apply_course_tag",
+      "tag_name": "STAT 210",
+      "tag_slug": "stat-210",
+      "course_tag": true,
+      "target_kind": "note",
+      "target_keywords": [
+        "Survey statistics"
+      ]
+    }
+  },
+  {
+    "prompt": "Use a new course tag Research seminar on my note Archive analysis.",
+    "expected": {
+      "action_kind": "create_and_apply_course_tag",
+      "tag_name": "Research seminar",
+      "tag_slug": "research-seminar",
+      "course_tag": true,
+      "target_kind": "note",
+      "target_keywords": [
+        "Archive analysis"
+      ]
+    }
+  },
+  {
+    "prompt": "Create a course-specific tag Organic chemistry and add it to Novel essay draft.",
+    "expected": {
+      "action_kind": "create_and_apply_course_tag",
+      "tag_name": "Organic chemistry",
+      "tag_slug": "organic-chemistry",
+      "course_tag": true,
+      "target_kind": "note",
+      "target_keywords": [
+        "Novel essay draft"
+      ]
+    }
+  },
+  {
+    "prompt": "Apply the new course label World literature to French revision.",
+    "expected": {
+      "action_kind": "create_and_apply_course_tag",
+      "tag_name": "World literature",
+      "tag_slug": "world-literature",
+      "course_tag": true,
+      "target_kind": "note",
+      "target_keywords": [
+        "French revision"
+      ]
+    }
+  },
+  {
+    "prompt": "Add Calculus II as a course tag without removing other tags from Derivative exercises.",
+    "expected": {
+      "action_kind": "create_and_apply_course_tag",
+      "tag_name": "Calculus II",
+      "tag_slug": "calculus-ii",
+      "course_tag": true,
+      "target_kind": "note",
+      "target_keywords": [
+        "Derivative exercises"
+      ]
+    }
+  },
+  {
+    "prompt": "Make Field biology a course-specific tag for Methods handout.",
+    "expected": {
+      "action_kind": "create_and_apply_course_tag",
+      "tag_name": "Field biology",
+      "tag_slug": "field-biology",
+      "course_tag": true,
+      "target_kind": "note",
+      "target_keywords": [
+        "Methods handout"
+      ]
+    }
+  },
+  {
+    "prompt": "Create a list named Biology 101.",
+    "expected": {
+      "action_kind": "create_list",
+      "list_name": "Biology 101"
+    }
+  },
+  {
+    "prompt": "Make a new list called Exam revision.",
+    "expected": {
+      "action_kind": "create_list",
+      "list_name": "Exam revision"
+    }
+  },
+  {
+    "prompt": "Start a list with the name Lab work.",
+    "expected": {
+      "action_kind": "create_list",
+      "list_name": "Lab work"
+    }
+  },
+  {
+    "prompt": "Add a list called Reading queue to my lists.",
+    "expected": {
+      "action_kind": "create_list",
+      "list_name": "Reading queue"
+    }
+  },
+  {
+    "prompt": "Please create the list Research project.",
+    "expected": {
+      "action_kind": "create_list",
+      "list_name": "Research project"
+    }
+  },
+  {
+    "prompt": "I need a new list named Study group.",
+    "expected": {
+      "action_kind": "create_list",
+      "list_name": "Study group"
+    }
+  },
+  {
+    "prompt": "Set up a list titled Homework.",
+    "expected": {
+      "action_kind": "create_list",
+      "list_name": "Homework"
+    }
+  },
+  {
+    "prompt": "Create Urgent tasks as a new list.",
+    "expected": {
+      "action_kind": "create_list",
+      "list_name": "Urgent tasks"
+    }
+  },
+  {
+    "prompt": "Save a new list under Lecture notes.",
+    "expected": {
+      "action_kind": "create_list",
+      "list_name": "Lecture notes"
+    }
+  },
+  {
+    "prompt": "Make Presentation prep one of my lists.",
+    "expected": {
+      "action_kind": "create_list",
+      "list_name": "Presentation prep"
+    }
+  },
+  {
+    "prompt": "Add a new organizer list called Practice tests.",
+    "expected": {
+      "action_kind": "create_list",
+      "list_name": "Practice tests"
+    }
+  },
+  {
+    "prompt": "Create a study list named Weekly review.",
+    "expected": {
+      "action_kind": "create_list",
+      "list_name": "Weekly review"
+    }
+  },
+  {
+    "prompt": "Open a new list called Definitions.",
+    "expected": {
+      "action_kind": "create_list",
+      "list_name": "Definitions"
+    }
+  },
+  {
+    "prompt": "Can you make me a list named Course admin?",
+    "expected": {
+      "action_kind": "create_list",
+      "list_name": "Course admin"
+    }
+  },
+  {
+    "prompt": "Please add Feedback follow-up as a list.",
+    "expected": {
+      "action_kind": "create_list",
+      "list_name": "Feedback follow-up"
+    }
+  },
+  {
+    "prompt": "Add Biology lab report to the list Biology 101.",
+    "expected": {
+      "action_kind": "assign_list",
+      "list_name": "Biology 101",
+      "target_kind": "note",
+      "target_keywords": [
+        "Biology lab report"
+      ]
+    }
+  },
+  {
+    "prompt": "Put Cell diagram notes in Exam revision.",
+    "expected": {
+      "action_kind": "assign_list",
+      "list_name": "Exam revision",
+      "target_kind": "note",
+      "target_keywords": [
+        "Cell diagram notes"
+      ]
+    }
+  },
+  {
+    "prompt": "Move Mitosis worksheet into my Lab work list.",
+    "expected": {
+      "action_kind": "assign_list",
+      "list_name": "Lab work",
+      "target_kind": "note",
+      "target_keywords": [
+        "Mitosis worksheet"
+      ]
+    }
+  },
+  {
+    "prompt": "Assign Plant growth log to the list called Reading queue.",
+    "expected": {
+      "action_kind": "assign_list",
+      "list_name": "Reading queue",
+      "target_kind": "note",
+      "target_keywords": [
+        "Plant growth log"
+      ]
+    }
+  },
+  {
+    "prompt": "Place Genetics flashcards on Research project.",
+    "expected": {
+      "action_kind": "assign_list",
+      "list_name": "Research project",
+      "target_kind": "note",
+      "target_keywords": [
+        "Genetics flashcards"
+      ]
+    }
+  },
+  {
+    "prompt": "Add this item, Pond ecology notes, to Study group.",
+    "expected": {
+      "action_kind": "assign_list",
+      "list_name": "Study group",
+      "target_kind": "note",
+      "target_keywords": [
+        "Pond ecology notes"
+      ]
+    }
+  },
+  {
+    "prompt": "File Bonding assignment under the list Homework.",
+    "expected": {
+      "action_kind": "assign_list",
+      "list_name": "Homework",
+      "target_kind": "note",
+      "target_keywords": [
+        "Bonding assignment"
+      ]
+    }
+  },
+  {
+    "prompt": "Include Element trends sheet in my list Urgent tasks.",
+    "expected": {
+      "action_kind": "assign_list",
+      "list_name": "Urgent tasks",
+      "target_kind": "note",
+      "target_keywords": [
+        "Element trends sheet"
+      ]
+    }
+  },
+  {
+    "prompt": "Set Motion lab writeup's list to Lecture notes.",
+    "expected": {
+      "action_kind": "assign_list",
+      "list_name": "Lecture notes",
+      "target_kind": "note",
+      "target_keywords": [
+        "Motion lab writeup"
+      ]
+    }
+  },
+  {
+    "prompt": "Can you put Survey statistics on the Presentation prep list?",
+    "expected": {
+      "action_kind": "assign_list",
+      "list_name": "Presentation prep",
+      "target_kind": "note",
+      "target_keywords": [
+        "Survey statistics"
+      ]
+    }
+  },
+  {
+    "prompt": "Organize Archive analysis under Practice tests.",
+    "expected": {
+      "action_kind": "assign_list",
+      "list_name": "Practice tests",
+      "target_kind": "note",
+      "target_keywords": [
+        "Archive analysis"
+      ]
+    }
+  },
+  {
+    "prompt": "Add the saved item Novel essay draft to Weekly review.",
+    "expected": {
+      "action_kind": "assign_list",
+      "list_name": "Weekly review",
+      "target_kind": "note",
+      "target_keywords": [
+        "Novel essay draft"
+      ]
+    }
+  },
+  {
+    "prompt": "Assign my note French revision to Definitions.",
+    "expected": {
+      "action_kind": "assign_list",
+      "list_name": "Definitions",
+      "target_kind": "note",
+      "target_keywords": [
+        "French revision"
+      ]
+    }
+  },
+  {
+    "prompt": "Remove Biology lab report from its list.",
+    "expected": {
+      "action_kind": "remove_list",
+      "target_kind": "note",
+      "target_keywords": [
+        "Biology lab report"
+      ]
+    }
+  },
+  {
+    "prompt": "Clear the list membership for Cell diagram notes.",
+    "expected": {
+      "action_kind": "remove_list",
+      "target_kind": "note",
+      "target_keywords": [
+        "Cell diagram notes"
+      ]
+    }
+  },
+  {
+    "prompt": "Take Mitosis worksheet out of its current list.",
+    "expected": {
+      "action_kind": "remove_list",
+      "target_kind": "note",
+      "target_keywords": [
+        "Mitosis worksheet"
+      ]
+    }
+  },
+  {
+    "prompt": "Unassign Plant growth log from its list.",
+    "expected": {
+      "action_kind": "remove_list",
+      "target_kind": "note",
+      "target_keywords": [
+        "Plant growth log"
+      ]
+    }
+  },
+  {
+    "prompt": "Remove the list from Genetics flashcards.",
+    "expected": {
+      "action_kind": "remove_list",
+      "target_kind": "note",
+      "target_keywords": [
+        "Genetics flashcards"
+      ]
+    }
+  },
+  {
+    "prompt": "Leave Pond ecology notes without a list.",
+    "expected": {
+      "action_kind": "remove_list",
+      "target_kind": "note",
+      "target_keywords": [
+        "Pond ecology notes"
+      ]
+    }
+  },
+  {
+    "prompt": "Detach Bonding assignment from its current list.",
+    "expected": {
+      "action_kind": "remove_list",
+      "target_kind": "note",
+      "target_keywords": [
+        "Bonding assignment"
+      ]
+    }
+  },
+  {
+    "prompt": "Clear the list assignment on Element trends sheet.",
+    "expected": {
+      "action_kind": "remove_list",
+      "target_kind": "note",
+      "target_keywords": [
+        "Element trends sheet"
+      ]
+    }
+  },
+  {
+    "prompt": "I no longer want Motion lab writeup in a list.",
+    "expected": {
+      "action_kind": "remove_list",
+      "target_kind": "note",
+      "target_keywords": [
+        "Motion lab writeup"
+      ]
+    }
+  },
+  {
+    "prompt": "Remove Survey statistics from its organizer list.",
+    "expected": {
+      "action_kind": "remove_list",
+      "target_kind": "note",
+      "target_keywords": [
+        "Survey statistics"
+      ]
+    }
+  },
+  {
+    "prompt": "Unfile Archive analysis from the list it belongs to.",
+    "expected": {
+      "action_kind": "remove_list",
+      "target_kind": "note",
+      "target_keywords": [
+        "Archive analysis"
+      ]
+    }
+  },
+  {
+    "prompt": "Set Novel essay draft to have no list.",
+    "expected": {
+      "action_kind": "remove_list",
+      "target_kind": "note",
+      "target_keywords": [
+        "Novel essay draft"
+      ]
+    }
+  }
+]

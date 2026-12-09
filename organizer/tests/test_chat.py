@@ -11,7 +11,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from organizer.models import ChatAction, ChatTurn, Entry, ReminderSchedule
+from organizer.models import ChatAction, ChatTurn, Entry, OrganizerList, ReminderSchedule, Tag
 from organizer.services.chat import (
     ChatServiceError,
     LocalChatAdapter,
@@ -22,6 +22,7 @@ from organizer.services.chat import (
     process_chat_turn,
     target_snapshot,
     validate_mutation_command,
+    validate_search_notes,
 )
 
 
@@ -354,6 +355,10 @@ class ChatMutationLifecycleTests(TestCase):
         self.assertEqual(action.status, ChatAction.Status.AWAITING_SELECTION)
         self.assertEqual(len(action.candidate_entry_ids), 2)
         self.assertFalse(Entry.objects.filter(completed_at__isnull=False).exists())
+        response = self.client.get(reverse("organizer:chat"))
+        self.assertContains(response, "1.")
+        self.assertContains(response, "Study biology")
+        self.assertContains(response, "Study chemistry")
 
     def test_cancel_confirmation_keeps_reminder_entry(self):
         reminder = Entry.objects.create(body="Lab check-in", kind=Entry.Kind.REMINDER)
@@ -438,8 +443,450 @@ class ChatMutationLifecycleTests(TestCase):
         self.assertEqual(action.status, ChatAction.Status.FAILED)
         self.assertTrue(Entry.objects.filter(pk=entry.pk, body="Delete me").exists())
 
+    def test_create_note_waits_for_exact_confirmation(self):
+        command = {
+            "action_kind": "create_note",
+            "body": "Biology lecture notes",
+        }
+        turn = ChatTurn.objects.create(user_text="Create a note about biology")
+        process_chat_turn(turn, "UTC", adapter=self.mutation_adapter(command))
+        action = ChatAction.objects.get(source_turn=turn)
+        self.assertEqual(action.status, ChatAction.Status.AWAITING_CONFIRMATION)
+        self.assertIn("Biology lecture notes", action.preview)
+        self.assertFalse(Entry.objects.exists())
+
+        self.client.post(reverse("organizer:chat-action-confirm", args=[action.id]))
+        note = Entry.objects.get()
+        self.assertEqual(note.kind, Entry.Kind.NOTE)
+        self.assertEqual(note.body, "Biology lecture notes")
+
+    def test_incomplete_note_request_asks_for_detail_without_creating_note(self):
+        turn = ChatTurn.objects.create(user_text="Create a note")
+        process_chat_turn(
+            turn,
+            "UTC",
+            adapter=self.mutation_adapter({"action_kind": "create_note"}),
+        )
+        action = ChatAction.objects.get(source_turn=turn)
+        turn.refresh_from_db()
+        self.assertEqual(action.status, ChatAction.Status.NEEDS_CLARIFICATION)
+        self.assertIn("What should the note say?", turn.assistant_text)
+        self.assertFalse(Entry.objects.exists())
+
+    def test_incomplete_course_tag_request_asks_for_detail_without_creating_tag(self):
+        turn = ChatTurn.objects.create(
+            user_text="Create a course-specific tag for my biology note"
+        )
+        process_chat_turn(
+            turn,
+            "UTC",
+            adapter=self.mutation_adapter({
+                "action_kind": "create_and_apply_course_tag",
+                "target_kind": "note",
+                "target_keywords": ["biology"],
+            }),
+        )
+        action = ChatAction.objects.get(source_turn=turn)
+        turn.refresh_from_db()
+        self.assertEqual(action.status, ChatAction.Status.NEEDS_CLARIFICATION)
+        self.assertIn("What course-specific tag should I use?", turn.assistant_text)
+        self.assertFalse(Tag.objects.filter(scope=Tag.Scope.COURSE).exists())
+        self.assertEqual(turn.status, ChatTurn.Status.COMPLETE)
+
+    def test_note_search_is_bounded_and_only_returns_saved_notes(self):
+        matching = Entry.objects.create(body="Biology lecture notes", kind=Entry.Kind.NOTE)
+        Entry.objects.create(body="History lecture notes", kind=Entry.Kind.NOTE)
+        Entry.objects.create(body="Biology lab task", kind=Entry.Kind.TASK)
+        adapter = MagicMock()
+        adapter.infer_search_notes.return_value = (
+            {"intent": "search_notes", "phrase": "biology"},
+            "test-model",
+        )
+        turn = ChatTurn.objects.create(user_text="Search notes for biology")
+        process_chat_turn(turn, "UTC", adapter=adapter)
+        turn.refresh_from_db()
+        self.assertIn(matching.body, turn.assistant_text)
+        self.assertNotIn("History lecture notes", turn.assistant_text)
+        self.assertNotIn("Biology lab task", turn.assistant_text)
+        self.assertFalse(ChatAction.objects.exists())
+
+    def test_note_search_with_no_match_reports_none_and_does_not_mutate(self):
+        adapter = MagicMock()
+        adapter.infer_search_notes.return_value = (
+            {"intent": "search_notes", "phrase": "biology"},
+            "test-model",
+        )
+        turn = ChatTurn.objects.create(user_text="Find notes about biology")
+        process_chat_turn(turn, "UTC", adapter=adapter)
+        turn.refresh_from_db()
+        self.assertIn("couldn’t find any saved notes", turn.assistant_text)
+        self.assertFalse(Entry.objects.exists())
+        self.assertFalse(ChatAction.objects.exists())
+
+    def test_note_search_phrasings_route_to_note_search(self):
+        matching = Entry.objects.create(body="Genetics lecture notes", kind=Entry.Kind.NOTE)
+        adapter = MagicMock()
+        adapter.infer_search_notes.return_value = (
+            {"intent": "search_notes", "phrase": "genetics"},
+            "test-model",
+        )
+        turn = ChatTurn.objects.create(
+            user_text="Show me notes that mention genetics"
+        )
+
+        process_chat_turn(turn, "UTC", adapter=adapter)
+
+        turn.refresh_from_db()
+        adapter.infer_search_notes.assert_called_once()
+        adapter.infer.assert_not_called()
+        self.assertIn(matching.body, turn.assistant_text)
+
+    def test_predefined_tag_confirmation_adds_tag_without_replacing_existing_tags(self):
+        entry = Entry.objects.create(body="Biology lab report", kind=Entry.Kind.NOTE)
+        existing = Tag.objects.get(slug="deadline")
+        requested = Tag.objects.get(slug="exam")
+        entry.tags.add(existing)
+        command = {
+            "action_kind": "apply_predefined_tag",
+            "tag_slug": requested.slug,
+            "target_kind": "note",
+            "target_keywords": ["biology"],
+        }
+        turn = ChatTurn.objects.create(user_text="Apply the exam tag to my biology note")
+        process_chat_turn(turn, "UTC", adapter=self.mutation_adapter(command))
+        action = ChatAction.objects.get(source_turn=turn)
+        self.assertEqual(action.status, ChatAction.Status.AWAITING_CONFIRMATION)
+        self.assertSetEqual(set(entry.tags.all()), {existing})
+
+        self.client.post(reverse("organizer:chat-action-confirm", args=[action.id]))
+        entry.refresh_from_db()
+        self.assertSetEqual(set(entry.tags.all()), {existing, requested})
+
+    def test_unknown_predefined_tag_fails_without_mutating_entry(self):
+        entry = Entry.objects.create(body="Biology lab report", kind=Entry.Kind.NOTE)
+        turn = ChatTurn.objects.create(user_text="Apply an unknown tag to biology")
+        process_chat_turn(
+            turn,
+            "UTC",
+            adapter=self.mutation_adapter({
+                "action_kind": "apply_predefined_tag",
+                "tag_slug": "not-in-catalog",
+                "target_kind": "note",
+                "target_keywords": ["biology"],
+            }),
+        )
+        action = ChatAction.objects.get(source_turn=turn)
+        self.assertEqual(action.status, ChatAction.Status.FAILED)
+        self.assertFalse(entry.tags.exists())
+
+    def test_course_tag_collision_does_not_reclassify_or_apply_predefined_tag(self):
+        entry = Entry.objects.create(body="Biology lab report", kind=Entry.Kind.NOTE)
+        predefined = Tag.objects.get(slug="exam")
+        command = {
+            "action_kind": "create_and_apply_course_tag",
+            "tag_name": "Exam for Biology",
+            "tag_slug": "exam",
+            "course_tag": True,
+            "target_kind": "note",
+            "target_keywords": ["biology"],
+        }
+        turn = ChatTurn.objects.create(user_text="Create a course tag for my biology note")
+        process_chat_turn(turn, "UTC", adapter=self.mutation_adapter(command))
+        action = ChatAction.objects.get(source_turn=turn)
+        predefined.refresh_from_db()
+        self.assertEqual(action.status, ChatAction.Status.FAILED)
+        self.assertEqual(predefined.scope, Tag.Scope.PREDEFINED)
+        self.assertFalse(entry.tags.exists())
+
+    def test_course_tag_is_created_only_after_confirmation_and_keeps_existing_tags(self):
+        entry = Entry.objects.create(body="Biology lab report", kind=Entry.Kind.NOTE)
+        existing = Tag.objects.get(slug="deadline")
+        entry.tags.add(existing)
+        turn = ChatTurn.objects.create(user_text="Apply course tag BIO 101 to biology")
+        process_chat_turn(
+            turn,
+            "UTC",
+            adapter=self.mutation_adapter({
+                "action_kind": "create_and_apply_course_tag",
+                "tag_name": "BIO 101",
+                "tag_slug": "bio-101",
+                "course_tag": True,
+                "target_kind": "note",
+                "target_keywords": ["biology"],
+            }),
+        )
+        action = ChatAction.objects.get(source_turn=turn)
+        self.assertEqual(action.status, ChatAction.Status.AWAITING_CONFIRMATION)
+        self.assertFalse(Tag.objects.filter(slug="bio-101").exists())
+
+        self.client.post(reverse("organizer:chat-action-confirm", args=[action.id]))
+        course_tag = Tag.objects.get(slug="bio-101")
+        entry.refresh_from_db()
+        self.assertEqual(course_tag.scope, Tag.Scope.COURSE)
+        self.assertSetEqual(set(entry.tags.all()), {existing, course_tag})
+
+    def test_list_creation_and_membership_changes_require_confirmation(self):
+        create_turn = ChatTurn.objects.create(user_text="Create a list called Semester")
+        process_chat_turn(
+            create_turn,
+            "UTC",
+            adapter=self.mutation_adapter({
+                "action_kind": "create_list",
+                "list_name": "Semester",
+            }),
+        )
+        create_action = ChatAction.objects.get(source_turn=create_turn)
+        self.assertEqual(create_action.status, ChatAction.Status.AWAITING_CONFIRMATION)
+        self.assertFalse(OrganizerList.objects.exists())
+        self.client.post(
+            reverse("organizer:chat-action-confirm", args=[create_action.id])
+        )
+        organizer_list = OrganizerList.objects.get(name="Semester")
+        duplicate_turn = ChatTurn.objects.create(user_text="Create a list called semester")
+        process_chat_turn(
+            duplicate_turn,
+            "UTC",
+            adapter=self.mutation_adapter({
+                "action_kind": "create_list",
+                "list_name": "semester",
+            }),
+        )
+        duplicate_action = ChatAction.objects.get(source_turn=duplicate_turn)
+        duplicate_turn.refresh_from_db()
+        self.assertEqual(
+            duplicate_action.status, ChatAction.Status.NEEDS_CLARIFICATION
+        )
+        self.assertIn("What different name would you like to use?", duplicate_turn.assistant_text)
+        self.assertEqual(OrganizerList.objects.count(), 1)
+
+        entry = Entry.objects.create(body="Biology notes", kind=Entry.Kind.NOTE)
+        existing_list = OrganizerList.objects.create(name="Other")
+        entry.organizer_list = existing_list
+        entry.save(update_fields=["organizer_list"])
+        assign_turn = ChatTurn.objects.create(user_text="Add my biology notes to Semester")
+        process_chat_turn(
+            assign_turn,
+            "UTC",
+            adapter=self.mutation_adapter({
+                "action_kind": "assign_list",
+                "list_name": "Semester",
+                "target_kind": "note",
+                "target_keywords": ["biology"],
+            }),
+        )
+        assign_action = ChatAction.objects.get(source_turn=assign_turn)
+        self.assertEqual(assign_action.status, ChatAction.Status.AWAITING_CONFIRMATION)
+        self.assertEqual(entry.organizer_list_id, existing_list.pk)
+        self.client.post(
+            reverse("organizer:chat-action-confirm", args=[assign_action.id])
+        )
+        entry.refresh_from_db()
+        self.assertEqual(entry.organizer_list, organizer_list)
+
+        remove_turn = ChatTurn.objects.create(user_text="Remove biology notes from Semester")
+        process_chat_turn(
+            remove_turn,
+            "UTC",
+            adapter=self.mutation_adapter({
+                "action_kind": "remove_list",
+                "target_kind": "note",
+                "target_keywords": ["biology"],
+            }),
+        )
+        remove_action = ChatAction.objects.get(source_turn=remove_turn)
+        self.assertEqual(remove_action.status, ChatAction.Status.AWAITING_CONFIRMATION)
+        self.client.post(
+            reverse("organizer:chat-action-confirm", args=[remove_action.id])
+        )
+        entry.refresh_from_db()
+        self.assertIsNone(entry.organizer_list_id)
+
+    def test_ambiguous_tag_target_requires_selection_then_confirmation(self):
+        first = Entry.objects.create(body="Biology lab report", kind=Entry.Kind.NOTE)
+        second = Entry.objects.create(body="Biology lecture notes", kind=Entry.Kind.NOTE)
+        turn = ChatTurn.objects.create(user_text="Apply the exam tag to biology notes")
+        process_chat_turn(
+            turn,
+            "UTC",
+            adapter=self.mutation_adapter({
+                "action_kind": "apply_predefined_tag",
+                "tag_slug": "exam",
+                "target_kind": "note",
+                "target_keywords": ["biology"],
+            }),
+        )
+        action = ChatAction.objects.get(source_turn=turn)
+        self.assertEqual(action.status, ChatAction.Status.AWAITING_SELECTION)
+        self.assertFalse(first.tags.exists())
+        self.assertFalse(second.tags.exists())
+        selected_id = action.candidate_entry_ids[0]
+
+        self.client.post(
+            reverse("organizer:chat-action-select", args=[action.id]),
+            {"option": "1"},
+        )
+        action.refresh_from_db()
+        self.assertEqual(action.status, ChatAction.Status.AWAITING_CONFIRMATION)
+        self.assertFalse(first.tags.exists())
+        self.assertFalse(second.tags.exists())
+        self.client.post(reverse("organizer:chat-action-confirm", args=[action.id]))
+        first.refresh_from_db()
+        second.refresh_from_db()
+        selected = Entry.objects.get(pk=selected_id)
+        other = Entry.objects.exclude(pk=selected_id).get()
+        self.assertTrue(selected.tags.filter(slug="exam").exists())
+        self.assertFalse(other.tags.exists())
+
+    def test_ambiguous_list_target_requires_selection_then_confirmation(self):
+        first = Entry.objects.create(body="Biology lab report", kind=Entry.Kind.NOTE)
+        second = Entry.objects.create(body="Biology lecture notes", kind=Entry.Kind.NOTE)
+        organizer_list = OrganizerList.objects.create(name="Biology")
+        turn = ChatTurn.objects.create(user_text="Add biology notes to the Biology list")
+        process_chat_turn(
+            turn,
+            "UTC",
+            adapter=self.mutation_adapter({
+                "action_kind": "assign_list",
+                "list_name": organizer_list.name,
+                "target_kind": "note",
+                "target_keywords": ["biology"],
+            }),
+        )
+        action = ChatAction.objects.get(source_turn=turn)
+        self.assertEqual(action.status, ChatAction.Status.AWAITING_SELECTION)
+        first.refresh_from_db()
+        second.refresh_from_db()
+        self.assertIsNone(first.organizer_list_id)
+        self.assertIsNone(second.organizer_list_id)
+
+        selected_id = action.candidate_entry_ids[0]
+        self.client.post(
+            reverse("organizer:chat-action-select", args=[action.id]),
+            {"option": "1"},
+        )
+        action.refresh_from_db()
+        self.assertEqual(action.status, ChatAction.Status.AWAITING_CONFIRMATION)
+        self.client.post(reverse("organizer:chat-action-confirm", args=[action.id]))
+        selected = Entry.objects.get(pk=selected_id)
+        other = Entry.objects.exclude(pk=selected_id).get()
+        self.assertEqual(selected.organizer_list, organizer_list)
+        self.assertIsNone(other.organizer_list_id)
+
+    def test_stale_list_membership_prevents_confirmation(self):
+        original_list = OrganizerList.objects.create(name="Current")
+        requested_list = OrganizerList.objects.create(name="Requested")
+        entry = Entry.objects.create(
+            body="Biology notes",
+            kind=Entry.Kind.NOTE,
+            organizer_list=original_list,
+        )
+        turn = ChatTurn.objects.create(user_text="Move biology notes to Requested")
+        process_chat_turn(
+            turn,
+            "UTC",
+            adapter=self.mutation_adapter({
+                "action_kind": "assign_list",
+                "list_name": requested_list.name,
+                "target_kind": "note",
+                "target_keywords": ["biology"],
+            }),
+        )
+        action = ChatAction.objects.get(source_turn=turn)
+        self.assertEqual(action.status, ChatAction.Status.AWAITING_CONFIRMATION)
+
+        entry.organizer_list = None
+        entry.save(update_fields=["organizer_list"])
+        self.client.post(reverse("organizer:chat-action-confirm", args=[action.id]))
+
+        action.refresh_from_db()
+        entry.refresh_from_db()
+        self.assertEqual(action.status, ChatAction.Status.FAILED)
+        self.assertIsNone(entry.organizer_list_id)
+
+    def test_stale_tag_membership_prevents_confirmation(self):
+        entry = Entry.objects.create(body="Biology lab report", kind=Entry.Kind.NOTE)
+        turn = ChatTurn.objects.create(user_text="Apply the exam tag to biology")
+        process_chat_turn(
+            turn,
+            "UTC",
+            adapter=self.mutation_adapter({
+                "action_kind": "apply_predefined_tag",
+                "tag_slug": "exam",
+                "target_kind": "note",
+                "target_keywords": ["biology"],
+            }),
+        )
+        action = ChatAction.objects.get(source_turn=turn)
+        entry.tags.add(Tag.objects.get(slug="deadline"))
+
+        self.client.post(reverse("organizer:chat-action-confirm", args=[action.id]))
+        action.refresh_from_db()
+        self.assertEqual(action.status, ChatAction.Status.FAILED)
+        self.assertFalse(entry.tags.filter(slug="exam").exists())
+        self.assertTrue(entry.tags.filter(slug="deadline").exists())
+
+    def test_invalid_organization_output_performs_no_write(self):
+        class InvalidAdapter:
+            def infer_mutation(self, current_message, recent):
+                raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
+
+        turn = ChatTurn.objects.create(user_text="Create a note about biology")
+        process_chat_turn(turn, "UTC", adapter=InvalidAdapter())
+        turn.refresh_from_db()
+        self.assertEqual(turn.status, ChatTurn.Status.FAILED)
+        self.assertFalse(Entry.objects.exists())
+        self.assertFalse(OrganizerList.objects.exists())
+        self.assertEqual(Tag.objects.filter(scope=Tag.Scope.COURSE).count(), 0)
+
+    def test_invalid_unhashable_mutation_fields_fail_closed(self):
+        with self.assertRaises(ChatServiceError):
+            validate_mutation_command({
+                "action_kind": "apply_predefined_tag",
+                "target_kind": ["note"],
+                "tag_slug": "exam",
+            })
+        with self.assertRaises(ChatServiceError):
+            validate_mutation_command({
+                "action_kind": "assign_list",
+                "membership": ["assign"],
+            })
+
 
 class ChatBenchmarkTests(TestCase):
+    def test_story7_benchmark_set_has_100_valid_prompts_for_each_capability(self):
+        project_root = Path(__file__).resolve().parents[2]
+        prompt_path = (
+            project_root
+            / "_bmad-output"
+            / "epic-student-notes-todos"
+            / "tickets"
+            / "story-7-benchmark-prompts.json"
+        )
+        prompts = json.loads(prompt_path.read_text(encoding="utf-8"))
+        self.assertEqual(len(prompts), 100)
+        self.assertEqual(len({item["prompt"] for item in prompts}), 100)
+        capabilities = set()
+        for item in prompts:
+            expected = item["expected"]
+            if "action_kind" in expected:
+                validate_mutation_command(expected)
+                capabilities.add(expected["action_kind"])
+            else:
+                validate_search_notes(expected)
+                capabilities.add(expected["intent"])
+        self.assertSetEqual(
+            capabilities,
+            {
+                "create_note",
+                "search_notes",
+                "apply_predefined_tag",
+                "create_and_apply_course_tag",
+                "create_list",
+                "assign_list",
+                "remove_list",
+            },
+        )
+
     def test_benchmark_requires_exactly_100_prompts(self):
         with tempfile.TemporaryDirectory() as directory:
             prompt_path = Path(directory) / "prompts.json"
@@ -512,6 +959,57 @@ class ChatBenchmarkTests(TestCase):
             self.assertEqual(report["context"]["num_gpu"], 0)
             self.assertFalse(report["context"]["think"])
             self.assertEqual(report["model_digest"], "test-digest")
+
+    def test_benchmark_includes_note_search_in_answer_latency(self):
+        expected = {"intent": "search_notes", "phrase": "biology"}
+        prompts = [
+            {"prompt": "Find notes about biology", "expected": expected}
+            for _ in range(100)
+        ]
+        fake_adapter = MagicMock()
+        fake_adapter.base_url = "http://127.0.0.1:11434"
+        fake_adapter.model_id = "test-model"
+        fake_adapter.runtime_available.return_value = True
+        fake_adapter.infer_search_notes.return_value = (expected, "test-model")
+
+        def fake_urlopen(*args, **kwargs):
+            response = MagicMock()
+            request_url = getattr(args[0], "full_url", args[0])
+            if "/api/version" in request_url:
+                response.__enter__.return_value.read.return_value = b'{"version":"test"}'
+            elif "/api/tags" in request_url:
+                response.__enter__.return_value.read.return_value = (
+                    b'{"models":[{"name":"test-model","digest":"test-digest"}]}'
+                )
+            else:
+                raise AssertionError(f"Unexpected Ollama request: {request_url}")
+            return response
+
+        with tempfile.TemporaryDirectory() as directory:
+            prompt_path = Path(directory) / "prompts.json"
+            prompt_path.write_text(json.dumps(prompts), encoding="utf-8")
+            report_path = Path(directory) / "report.json"
+            with patch(
+                "organizer.management.commands.benchmark_chat.LocalChatAdapter",
+                return_value=fake_adapter,
+            ), patch(
+                "organizer.management.commands.benchmark_chat.urllib.request.urlopen",
+                side_effect=fake_urlopen,
+            ), patch(
+                "organizer.management.commands.benchmark_chat.search_saved_notes",
+                return_value=([], False),
+            ) as search:
+                call_command(
+                    "benchmark_chat",
+                    prompts=str(prompt_path),
+                    device="test laptop",
+                    output=str(report_path),
+                )
+            search.assert_called()
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual(report["parsing_pass_count"], 100)
+            self.assertEqual(len(report["latency_seconds"]), 100)
+            self.assertIsNotNone(report["median_answer_seconds"])
 
     def test_benchmark_excludes_failed_prompts_from_latency(self):
         intent = {

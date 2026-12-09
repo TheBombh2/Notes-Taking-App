@@ -7,8 +7,18 @@ from django.utils import timezone
 
 
 class Tag(models.Model):
+    class Scope(models.TextChoices):
+        PREDEFINED = "predefined", "Predefined"
+        COURSE = "course", "Course-specific"
+
     slug = models.SlugField(max_length=50, unique=True)
     name = models.CharField(max_length=80)
+    scope = models.CharField(
+        max_length=12,
+        choices=Scope.choices,
+        default=Scope.PREDEFINED,
+        db_index=True,
+    )
 
     class Meta:
         ordering = ["name"]
@@ -222,4 +232,15 @@ class ChatAction(models.Model):
                 ),
                 name="chat_action_valid_lifecycle",
             ),
+        ]
+
+    @property
+    def candidate_entries(self):
+        if not self.candidate_entry_ids:
+            return []
+        entries_by_id = Entry.objects.in_bulk(self.candidate_entry_ids)
+        return [
+            entries_by_id[entry_id]
+            for entry_id in self.candidate_entry_ids
+            if entry_id in entries_by_id
         ]

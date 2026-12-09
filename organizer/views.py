@@ -25,6 +25,7 @@ from organizer.models import (
     OrganizerList,
     PushSubscription,
     ReminderSchedule,
+    Tag,
 )
 from organizer.queries import inbox_entries, list_entries, today_entries, upcoming_entries
 from organizer.services.reminders import reconcile_schedule
@@ -322,10 +323,10 @@ def chat_action_select(request, action_id):
         return redirect("organizer:chat")
 
     action.target_entry = target
-    action.target_snapshot = target_snapshot(target)
     timezone_name = unquote(request.COOKIES.get("device_timezone", "UTC"))
     payload = action.payload
     if action.action_kind == "complete_task":
+        action.target_snapshot = target_snapshot(target)
         with transaction.atomic():
             current = Entry.objects.select_for_update().select_related("reminder_schedule").get(pk=target.pk)
             if not snapshot_matches(current, action.target_snapshot) or current.kind != Entry.Kind.TASK or current.completed_at is not None:
@@ -341,16 +342,30 @@ def chat_action_select(request, action_id):
                 action.save(update_fields=["status", "completed_at", "updated_at"])
                 messages.success(request, f"Completed task: {current.body}")
     else:
-        preview = format_action_preview(action.action_kind, payload, target, timezone_name)
+        target_list = None
+        if action.action_kind == "assign_list":
+            target_list = OrganizerList.objects.filter(
+                name__iexact=payload["list_name"]
+            ).first()
+        preview = (
+            format_action_preview(action.action_kind, payload, target, timezone_name)
+            if action.action_kind != "assign_list" or target_list is not None
+            else None
+        )
         if not preview:
             action.status = ChatAction.Status.FAILED
             action.completed_at = timezone.now()
             action.save(update_fields=["status", "completed_at", "updated_at"])
-            messages.error(request, "That reminder is already terminal or cancelled; no schedule change was made.")
+            messages.error(request, "That organization request is invalid or the target changed; no write was made.")
         else:
             action.status = ChatAction.Status.AWAITING_CONFIRMATION
             action.preview = preview
-            action.save(update_fields=["target_entry", "target_snapshot", "status", "preview", "updated_at"])
+            action.target_list = target_list
+            action.target_snapshot = target_snapshot(target, target_list)
+            update_fields = ["target_entry", "target_snapshot", "status", "preview", "updated_at"]
+            if action.action_kind == "assign_list":
+                update_fields.append("target_list")
+            action.save(update_fields=update_fields)
     return redirect("organizer:chat")
 
 
@@ -382,28 +397,72 @@ def chat_action_confirm(request, action_id):
                 messages.error(request, "This proposal is not ready for confirmation.")
                 return redirect("organizer:chat")
             payload = action.payload
-            if action.action_kind in {"create_task", "create_reminder"}:
+            if action.action_kind in {"create_task", "create_reminder", "create_note", "create_list"}:
                 if action.action_kind == "create_task":
                     due_at = parse_local_wall_time(payload.get("due_local"), timezone_name) if payload.get("due_local") else None
                     entry = Entry.objects.create(body=payload["body"], kind=Entry.Kind.TASK, due_at=due_at)
-                else:
+                elif action.action_kind == "create_reminder":
                     appointment = parse_local_wall_time(payload.get("appointment_local"), timezone_name)
                     if appointment is None:
                         raise ValueError("A reminder appointment is required.")
                     lead = payload.get("lead_seconds") or 900
                     entry = Entry.objects.create(body=payload["body"], kind=Entry.Kind.REMINDER)
                     reconcile_schedule(entry, appointment, lead)
+                elif action.action_kind == "create_note":
+                    Entry.objects.create(body=payload["body"], kind=Entry.Kind.NOTE)
+                else:
+                    form = ListNameForm({"name": payload["list_name"]})
+                    if not form.is_valid():
+                        raise ValueError("Invalid or duplicate list name.")
+                    form.save()
             else:
                 if action.target_entry_id is None:
                     raise ValueError("A target is required.")
                 entry = Entry.objects.select_for_update().select_related("reminder_schedule").get(pk=action.target_entry_id)
-                if action.target_snapshot is not None and not snapshot_matches(entry, action.target_snapshot):
+                target_list = None
+                if action.target_list_id is not None:
+                    target_list = OrganizerList.objects.select_for_update().filter(
+                        pk=action.target_list_id
+                    ).first()
+                if action.target_snapshot is not None and not snapshot_matches(
+                    entry, action.target_snapshot, target_list
+                ):
                     action.status = ChatAction.Status.FAILED
                     action.completed_at = timezone.now()
                     action.save(update_fields=["status", "completed_at", "updated_at"])
                     messages.error(request, "That target changed. Nothing was saved; please request a fresh proposal.")
                     return redirect("organizer:chat")
-                if action.action_kind == "delete_entry":
+                if action.action_kind == "apply_predefined_tag":
+                    tag = Tag.objects.select_for_update().get(
+                        slug=payload["tag_slug"],
+                        scope=Tag.Scope.PREDEFINED,
+                    )
+                    entry.tags.add(tag)
+                elif action.action_kind == "create_and_apply_course_tag":
+                    name = payload["tag_name"].strip()
+                    slug = payload["tag_slug"]
+                    predefined = Tag.objects.filter(slug=slug, scope=Tag.Scope.PREDEFINED).exists()
+                    if predefined:
+                        raise ValueError("A predefined tag cannot be reclassified.")
+                    tag, _ = Tag.objects.select_for_update().get_or_create(
+                        slug=slug,
+                        defaults={"name": name, "scope": Tag.Scope.COURSE},
+                    )
+                    if tag.scope != Tag.Scope.COURSE:
+                        raise ValueError("A predefined tag cannot be reclassified.")
+                    entry.tags.add(tag)
+                elif action.action_kind == "assign_list":
+                    if (
+                        target_list is None
+                        or target_list.name.casefold() != payload["list_name"].casefold()
+                    ):
+                        raise ValueError("The list no longer exists.")
+                    entry.organizer_list = target_list
+                    entry.save(update_fields=["organizer_list", "updated_at"])
+                elif action.action_kind == "remove_list":
+                    entry.organizer_list = None
+                    entry.save(update_fields=["organizer_list", "updated_at"])
+                elif action.action_kind == "delete_entry":
                     entry.delete()
                 elif action.action_kind == "cancel_reminder":
                     schedule = getattr(entry, "reminder_schedule", None)
@@ -438,7 +497,7 @@ def chat_action_confirm(request, action_id):
             action.status = ChatAction.Status.APPLIED
             action.completed_at = timezone.now()
             action.save(update_fields=["status", "completed_at", "updated_at"])
-    except (DatabaseError, IntegrityError, ValueError, Entry.DoesNotExist):
+    except (DatabaseError, IntegrityError, ValueError, Entry.DoesNotExist, Tag.DoesNotExist):
         action.status = ChatAction.Status.FAILED
         action.completed_at = timezone.now()
         action.save(update_fields=["status", "completed_at", "updated_at"])

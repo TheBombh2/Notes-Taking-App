@@ -5,8 +5,13 @@ from django.test import TestCase
 from django.utils import timezone
 
 from organizer.models import ChatTurn, Entry, ReminderSchedule
-from organizer.queries import retrieve_chat_records
-from organizer.services.chat import ChatServiceError, LocalChatAdapter, validate_intent
+from organizer.queries import retrieve_chat_records, search_saved_notes
+from organizer.services.chat import (
+    ChatServiceError,
+    LocalChatAdapter,
+    validate_intent,
+    validate_search_notes,
+)
 
 
 class ChatIntentValidationTests(TestCase):
@@ -46,8 +51,27 @@ class ChatIntentValidationTests(TestCase):
         with self.assertRaises(ChatServiceError):
             validate_intent({**clarify, "keywords": ["exam"]})
 
+    def test_search_notes_uses_closed_phrase_schema(self):
+        command = {"intent": "search_notes", "phrase": "biology"}
+        self.assertEqual(validate_search_notes(command), command)
+        with self.assertRaises(ChatServiceError):
+            validate_search_notes({**command, "kind": "task"})
+        with self.assertRaises(ChatServiceError):
+            validate_search_notes({"intent": "search_notes", "phrase": " "})
+
 
 class ChatQueryTests(TestCase):
+    def test_note_search_is_case_insensitive_bounded_and_reports_truncation(self):
+        for index in range(22):
+            Entry.objects.create(body=f"Biology note {index}", kind=Entry.Kind.NOTE)
+        Entry.objects.create(body="Biology task", kind=Entry.Kind.TASK)
+
+        records, partial = search_saved_notes("biology")
+
+        self.assertEqual(len(records), 20)
+        self.assertTrue(partial)
+        self.assertTrue(all(entry.kind == Entry.Kind.NOTE for entry in records))
+
     def test_task_today_uses_device_local_window(self):
         now = timezone.now().replace(hour=12, minute=0, second=0, microsecond=0)
         due = now + timedelta(hours=2)

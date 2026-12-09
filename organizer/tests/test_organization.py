@@ -26,6 +26,10 @@ class OrganizationModelTests(TestCase):
     def test_migration_seeds_the_complete_fixed_catalog(self):
         self.assertSetEqual(set(Tag.objects.values_list("slug", flat=True)), TAG_SLUGS)
         self.assertEqual(Tag.objects.get(slug="q-and-a").name, "Q&A")
+        self.assertSetEqual(
+            set(Tag.objects.values_list("scope", flat=True)),
+            {Tag.Scope.PREDEFINED},
+        )
 
     def test_entry_can_have_many_tags_and_only_one_list(self):
         entry = Entry.objects.create(body="Prepare for exam", kind=Entry.Kind.TASK)

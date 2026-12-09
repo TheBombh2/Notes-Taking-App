@@ -1,0 +1,2069 @@
+{
+  "benchmark": "local-chat-organization",
+  "recorded_at": "2026-12-09T15:23:05.098304+00:00",
+  "device": "MSI GF65 Thin 10UE (16 GB RAM)",
+  "evidence_label": "preliminary laptop evidence",
+  "representative_4_8_gb": false,
+  "model": "qwen3:1.7b",
+  "model_digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+  "ollama_version": "0.40.21",
+  "context": {
+    "num_ctx": 4096,
+    "temperature": 0,
+    "num_gpu": 0,
+    "think": false
+  },
+  "prompt_count": 100,
+  "parsing_pass_count": 20,
+  "parsing_fail_count": 80,
+  "parsing_accuracy_percent": 20.0,
+  "median_answer_seconds": 0.771466,
+  "latency_seconds": [
+    0.712943,
+    0.742279,
+    0.751848,
+    0.754943,
+    0.760839,
+    0.763464,
+    0.765596,
+    0.765963,
+    0.766471,
+    0.77145,
+    0.771482,
+    0.773974,
+    0.778299,
+    0.783665,
+    0.813705,
+    2.341726,
+    2.345977,
+    2.451517,
+    2.51482,
+    2.836599
+  ],
+  "results": [
+    {
+      "prompt": 1,
+      "passed": false,
+      "elapsed_seconds": 3.835319,
+      "actual": {
+        "action_kind": "create_note",
+        "target_kind": "note",
+        "target_keywords": [
+          "Biology lab safety steps"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "biology-lab-safety",
+        "list_name": "Biology Lab Safety",
+        "course_tag": false,
+        "membership": "assign"
+      },
+      "expected": {
+        "action_kind": "create_note",
+        "body": "Biology lab safety steps"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 2,
+      "passed": false,
+      "elapsed_seconds": 3.412338,
+      "actual": null,
+      "expected": {
+        "action_kind": "create_note",
+        "body": "Cell structure revision"
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 3,
+      "passed": false,
+      "elapsed_seconds": 3.835313,
+      "actual": {
+        "action_kind": "create_note",
+        "target_kind": "note",
+        "target_keywords": [
+          "Mitosis vocabulary"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "mitosis-vocabulary",
+        "list_name": "Vocabulary List",
+        "course_tag": false,
+        "membership": "remove"
+      },
+      "expected": {
+        "action_kind": "create_note",
+        "body": "Mitosis vocabulary"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 4,
+      "passed": false,
+      "elapsed_seconds": 3.133714,
+      "actual": {
+        "action_kind": "create_note",
+        "target_kind": "note",
+        "target_keywords": [
+          "Photosynthesis summary"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "summary",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_note",
+        "body": "Photosynthesis summary"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 5,
+      "passed": false,
+      "elapsed_seconds": 3.645211,
+      "actual": {
+        "action_kind": "create_note",
+        "target_kind": "note",
+        "target_keywords": [
+          "Genetics"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "genetics",
+        "list_name": "Genetics Practice",
+        "course_tag": false,
+        "membership": "remove"
+      },
+      "expected": {
+        "action_kind": "create_note",
+        "body": "Genetics practice questions"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 6,
+      "passed": false,
+      "elapsed_seconds": 3.473687,
+      "actual": null,
+      "expected": {
+        "action_kind": "create_note",
+        "body": "Ecology field notes"
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 7,
+      "passed": false,
+      "elapsed_seconds": 3.955751,
+      "actual": {
+        "action_kind": "create_note",
+        "target_kind": "note",
+        "target_keywords": [
+          "Chemistry",
+          "bonding",
+          "rules"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "study",
+        "list_name": "Study Notes",
+        "course_tag": false,
+        "membership": "remove"
+      },
+      "expected": {
+        "action_kind": "create_note",
+        "body": "Chemistry bonding rules"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 8,
+      "passed": false,
+      "elapsed_seconds": 3.079117,
+      "actual": {
+        "action_kind": "create_note",
+        "target_kind": "note",
+        "target_keywords": [
+          "Periodic table patterns"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_note",
+        "body": "Periodic table patterns"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 9,
+      "passed": false,
+      "elapsed_seconds": 4.173029,
+      "actual": {
+        "action_kind": "create_note",
+        "target_kind": "note",
+        "target_keywords": [
+          "Physics",
+          "motion formulas"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "physics",
+        "tag_name": "Physics",
+        "list_name": "Physics",
+        "course_tag": false,
+        "membership": "remove"
+      },
+      "expected": {
+        "action_kind": "create_note",
+        "body": "Physics motion formulas"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 10,
+      "passed": false,
+      "elapsed_seconds": 3.774426,
+      "actual": {
+        "action_kind": "create_note",
+        "target_kind": "note",
+        "target_keywords": [
+          "Statistics",
+          "sampling",
+          "examples"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "study",
+        "list_name": "Study Materials",
+        "course_tag": false,
+        "membership": "assign"
+      },
+      "expected": {
+        "action_kind": "create_note",
+        "body": "Statistics sampling examples"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 11,
+      "passed": false,
+      "elapsed_seconds": 3.772753,
+      "actual": {
+        "action_kind": "create_note",
+        "target_kind": "note",
+        "target_keywords": [
+          "History",
+          "source analysis"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "study",
+        "list_name": "Study Notes",
+        "course_tag": false,
+        "membership": "remove"
+      },
+      "expected": {
+        "action_kind": "create_note",
+        "body": "History source analysis"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 12,
+      "passed": false,
+      "elapsed_seconds": 3.636614,
+      "actual": {
+        "action_kind": "create_note",
+        "target_kind": "note",
+        "target_keywords": [
+          "Literature"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "literature-essay-outline",
+        "list_name": "Essay Outlines",
+        "course_tag": false,
+        "membership": "assign"
+      },
+      "expected": {
+        "action_kind": "create_note",
+        "body": "Literature essay outline"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 13,
+      "passed": false,
+      "elapsed_seconds": 3.783678,
+      "actual": {
+        "action_kind": "create_note",
+        "target_kind": "note",
+        "target_keywords": [
+          "French verb review"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "language",
+        "list_name": "French Vocabulary",
+        "course_tag": false,
+        "membership": "remove"
+      },
+      "expected": {
+        "action_kind": "create_note",
+        "body": "French verb review"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 14,
+      "passed": false,
+      "elapsed_seconds": 3.514505,
+      "actual": null,
+      "expected": {
+        "action_kind": "create_note",
+        "body": "Calculus derivative rules"
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 15,
+      "passed": false,
+      "elapsed_seconds": 3.837809,
+      "actual": {
+        "action_kind": "create_note",
+        "target_kind": "note",
+        "target_keywords": [
+          "Research methods checklist"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "research-methods-checklist",
+        "list_name": "Research Methods",
+        "course_tag": false,
+        "membership": "remove"
+      },
+      "expected": {
+        "action_kind": "create_note",
+        "body": "Research methods checklist"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 16,
+      "passed": true,
+      "elapsed_seconds": 0.712943,
+      "actual": {
+        "intent": "search_notes",
+        "phrase": "biology"
+      },
+      "expected": {
+        "intent": "search_notes",
+        "phrase": "biology"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 17,
+      "passed": true,
+      "elapsed_seconds": 0.765596,
+      "actual": {
+        "intent": "search_notes",
+        "phrase": "cell structure"
+      },
+      "expected": {
+        "intent": "search_notes",
+        "phrase": "cell structure"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 18,
+      "passed": true,
+      "elapsed_seconds": 0.766471,
+      "actual": {
+        "intent": "search_notes",
+        "phrase": "mitosis"
+      },
+      "expected": {
+        "intent": "search_notes",
+        "phrase": "mitosis"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 19,
+      "passed": true,
+      "elapsed_seconds": 0.778299,
+      "actual": {
+        "intent": "search_notes",
+        "phrase": "photosynthesis"
+      },
+      "expected": {
+        "intent": "search_notes",
+        "phrase": "photosynthesis"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 20,
+      "passed": true,
+      "elapsed_seconds": 0.754943,
+      "actual": {
+        "intent": "search_notes",
+        "phrase": "genetics"
+      },
+      "expected": {
+        "intent": "search_notes",
+        "phrase": "genetics"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 21,
+      "passed": true,
+      "elapsed_seconds": 0.773974,
+      "actual": {
+        "intent": "search_notes",
+        "phrase": "ecology"
+      },
+      "expected": {
+        "intent": "search_notes",
+        "phrase": "ecology"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 22,
+      "passed": true,
+      "elapsed_seconds": 0.760839,
+      "actual": {
+        "intent": "search_notes",
+        "phrase": "chemical bonds"
+      },
+      "expected": {
+        "intent": "search_notes",
+        "phrase": "chemical bonds"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 23,
+      "passed": true,
+      "elapsed_seconds": 0.813705,
+      "actual": {
+        "intent": "search_notes",
+        "phrase": "periodic table"
+      },
+      "expected": {
+        "intent": "search_notes",
+        "phrase": "periodic table"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 24,
+      "passed": true,
+      "elapsed_seconds": 0.742279,
+      "actual": {
+        "intent": "search_notes",
+        "phrase": "motion"
+      },
+      "expected": {
+        "intent": "search_notes",
+        "phrase": "motion"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 25,
+      "passed": true,
+      "elapsed_seconds": 0.763464,
+      "actual": {
+        "intent": "search_notes",
+        "phrase": "sampling"
+      },
+      "expected": {
+        "intent": "search_notes",
+        "phrase": "sampling"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 26,
+      "passed": true,
+      "elapsed_seconds": 0.751848,
+      "actual": {
+        "intent": "search_notes",
+        "phrase": "primary sources"
+      },
+      "expected": {
+        "intent": "search_notes",
+        "phrase": "primary sources"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 27,
+      "passed": true,
+      "elapsed_seconds": 0.783665,
+      "actual": {
+        "intent": "search_notes",
+        "phrase": "essay outline"
+      },
+      "expected": {
+        "intent": "search_notes",
+        "phrase": "essay outline"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 28,
+      "passed": true,
+      "elapsed_seconds": 0.77145,
+      "actual": {
+        "intent": "search_notes",
+        "phrase": "French verbs"
+      },
+      "expected": {
+        "intent": "search_notes",
+        "phrase": "French verbs"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 29,
+      "passed": true,
+      "elapsed_seconds": 0.765963,
+      "actual": {
+        "intent": "search_notes",
+        "phrase": "derivatives"
+      },
+      "expected": {
+        "intent": "search_notes",
+        "phrase": "derivatives"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 30,
+      "passed": true,
+      "elapsed_seconds": 0.771482,
+      "actual": {
+        "intent": "search_notes",
+        "phrase": "research methods"
+      },
+      "expected": {
+        "intent": "search_notes",
+        "phrase": "research methods"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 31,
+      "passed": true,
+      "elapsed_seconds": 2.51482,
+      "actual": {
+        "action_kind": "apply_predefined_tag",
+        "target_kind": "note",
+        "target_keywords": [
+          "Biology lab report"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "exam",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "apply_predefined_tag",
+        "tag_slug": "exam",
+        "target_kind": "note",
+        "target_keywords": [
+          "Biology lab report"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 32,
+      "passed": false,
+      "elapsed_seconds": 2.377312,
+      "actual": {
+        "action_kind": "apply_predefined_tag",
+        "target_kind": "note",
+        "target_keywords": [
+          "Cell diagram"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "deadline",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "apply_predefined_tag",
+        "tag_slug": "deadline",
+        "target_kind": "note",
+        "target_keywords": [
+          "Cell diagram notes"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 33,
+      "passed": true,
+      "elapsed_seconds": 2.341726,
+      "actual": {
+        "action_kind": "apply_predefined_tag",
+        "target_kind": "note",
+        "target_keywords": [
+          "Mitosis worksheet"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "lab",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "apply_predefined_tag",
+        "tag_slug": "lab",
+        "target_kind": "note",
+        "target_keywords": [
+          "Mitosis worksheet"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 34,
+      "passed": true,
+      "elapsed_seconds": 2.345977,
+      "actual": {
+        "action_kind": "apply_predefined_tag",
+        "target_kind": "note",
+        "target_keywords": [
+          "Plant growth log"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "reading",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "apply_predefined_tag",
+        "tag_slug": "reading",
+        "target_kind": "note",
+        "target_keywords": [
+          "Plant growth log"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 35,
+      "passed": true,
+      "elapsed_seconds": 2.451517,
+      "actual": {
+        "action_kind": "apply_predefined_tag",
+        "target_kind": "note",
+        "target_keywords": [
+          "Genetics flashcards"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "research",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "apply_predefined_tag",
+        "tag_slug": "research",
+        "target_kind": "note",
+        "target_keywords": [
+          "Genetics flashcards"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 36,
+      "passed": false,
+      "elapsed_seconds": 2.386571,
+      "actual": {
+        "action_kind": "apply_predefined_tag",
+        "target_kind": "note",
+        "target_keywords": [
+          "Pond ecology"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "study-group",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "apply_predefined_tag",
+        "tag_slug": "study-group",
+        "target_kind": "note",
+        "target_keywords": [
+          "Pond ecology notes"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 37,
+      "passed": false,
+      "elapsed_seconds": 4.032274,
+      "actual": null,
+      "expected": {
+        "action_kind": "apply_predefined_tag",
+        "tag_slug": "homework",
+        "target_kind": "note",
+        "target_keywords": [
+          "Bonding assignment"
+        ]
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 38,
+      "passed": false,
+      "elapsed_seconds": 2.73759,
+      "actual": {
+        "action_kind": "apply_predefined_tag",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Element trends sheet"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "urgent",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "apply_predefined_tag",
+        "tag_slug": "urgent",
+        "target_kind": "note",
+        "target_keywords": [
+          "Element trends sheet"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 39,
+      "passed": false,
+      "elapsed_seconds": 2.521032,
+      "actual": {
+        "action_kind": "apply_predefined_tag",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Motion lab writeup"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "lecture",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "apply_predefined_tag",
+        "tag_slug": "lecture",
+        "target_kind": "note",
+        "target_keywords": [
+          "Motion lab writeup"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 40,
+      "passed": false,
+      "elapsed_seconds": 2.367738,
+      "actual": {
+        "action_kind": "apply_predefined_tag",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Survey statistics"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "revision",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "apply_predefined_tag",
+        "tag_slug": "revision",
+        "target_kind": "note",
+        "target_keywords": [
+          "Survey statistics"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 41,
+      "passed": false,
+      "elapsed_seconds": 2.422647,
+      "actual": {
+        "action_kind": "apply_predefined_tag",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Archive analysis"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "presentation",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "apply_predefined_tag",
+        "tag_slug": "presentation",
+        "target_kind": "note",
+        "target_keywords": [
+          "Archive analysis"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 42,
+      "passed": true,
+      "elapsed_seconds": 2.836599,
+      "actual": {
+        "action_kind": "apply_predefined_tag",
+        "target_kind": "note",
+        "target_keywords": [
+          "Novel essay draft"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "practice-test",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "apply_predefined_tag",
+        "tag_slug": "practice-test",
+        "target_kind": "note",
+        "target_keywords": [
+          "Novel essay draft"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 43,
+      "passed": false,
+      "elapsed_seconds": 4.00575,
+      "actual": null,
+      "expected": {
+        "action_kind": "apply_predefined_tag",
+        "tag_slug": "summary",
+        "target_kind": "note",
+        "target_keywords": [
+          "French revision"
+        ]
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 44,
+      "passed": false,
+      "elapsed_seconds": 2.433468,
+      "actual": {
+        "action_kind": "apply_predefined_tag",
+        "target_kind": "note",
+        "target_keywords": [
+          "Derivative exercises"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "definition",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "apply_predefined_tag",
+        "tag_slug": "definitions",
+        "target_kind": "note",
+        "target_keywords": [
+          "Derivative exercises"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 45,
+      "passed": false,
+      "elapsed_seconds": 5.203527,
+      "actual": null,
+      "expected": {
+        "action_kind": "apply_predefined_tag",
+        "tag_slug": "feedback",
+        "target_kind": "note",
+        "target_keywords": [
+          "Methods handout"
+        ]
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 46,
+      "passed": false,
+      "elapsed_seconds": 3.106094,
+      "actual": {
+        "action_kind": "create_and_apply_course_tag",
+        "target_kind": "entry",
+        "target_keywords": [
+          "BIO 101"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "biology-lab-report",
+        "tag_name": "Biology lab report",
+        "course_tag": true
+      },
+      "expected": {
+        "action_kind": "create_and_apply_course_tag",
+        "tag_name": "BIO 101",
+        "tag_slug": "bio-101",
+        "course_tag": true,
+        "target_kind": "note",
+        "target_keywords": [
+          "Biology lab report"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 47,
+      "passed": false,
+      "elapsed_seconds": 3.64347,
+      "actual": null,
+      "expected": {
+        "action_kind": "create_and_apply_course_tag",
+        "tag_name": "CHEM 110",
+        "tag_slug": "chem-110",
+        "course_tag": true,
+        "target_kind": "note",
+        "target_keywords": [
+          "Cell diagram notes"
+        ]
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 48,
+      "passed": false,
+      "elapsed_seconds": 2.694955,
+      "actual": null,
+      "expected": {
+        "action_kind": "create_and_apply_course_tag",
+        "tag_name": "HIST 204",
+        "tag_slug": "hist-204",
+        "course_tag": true,
+        "target_kind": "note",
+        "target_keywords": [
+          "Mitosis worksheet"
+        ]
+      },
+      "error_code": "benchmark_error"
+    },
+    {
+      "prompt": 49,
+      "passed": false,
+      "elapsed_seconds": 3.024433,
+      "actual": {
+        "action_kind": "apply_predefined_tag",
+        "target_kind": "note",
+        "target_keywords": [
+          "Plant growth log"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "ENG 150",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_and_apply_course_tag",
+        "tag_name": "ENG 150",
+        "tag_slug": "eng-150",
+        "course_tag": true,
+        "target_kind": "note",
+        "target_keywords": [
+          "Plant growth log"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 50,
+      "passed": false,
+      "elapsed_seconds": 3.539196,
+      "actual": {
+        "action_kind": "apply_predefined_tag",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Genetics flashcards"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "MATH 221",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_and_apply_course_tag",
+        "tag_name": "MATH 221",
+        "tag_slug": "math-221",
+        "course_tag": true,
+        "target_kind": "note",
+        "target_keywords": [
+          "Genetics flashcards"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 51,
+      "passed": false,
+      "elapsed_seconds": 3.657656,
+      "actual": null,
+      "expected": {
+        "action_kind": "create_and_apply_course_tag",
+        "tag_name": "BIO lab",
+        "tag_slug": "bio-lab",
+        "course_tag": true,
+        "target_kind": "note",
+        "target_keywords": [
+          "Pond ecology notes"
+        ]
+      },
+      "error_code": "benchmark_error"
+    },
+    {
+      "prompt": 52,
+      "passed": false,
+      "elapsed_seconds": 3.220502,
+      "actual": null,
+      "expected": {
+        "action_kind": "create_and_apply_course_tag",
+        "tag_name": "Physics 1",
+        "tag_slug": "physics-1",
+        "course_tag": true,
+        "target_kind": "note",
+        "target_keywords": [
+          "Bonding assignment"
+        ]
+      },
+      "error_code": "benchmark_error"
+    },
+    {
+      "prompt": 53,
+      "passed": false,
+      "elapsed_seconds": 2.884572,
+      "actual": null,
+      "expected": {
+        "action_kind": "create_and_apply_course_tag",
+        "tag_name": "French 2",
+        "tag_slug": "french-2",
+        "course_tag": true,
+        "target_kind": "note",
+        "target_keywords": [
+          "Element trends sheet"
+        ]
+      },
+      "error_code": "benchmark_error"
+    },
+    {
+      "prompt": 54,
+      "passed": false,
+      "elapsed_seconds": 3.037581,
+      "actual": null,
+      "expected": {
+        "action_kind": "create_and_apply_course_tag",
+        "tag_name": "ECO 101",
+        "tag_slug": "eco-101",
+        "course_tag": true,
+        "target_kind": "note",
+        "target_keywords": [
+          "Motion lab writeup"
+        ]
+      },
+      "error_code": "benchmark_error"
+    },
+    {
+      "prompt": 55,
+      "passed": false,
+      "elapsed_seconds": 3.963609,
+      "actual": {
+        "action_kind": "create_and_apply_course_tag",
+        "target_kind": "entry",
+        "target_keywords": [
+          "STAT 210"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "stat-210",
+        "tag_name": "STAT 210",
+        "course_tag": true
+      },
+      "expected": {
+        "action_kind": "create_and_apply_course_tag",
+        "tag_name": "STAT 210",
+        "tag_slug": "stat-210",
+        "course_tag": true,
+        "target_kind": "note",
+        "target_keywords": [
+          "Survey statistics"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 56,
+      "passed": false,
+      "elapsed_seconds": 2.44913,
+      "actual": null,
+      "expected": {
+        "action_kind": "create_and_apply_course_tag",
+        "tag_name": "Research seminar",
+        "tag_slug": "research-seminar",
+        "course_tag": true,
+        "target_kind": "note",
+        "target_keywords": [
+          "Archive analysis"
+        ]
+      },
+      "error_code": "benchmark_error"
+    },
+    {
+      "prompt": 57,
+      "passed": false,
+      "elapsed_seconds": 2.615529,
+      "actual": null,
+      "expected": {
+        "action_kind": "create_and_apply_course_tag",
+        "tag_name": "Organic chemistry",
+        "tag_slug": "organic-chemistry",
+        "course_tag": true,
+        "target_kind": "note",
+        "target_keywords": [
+          "Novel essay draft"
+        ]
+      },
+      "error_code": "benchmark_error"
+    },
+    {
+      "prompt": 58,
+      "passed": false,
+      "elapsed_seconds": 2.378872,
+      "actual": {
+        "action_kind": "apply_predefined_tag",
+        "target_kind": "entry",
+        "target_keywords": [
+          "French revision"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "World literature",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_and_apply_course_tag",
+        "tag_name": "World literature",
+        "tag_slug": "world-literature",
+        "course_tag": true,
+        "target_kind": "note",
+        "target_keywords": [
+          "French revision"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 59,
+      "passed": false,
+      "elapsed_seconds": 2.615089,
+      "actual": null,
+      "expected": {
+        "action_kind": "create_and_apply_course_tag",
+        "tag_name": "Calculus II",
+        "tag_slug": "calculus-ii",
+        "course_tag": true,
+        "target_kind": "note",
+        "target_keywords": [
+          "Derivative exercises"
+        ]
+      },
+      "error_code": "benchmark_error"
+    },
+    {
+      "prompt": 60,
+      "passed": false,
+      "elapsed_seconds": 2.928816,
+      "actual": null,
+      "expected": {
+        "action_kind": "create_and_apply_course_tag",
+        "tag_name": "Field biology",
+        "tag_slug": "field-biology",
+        "course_tag": true,
+        "target_kind": "note",
+        "target_keywords": [
+          "Methods handout"
+        ]
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 61,
+      "passed": false,
+      "elapsed_seconds": 2.771094,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Biology 101"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Biology 101",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_list",
+        "list_name": "Biology 101"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 62,
+      "passed": false,
+      "elapsed_seconds": 2.304647,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Exam revision"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Exam revision",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_list",
+        "list_name": "Exam revision"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 63,
+      "passed": false,
+      "elapsed_seconds": 2.346248,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Lab work"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Lab work",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_list",
+        "list_name": "Lab work"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 64,
+      "passed": false,
+      "elapsed_seconds": 2.57579,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Reading queue"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Reading queue",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_list",
+        "list_name": "Reading queue"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 65,
+      "passed": false,
+      "elapsed_seconds": 2.571834,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Research project"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Research project",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_list",
+        "list_name": "Research project"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 66,
+      "passed": false,
+      "elapsed_seconds": 2.352007,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Study group"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Study group",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_list",
+        "list_name": "Study group"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 67,
+      "passed": false,
+      "elapsed_seconds": 2.295218,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Homework"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Homework",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_list",
+        "list_name": "Homework"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 68,
+      "passed": false,
+      "elapsed_seconds": 2.581631,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Urgent"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Urgent tasks",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_list",
+        "list_name": "Urgent tasks"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 69,
+      "passed": false,
+      "elapsed_seconds": 2.394004,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Lecture notes"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Lecture notes",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_list",
+        "list_name": "Lecture notes"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 70,
+      "passed": false,
+      "elapsed_seconds": 3.361953,
+      "actual": null,
+      "expected": {
+        "action_kind": "create_list",
+        "list_name": "Presentation prep"
+      },
+      "error_code": "benchmark_error"
+    },
+    {
+      "prompt": 71,
+      "passed": false,
+      "elapsed_seconds": 2.242782,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Practice tests"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Practice tests",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_list",
+        "list_name": "Practice tests"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 72,
+      "passed": false,
+      "elapsed_seconds": 2.29014,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Weekly review"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Weekly review",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_list",
+        "list_name": "Weekly review"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 73,
+      "passed": false,
+      "elapsed_seconds": 2.207676,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Definitions"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Definitions",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_list",
+        "list_name": "Definitions"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 74,
+      "passed": false,
+      "elapsed_seconds": 2.462565,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Course",
+          "admin"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Course admin",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_list",
+        "list_name": "Course admin"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 75,
+      "passed": false,
+      "elapsed_seconds": 2.486929,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Feedback follow-up"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Feedback follow-up",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "create_list",
+        "list_name": "Feedback follow-up"
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 76,
+      "passed": false,
+      "elapsed_seconds": 3.010228,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Biology 101"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Biology 101",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "assign_list",
+        "list_name": "Biology 101",
+        "target_kind": "note",
+        "target_keywords": [
+          "Biology lab report"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 77,
+      "passed": false,
+      "elapsed_seconds": 4.498599,
+      "actual": {
+        "action_kind": "create_note",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Cell diagram"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "exam-revision",
+        "tag_name": "Exam revision",
+        "list_name": "Exam revision",
+        "course_tag": false,
+        "membership": "remove"
+      },
+      "expected": {
+        "action_kind": "assign_list",
+        "list_name": "Exam revision",
+        "target_kind": "note",
+        "target_keywords": [
+          "Cell diagram notes"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 78,
+      "passed": false,
+      "elapsed_seconds": 3.226059,
+      "actual": null,
+      "expected": {
+        "action_kind": "assign_list",
+        "list_name": "Lab work",
+        "target_kind": "note",
+        "target_keywords": [
+          "Mitosis worksheet"
+        ]
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 79,
+      "passed": false,
+      "elapsed_seconds": 2.961926,
+      "actual": {
+        "action_kind": "assign_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Plant growth log"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "reading-queue",
+        "list_name": "Reading queue",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "assign_list",
+        "list_name": "Reading queue",
+        "target_kind": "note",
+        "target_keywords": [
+          "Plant growth log"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 80,
+      "passed": false,
+      "elapsed_seconds": 2.681688,
+      "actual": null,
+      "expected": {
+        "action_kind": "assign_list",
+        "list_name": "Research project",
+        "target_kind": "note",
+        "target_keywords": [
+          "Genetics flashcards"
+        ]
+      },
+      "error_code": "benchmark_error"
+    },
+    {
+      "prompt": 81,
+      "passed": false,
+      "elapsed_seconds": 3.30639,
+      "actual": {
+        "action_kind": "create_note",
+        "target_kind": "note",
+        "target_keywords": [
+          "Pond ecology notes"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "study-group",
+        "list_name": "Study group",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "assign_list",
+        "list_name": "Study group",
+        "target_kind": "note",
+        "target_keywords": [
+          "Pond ecology notes"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 82,
+      "passed": false,
+      "elapsed_seconds": 2.509866,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Homework"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "File Bonding",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "assign_list",
+        "list_name": "Homework",
+        "target_kind": "note",
+        "target_keywords": [
+          "Bonding assignment"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 83,
+      "passed": false,
+      "elapsed_seconds": 2.584271,
+      "actual": {
+        "action_kind": "create_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "trends sheet"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Urgent tasks",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "assign_list",
+        "list_name": "Urgent tasks",
+        "target_kind": "note",
+        "target_keywords": [
+          "Element trends sheet"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 84,
+      "passed": false,
+      "elapsed_seconds": 2.696549,
+      "actual": null,
+      "expected": {
+        "action_kind": "assign_list",
+        "list_name": "Lecture notes",
+        "target_kind": "note",
+        "target_keywords": [
+          "Motion lab writeup"
+        ]
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 85,
+      "passed": false,
+      "elapsed_seconds": 4.016681,
+      "actual": null,
+      "expected": {
+        "action_kind": "assign_list",
+        "list_name": "Presentation prep",
+        "target_kind": "note",
+        "target_keywords": [
+          "Survey statistics"
+        ]
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 86,
+      "passed": false,
+      "elapsed_seconds": 2.585423,
+      "actual": null,
+      "expected": {
+        "action_kind": "assign_list",
+        "list_name": "Practice tests",
+        "target_kind": "note",
+        "target_keywords": [
+          "Archive analysis"
+        ]
+      },
+      "error_code": "benchmark_error"
+    },
+    {
+      "prompt": 87,
+      "passed": false,
+      "elapsed_seconds": 3.294699,
+      "actual": null,
+      "expected": {
+        "action_kind": "assign_list",
+        "list_name": "Weekly review",
+        "target_kind": "note",
+        "target_keywords": [
+          "Novel essay draft"
+        ]
+      },
+      "error_code": "invalid_output"
+    },
+    {
+      "prompt": 88,
+      "passed": false,
+      "elapsed_seconds": 2.405169,
+      "actual": {
+        "action_kind": "apply_predefined_tag",
+        "target_kind": "note",
+        "target_keywords": [
+          "French revision"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "Definitions",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "assign_list",
+        "list_name": "Definitions",
+        "target_kind": "note",
+        "target_keywords": [
+          "French revision"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 89,
+      "passed": false,
+      "elapsed_seconds": 1.950089,
+      "actual": {
+        "action_kind": "remove_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Biology lab report"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "remove_list",
+        "target_kind": "note",
+        "target_keywords": [
+          "Biology lab report"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 90,
+      "passed": false,
+      "elapsed_seconds": 2.414021,
+      "actual": {
+        "action_kind": "delete_entry",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Cell diagram notes"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "Cell diagram notes",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "remove_list",
+        "target_kind": "note",
+        "target_keywords": [
+          "Cell diagram notes"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 91,
+      "passed": false,
+      "elapsed_seconds": 2.687751,
+      "actual": {
+        "action_kind": "delete_entry",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Mitosis worksheet"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "remove_list",
+        "target_kind": "note",
+        "target_keywords": [
+          "Mitosis worksheet"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 92,
+      "passed": false,
+      "elapsed_seconds": 1.912759,
+      "actual": {
+        "action_kind": "remove_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Plant growth log"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "remove_list",
+        "target_kind": "note",
+        "target_keywords": [
+          "Plant growth log"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 93,
+      "passed": false,
+      "elapsed_seconds": 1.893257,
+      "actual": {
+        "action_kind": "remove_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Genetics flashcards"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "remove_list",
+        "target_kind": "note",
+        "target_keywords": [
+          "Genetics flashcards"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 94,
+      "passed": false,
+      "elapsed_seconds": 5.686765,
+      "actual": {
+        "action_kind": "create_note",
+        "target_kind": "note",
+        "target_keywords": [
+          "pond",
+          "ecology"
+        ],
+        "due_local": "2025-03-15T12:00:00Z",
+        "clear_due": false,
+        "explicit_complete": false,
+        "tag_slug": "eco-notes",
+        "tag_name": "Ecology Notes",
+        "course_tag": true
+      },
+      "expected": {
+        "action_kind": "remove_list",
+        "target_kind": "note",
+        "target_keywords": [
+          "Pond ecology notes"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 95,
+      "passed": false,
+      "elapsed_seconds": 2.389349,
+      "actual": {
+        "action_kind": "remove_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Bonding"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "list_name": "current",
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "remove_list",
+        "target_kind": "note",
+        "target_keywords": [
+          "Bonding assignment"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 96,
+      "passed": false,
+      "elapsed_seconds": 2.655246,
+      "actual": {
+        "action_kind": "delete_entry",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Element trends sheet"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "remove_list",
+        "target_kind": "note",
+        "target_keywords": [
+          "Element trends sheet"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 97,
+      "passed": false,
+      "elapsed_seconds": 5.720382,
+      "actual": {
+        "action_kind": "edit_reminder",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Motion lab writeup"
+        ],
+        "due_local": "2025-04-15T12:00:00Z",
+        "appointment_local": "2025-04-15T12:00:00Z",
+        "clear_due": false,
+        "explicit_complete": true,
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "remove_list",
+        "target_kind": "note",
+        "target_keywords": [
+          "Motion lab writeup"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 98,
+      "passed": false,
+      "elapsed_seconds": 1.90433,
+      "actual": {
+        "action_kind": "remove_list",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Survey statistics"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "remove_list",
+        "target_kind": "note",
+        "target_keywords": [
+          "Survey statistics"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 99,
+      "passed": false,
+      "elapsed_seconds": 2.884289,
+      "actual": {
+        "action_kind": "delete_entry",
+        "target_kind": "entry",
+        "target_keywords": [
+          "Unfile Archive"
+        ],
+        "clear_due": false,
+        "explicit_complete": false,
+        "course_tag": false
+      },
+      "expected": {
+        "action_kind": "remove_list",
+        "target_kind": "note",
+        "target_keywords": [
+          "Archive analysis"
+        ]
+      },
+      "error_code": null
+    },
+    {
+      "prompt": 100,
+      "passed": false,
+      "elapsed_seconds": 3.249246,
+      "actual": null,
+      "expected": {
+        "action_kind": "remove_list",
+        "target_kind": "note",
+        "target_keywords": [
+          "Novel essay draft"
+        ]
+      },
+      "error_code": "invalid_output"
+    }
+  ]
+}

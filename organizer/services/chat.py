@@ -1,4 +1,5 @@
 import json
+import re
 import urllib.error
 import urllib.request
 from datetime import datetime
@@ -7,8 +8,8 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from django.db import transaction
 from django.utils import timezone
 
-from organizer.models import ChatAction, ChatTurn, Entry, ReminderSchedule
-from organizer.queries import retrieve_chat_records
+from organizer.models import ChatAction, ChatTurn, Entry, OrganizerList, ReminderSchedule, Tag
+from organizer.queries import retrieve_chat_records, search_saved_notes
 from organizer.services.reminders import reconcile_schedule
 
 
@@ -109,11 +110,14 @@ def validate_intent(value):
 MUTATION_ACTIONS = {
     "create_task", "create_reminder", "edit_task", "edit_reminder",
     "complete_task", "cancel_reminder", "delete_entry",
+    "create_note", "apply_predefined_tag", "create_and_apply_course_tag",
+    "create_list", "assign_list", "remove_list",
 }
 MUTATION_FIELDS = {
     "action_kind", "body", "change_body", "target_kind", "target_keywords",
     "due_local", "appointment_local", "lead_seconds", "clear_due",
-    "explicit_complete",
+    "explicit_complete", "tag_slug", "tag_name", "course_tag",
+    "list_name", "membership",
 }
 
 MUTATION_COMMAND_SCHEMA = {
@@ -124,13 +128,18 @@ MUTATION_COMMAND_SCHEMA = {
         "action_kind": {"type": "string", "enum": sorted(MUTATION_ACTIONS)},
         "body": {"type": ["string", "null"], "maxLength": 2000},
         "change_body": {"type": ["string", "null"], "maxLength": 2000},
-        "target_kind": {"type": ["string", "null"]},
+        "target_kind": {"type": ["string", "null"], "enum": ["task", "reminder", "note", "entry", "any", None]},
         "target_keywords": {"type": "array", "maxItems": 5, "items": {"type": "string", "maxLength": 80}},
         "due_local": {"type": ["string", "null"], "maxLength": 100},
         "appointment_local": {"type": ["string", "null"], "maxLength": 100},
         "lead_seconds": {"type": ["integer", "null"], "minimum": 300, "maximum": 2592000},
         "clear_due": {"type": "boolean"},
         "explicit_complete": {"type": "boolean"},
+        "tag_slug": {"type": ["string", "null"], "maxLength": 50},
+        "tag_name": {"type": ["string", "null"], "maxLength": 80},
+        "course_tag": {"type": "boolean"},
+        "list_name": {"type": ["string", "null"], "maxLength": 100},
+        "membership": {"type": ["string", "null"], "enum": ["assign", "remove", None]},
     },
 }
 
@@ -150,9 +159,12 @@ def validate_mutation_command(value):
     body = value.get("body")
     change_body = value.get("change_body")
     if body is not None:
-        if not isinstance(body, str) or not body.strip() or len(body) > 2000:
+        if not isinstance(body, str) or len(body) > 2000:
             raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
-        canonical["body"] = body.strip()
+        if body.strip():
+            canonical["body"] = body.strip()
+        elif action_kind != "create_note":
+            raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
     if change_body is not None:
         if not isinstance(change_body, str) or not change_body.strip() or len(change_body) > 2000:
             raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
@@ -160,7 +172,9 @@ def validate_mutation_command(value):
 
     target_kind = value.get("target_kind")
     if target_kind is not None:
-        if target_kind not in {"task", "reminder", "note", "entry", "any"}:
+        if not isinstance(target_kind, str) or target_kind not in {
+            "task", "reminder", "note", "entry", "any"
+        }:
             raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
         canonical["target_kind"] = target_kind
     target_keywords = value.get("target_keywords", [])
@@ -192,10 +206,37 @@ def validate_mutation_command(value):
         raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
     canonical["explicit_complete"] = explicit_complete
 
+    for field, maximum in (("tag_slug", 50), ("tag_name", 80), ("list_name", 100)):
+        field_value = value.get(field)
+        if field_value is not None:
+            if not isinstance(field_value, str) or not field_value.strip() or len(field_value) > maximum:
+                raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
+            canonical[field] = field_value.strip()
+    course_tag = value.get("course_tag", False)
+    if not isinstance(course_tag, bool):
+        raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
+    canonical["course_tag"] = course_tag
+    membership = value.get("membership")
+    if membership is not None:
+        if not isinstance(membership, str) or membership not in {"assign", "remove"}:
+            raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
+        canonical["membership"] = membership
+    if action_kind == "create_and_apply_course_tag" and "tag_name" in canonical:
+        name = canonical["tag_name"]
+        supplied_slug = canonical.get("tag_slug")
+        slug_source = supplied_slug or name
+        slug = re.sub(r"[^a-z0-9]+", "-", slug_source.lower()).strip("-")[:50]
+        if not slug or len(slug) > 50:
+            raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
+        canonical["tag_slug"] = slug
+
     if action_kind == "create_task" and "body" not in canonical:
         raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
     if action_kind == "create_reminder" and "body" not in canonical:
         raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
+    if action_kind == "create_and_apply_course_tag" and "tag_name" in canonical:
+        if not canonical["course_tag"]:
+            raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
     if action_kind in {"edit_task", "edit_reminder"} and not canonical["target_keywords"]:
         # An edit can still be ambiguous from a kind-only request, but no match by
         # filters must not create an implicit target.
@@ -216,6 +257,20 @@ def validate_mutation_command(value):
 
 
 validate_mutation_dto = validate_mutation_command
+
+
+SEARCH_NOTES_FIELDS = {"intent", "phrase"}
+
+
+def validate_search_notes(value):
+    if not isinstance(value, dict) or set(value) != SEARCH_NOTES_FIELDS:
+        raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
+    if value["intent"] != "search_notes":
+        raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
+    phrase = value["phrase"]
+    if not isinstance(phrase, str) or not phrase.strip() or len(phrase) > 2000:
+        raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
+    return {"intent": "search_notes", "phrase": phrase.strip()}
 
 
 class LocalChatAdapter:
@@ -327,24 +382,67 @@ class LocalChatAdapter:
             raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
         return validate_intent(parsed), model_id
 
-    def infer_mutation(self, current_message, recent_complete_turns):
-        mutation_schema = {
+    def infer_search_notes(self, current_message, recent_complete_turns):
+        schema = {
             "type": "object",
             "additionalProperties": False,
-            "required": ["action_kind"],
+            "required": ["intent", "phrase"],
             "properties": {
-                "action_kind": {"type": "string", "enum": sorted(MUTATION_ACTIONS)},
-                "body": {"type": ["string", "null"], "maxLength": 2000},
-                "change_body": {"type": ["string", "null"], "maxLength": 2000},
-                "target_kind": {"type": ["string", "null"], "enum": ["task", "reminder", "note", "entry", "any", None]},
-                "target_keywords": {"type": "array", "maxItems": 5, "items": {"type": "string", "maxLength": 80}},
-                "due_local": {"type": ["string", "null"], "maxLength": 100},
-                "appointment_local": {"type": ["string", "null"], "maxLength": 100},
-                "lead_seconds": {"type": ["integer", "null"], "minimum": 300, "maximum": 2592000},
-                "clear_due": {"type": "boolean"},
-                "explicit_complete": {"type": "boolean"},
+                "intent": {"type": "string", "enum": ["search_notes"]},
+                "phrase": {"type": "string", "minLength": 1, "maxLength": 2000},
             },
         }
+        messages = [{
+            "role": "system",
+            "content": (
+                "Convert a request to search saved notes into "
+                '{"intent":"search_notes","phrase":"..."}'
+                "Return no prose. Search only note bodies; the application performs the lookup."
+            ),
+        }]
+        for turn in recent_complete_turns:
+            messages.append({"role": "user", "content": turn.user_text[:600]})
+            if turn.assistant_text:
+                messages.append({"role": "assistant", "content": turn.assistant_text[:600]})
+        messages.append({"role": "user", "content": current_message[:2000]})
+        payload = {
+            "model": self.model_id,
+            "messages": messages,
+            "stream": False,
+            "format": schema,
+            "options": {"temperature": 0, "num_ctx": 4096, **({"num_gpu": self.num_gpu} if self.num_gpu is not None else {})},
+            "think": False,
+        }
+        request = urllib.request.Request(
+            f"{self.base_url}/api/chat",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Accept": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                body = json.loads(response.read().decode("utf-8"))
+        except urllib.error.URLError as error:
+            reason = getattr(error, "reason", None)
+            if isinstance(reason, TimeoutError):
+                raise ChatServiceError(ChatTurn.FailureCode.TIMEOUT)
+            raise ChatServiceError(ChatTurn.FailureCode.RUNTIME_UNAVAILABLE)
+        except TimeoutError:
+            raise ChatServiceError(ChatTurn.FailureCode.TIMEOUT)
+        except (json.JSONDecodeError, UnicodeDecodeError, OSError):
+            raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
+        message = body.get("message") if isinstance(body, dict) else None
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, str):
+            raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
+        try:
+            parsed = json.loads(content)
+        except json.JSONDecodeError:
+            raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
+        return validate_search_notes(parsed), body.get("model") or self.model_id
+
+    def infer_mutation(self, current_message, recent_complete_turns):
+        mutation_schema = MUTATION_COMMAND_SCHEMA
         messages = [{
             "role": "system",
             "content": (
@@ -352,11 +450,16 @@ class LocalChatAdapter:
                 "command. Return no prose and never include IDs, SQL, ORM fields, or executable "
                 "calls. Supported action_kind values are create_task, create_reminder, edit_task, "
                 "edit_reminder, complete_task, cancel_reminder, and delete_entry. Use target_kind "
-                "and target_keywords only for existing-item targets. Use due_local or "
+                "and target_keywords only for existing-item targets. Story 7 organization "
+                "commands are create_note, apply_predefined_tag, create_and_apply_course_tag, "
+                "create_list, assign_list, and remove_list. Use body for note content, tag_slug "
+                "for exact predefined slugs, tag_name and course_tag=true for course tags, "
+                "list_name for list operations, and target fields for existing entries. Use due_local or "
                 "appointment_local as a local ISO date-time only when the request states an exact "
                 "time. A missing reminder appointment must remain null. Omitted reminder lead is "
                 "null and the application will default it to 900 seconds. Set explicit_complete "
-                "true only for an explicit task-completion request."
+                "true only for an explicit task-completion request. For an incomplete organization "
+                "request, leave its required field out rather than guessing; the application will ask."
             ),
         }]
         for turn in recent_complete_turns:
@@ -445,6 +548,15 @@ def format_grounded_answer(records, intent, timezone_name="UTC"):
     return lead + "\n" + "\n".join("- " + line for line in lines)
 
 
+def format_note_search_answer(records, partial=False):
+    if not records:
+        return "I couldn’t find any saved notes matching that."
+    lead = f"From your saved notes — {len(records)} matching {'note' if len(records) == 1 else 'notes'}:"
+    if partial:
+        lead += " This is a partial list."
+    return lead + "\n" + "\n".join("- " + record.body for record in records)
+
+
 def parse_local_wall_time(value, timezone_name):
     if not isinstance(value, str) or not value.strip():
         return None
@@ -483,6 +595,11 @@ def resolve_action_candidates(payload):
     elif action_kind in {"edit_reminder", "create_reminder"}:
         kind = "reminder"
     elif action_kind == "delete_entry":
+        kind = kind or "entry"
+    elif action_kind in {
+        "apply_predefined_tag", "create_and_apply_course_tag",
+        "assign_list", "remove_list",
+    }:
         kind = kind or "entry"
 
     queryset = Entry.objects.all()
@@ -560,16 +677,63 @@ def format_action_preview(action_kind, payload, target=None, timezone_name="UTC"
                 if schedule:
                     text += f"\nLead: {schedule.lead_seconds // 60} minutes"
         return text
+    if action_kind == "create_note":
+        return f"Create note:\n{payload['body']}"
+    if action_kind == "apply_predefined_tag" and target:
+        try:
+            tag = Tag.objects.get(slug=payload["tag_slug"], scope=Tag.Scope.PREDEFINED)
+        except Tag.DoesNotExist:
+            return None
+        return (
+            f"Apply predefined tag: {tag.name}\n"
+            f"Item: {target.body}\n"
+            "Change: add tag; keep all existing tags"
+        )
+    if action_kind == "create_and_apply_course_tag" and target:
+        name = payload["tag_name"]
+        slug = payload.get("tag_slug") or re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:50]
+        if Tag.objects.filter(slug=slug, scope=Tag.Scope.PREDEFINED).exists():
+            return None
+        tag = Tag.objects.filter(slug=slug).first()
+        display = tag.name if tag and tag.scope == Tag.Scope.COURSE else name
+        return (
+            f"Apply course-specific tag: {display}\n"
+            f"Item: {target.body}\n"
+            "Change: create/reuse the course tag and keep all existing tags"
+        )
+    if action_kind == "create_list":
+        name = payload["list_name"]
+        if OrganizerList.objects.filter(name__iexact=name).exists():
+            return None
+        return f"Create list: {name}"
+    if action_kind == "assign_list" and target:
+        if not OrganizerList.objects.filter(name__iexact=payload["list_name"]).exists():
+            return None
+        current = target.organizer_list.name if target.organizer_list else "No list"
+        if current.casefold() == payload["list_name"].casefold():
+            return None
+        return (
+            f"Assign item to list: {payload['list_name']}\n"
+            f"Item: {target.body}\n"
+            f"Membership: {current} → {payload['list_name']}"
+        )
+    if action_kind == "remove_list" and target:
+        if target.organizer_list is None:
+            return None
+        current = target.organizer_list.name if target.organizer_list else "No list"
+        return f"Remove item from list: {current}\nItem: {target.body}\nMembership: {current} → No list"
     return None
 
 
-def target_snapshot(entry):
+def target_snapshot(entry, target_list=None):
     schedule = getattr(entry, "reminder_schedule", None)
-    return {
+    snapshot = {
         "body": entry.body,
         "kind": entry.kind,
         "due_at": entry.due_at.isoformat() if entry.due_at else None,
         "completed_at": entry.completed_at.isoformat() if entry.completed_at else None,
+        "tag_ids": sorted(entry.tags.values_list("pk", flat=True)),
+        "organizer_list_id": entry.organizer_list_id,
         "schedule": None if not schedule else {
             "appointment_at": schedule.appointment_at.isoformat(),
             "lead_seconds": schedule.lead_seconds,
@@ -577,10 +741,45 @@ def target_snapshot(entry):
             "state": schedule.state,
         },
     }
+    if target_list is not None:
+        snapshot["target_list"] = {
+            "id": target_list.pk,
+            "name": target_list.name,
+        }
+    return snapshot
 
 
-def snapshot_matches(entry, snapshot):
-    return target_snapshot(entry) == snapshot
+def snapshot_matches(entry, snapshot, target_list=None):
+    current = target_snapshot(entry, target_list)
+    if not isinstance(snapshot, dict):
+        return False
+    core_keys = ("body", "kind", "due_at", "completed_at", "schedule")
+    if any(current[key] != snapshot.get(key) for key in core_keys):
+        return False
+    # Older proposals predate tag/list snapshot fields; preserve their task/reminder
+    # safeguards while new organization proposals compare organization state too.
+    if "tag_ids" in snapshot and current["tag_ids"] != snapshot["tag_ids"]:
+        return False
+    if "organizer_list_id" in snapshot and current["organizer_list_id"] != snapshot["organizer_list_id"]:
+        return False
+    if "target_list" in snapshot and current.get("target_list") != snapshot["target_list"]:
+        return False
+    return True
+
+
+def organization_clarification(payload):
+    action_kind = payload["action_kind"]
+    if action_kind == "create_note" and not payload.get("body"):
+        return "What should the note say?"
+    if action_kind == "apply_predefined_tag" and not payload.get("tag_slug"):
+        return "Which predefined tag would you like to apply?"
+    if action_kind == "create_and_apply_course_tag" and not payload.get("tag_name"):
+        return "What course-specific tag should I use?"
+    if action_kind == "create_list" and not payload.get("list_name"):
+        return "What should the new list be called?"
+    if action_kind == "assign_list" and not payload.get("list_name"):
+        return "Which existing list should I use?"
+    return None
 
 
 def process_chat_turn(turn, timezone_name, adapter=None):
@@ -588,19 +787,38 @@ def process_chat_turn(turn, timezone_name, adapter=None):
     try:
         recent = recent_completed_context()
         text_lower = turn.user_text.lower()
-        mutation_request = any(
+        search_request = bool(re.search(
+            r"\b(?:search|find|look for|look through|show|locate|bring up|which)\b"
+            r".{0,60}\bnotes?\b|\bnotes?\b.{0,60}\b(?:mention|contain|include)\b",
+            text_lower,
+        ))
+        mutation_request = not search_request and any(
             word in text_lower
             for word in (
                 "create ", "add ", "buy ", "remind ", "schedule ", "edit ",
                 "change ", "complete ", "finish ", "mark ", "cancel ", "delete ",
-                "remove ", "update ", "task ", "prepare for ", "remember to ",
-                "i need ", "i have to ", "due ",
+                "remove ", "update ", "tag ", "list ", "note ", "task ", "prepare for ", "remember to ",
+                "move ", "put ", "place ", "assign ", "i need ", "i have to ", "due ",
             )
         )
-        if hasattr(adapter, "infer_mutation") and mutation_request:
+        if hasattr(adapter, "infer_search_notes") and search_request:
+            search, model_id = adapter.infer_search_notes(turn.user_text, recent)
+            records, partial = search_saved_notes(search["phrase"])
+            answer = format_note_search_answer(records, partial)
+        elif hasattr(adapter, "infer_mutation") and mutation_request:
             mutation, model_id = adapter.infer_mutation(turn.user_text, recent)
-            if mutation["action_kind"].startswith("create_") or mutation["action_kind"] in {
-                "edit_task", "edit_reminder", "complete_task", "cancel_reminder", "delete_entry"
+            clarification = organization_clarification(mutation)
+            if clarification:
+                ChatAction.objects.create(
+                    source_turn=turn,
+                    action_kind=mutation["action_kind"],
+                    payload=mutation,
+                    status=ChatAction.Status.NEEDS_CLARIFICATION,
+                )
+                answer = clarification
+            elif mutation["action_kind"].startswith("create_") or mutation["action_kind"] in {
+                "edit_task", "edit_reminder", "complete_task", "cancel_reminder", "delete_entry",
+                "apply_predefined_tag", "create_and_apply_course_tag", "assign_list", "remove_list",
             }:
                 candidates = resolve_action_candidates(mutation)
                 action = None
@@ -624,7 +842,71 @@ def process_chat_turn(turn, timezone_name, adapter=None):
                         status=ChatAction.Status.NEEDS_CLARIFICATION,
                     )
 
-                if mutation["action_kind"] == "create_task":
+                if mutation["action_kind"] == "create_note":
+                    action.status = ChatAction.Status.AWAITING_CONFIRMATION
+                    action.preview = format_action_preview("create_note", mutation, timezone_name=timezone_name)
+                    action.save(update_fields=["status", "preview", "updated_at"])
+                    answer = action.preview + "\n\nReview this change, then choose Confirm or Cancel."
+                elif mutation["action_kind"] == "create_list":
+                    preview = format_action_preview("create_list", mutation, timezone_name=timezone_name)
+                    if preview is None:
+                        action.status = ChatAction.Status.NEEDS_CLARIFICATION
+                        action.save(update_fields=["status", "updated_at"])
+                        answer = "A list with that name already exists. What different name would you like to use?"
+                    else:
+                        action.status = ChatAction.Status.AWAITING_CONFIRMATION
+                        action.preview = preview
+                        action.save(update_fields=["status", "preview", "updated_at"])
+                        answer = preview + "\n\nReview this change, then choose Confirm or Cancel."
+                elif mutation["action_kind"] in {
+                    "apply_predefined_tag", "create_and_apply_course_tag",
+                    "assign_list", "remove_list",
+                }:
+                    if not candidates:
+                        action.status = ChatAction.Status.FAILED
+                        action.completed_at = timezone.now()
+                        action.save(update_fields=["status", "completed_at", "updated_at"])
+                        answer = "I couldn’t find a saved item matching that request."
+                    elif len(candidates) > 1:
+                        action.status = ChatAction.Status.AWAITING_SELECTION
+                        action.save(update_fields=["status", "updated_at"])
+                        answer = "Which item do you mean?\n" + "\n".join(
+                            f"{index}. {candidate.body}"
+                            for index, candidate in enumerate(candidates, start=1)
+                        )
+                    else:
+                        preview = format_action_preview(
+                            mutation["action_kind"], mutation, candidates[0], timezone_name
+                        )
+                        if preview is None:
+                            action.status = ChatAction.Status.FAILED
+                            action.completed_at = timezone.now()
+                            action.save(update_fields=["status", "completed_at", "updated_at"])
+                            answer = "That organization request is invalid or collides with a predefined tag. No write was made."
+                        else:
+                            action.target_entry = candidates[0]
+                            target_list = None
+                            if mutation["action_kind"] == "assign_list":
+                                target_list = OrganizerList.objects.filter(
+                                    name__iexact=mutation["list_name"]
+                                ).first()
+                            if mutation["action_kind"] == "assign_list" and target_list is None:
+                                action.status = ChatAction.Status.FAILED
+                                action.completed_at = timezone.now()
+                                action.save(update_fields=["status", "completed_at", "updated_at"])
+                                answer = "That list is no longer available. No change was made."
+                            else:
+                                action.target_list = target_list
+                                action.target_snapshot = target_snapshot(
+                                    candidates[0], target_list
+                                )
+                                action.status = ChatAction.Status.AWAITING_CONFIRMATION
+                                action.preview = preview
+                                action.save(update_fields=[
+                                    "target_entry", "target_list", "target_snapshot", "status", "preview", "updated_at"
+                                ])
+                                answer = preview + "\n\nReview this change, then choose Confirm or Cancel."
+                elif mutation["action_kind"] == "create_task":
                     due = parse_local_wall_time(mutation.get("due_local"), timezone_name)
                     if mutation.get("due_local") and due is None:
                         answer = "That local task time is missing or ambiguous. Please provide a specific unambiguous date and time."
