@@ -79,3 +79,57 @@ references = [
   "wireframe — _bmad-output/epic-student-notes-todos/ux-epic-student-notes-and-todos/wireframes/lofi-flow-board.html",
 ]
 refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Ask and retrieve using a local chatbot"
+description = "Students can open a separate local chatbot, ask database-grounded questions about saved tasks and reminders, resume or clear local chat history, and continue using the ordinary app when local inference is unavailable. A representative 4–8 GB RAM device validates parsing and ordinary-response medians before Stories 6 and 7 proceed."
+verify = "Ask task/reminder questions against saved records and verify grounded answers or a no-match result; verify chat history, clearing, local-only inference, unavailable-model fallback, and the feasibility benchmark on a representative 4–8 GB RAM device."
+covers = ["R8"]
+after = [4]
+hitl = true
+risk = "high"
+references = [
+  "parent — _bmad-output/epic-student-notes-todos/epic-student-notes-todos.md, Requirements",
+  "prd — _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md, E01-FR-01 and R8",
+  "chatbot-prd — _bmad-output/epic-student-notes-todos/tickets/epic-local-ai-chatbot/prd-epic-local-ai-chatbot/prd-epic-local-ai-chatbot.md, E02-FR-01 and E02-FR-08; Chunky story slice map; Instrumentation",
+  "architecture — _bmad-output/epic-student-notes-todos/arch-epic-student-notes-todos/arch-epic-student-notes-todos.md, Django and SQLite design; AD-7",
+]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Create and safely manage tasks and reminders"
+description = "After the local chatbot foundation passes feasibility, students can create, edit, complete, cancel, or delete tasks and reminders through natural language with clarification, confirmation, and ambiguity handling."
+verify = "Create and edit tasks/reminders, complete a uniquely matching task, cancel or delete only as confirmed, verify ambiguous targets require selection, and confirm zero unauthorized writes."
+covers = ["R8"]
+after = [5]
+hitl = false
+risk = "high"
+references = [
+  "parent — _bmad-output/epic-student-notes-todos/epic-student-notes-todos.md, Requirements",
+  "prd — _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md, E01-FR-03, E01-FR-04, and E01-FR-05",
+  "chatbot-prd — _bmad-output/epic-student-notes-todos/tickets/epic-local-ai-chatbot/prd-epic-local-ai-chatbot/prd-epic-local-ai-chatbot.md, E02-FR-02 through E02-FR-05; Chunky story slice map; Rules",
+  "architecture — _bmad-output/epic-student-notes-todos/arch-epic-student-notes-todos/arch-epic-student-notes-todos.md, Capture and reminder flows; AD-1–AD-5",
+]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "Organize notes, tags, and lists in chat"
+description = "Students can create and search notes, apply predefined or course-specific tags, create lists, and assign or remove items from lists through the local chatbot with confirmation before writes."
+verify = "Create/search notes, apply allowed tags, create lists, assign/remove items, and verify every write is confirmed and only supported course-specific tags or predefined tags are created."
+covers = ["R8"]
+after = [5, 6]
+hitl = false
+risk = "medium"
+references = [
+  "parent — _bmad-output/epic-student-notes-todos/epic-student-notes-todos.md, Requirements",
+  "prd — _bmad-output/epic-student-notes-todos/prd-epic-student-notes-todos/prd-epic-student-notes-todos.md, E01-FR-06, E01-FR-07, and E01-FR-08",
+  "chatbot-prd — _bmad-output/epic-student-notes-todos/tickets/epic-local-ai-chatbot/prd-epic-local-ai-chatbot/prd-epic-local-ai-chatbot.md, E02-FR-06 and E02-FR-07; Chunky story slice map",
+  "architecture — _bmad-output/epic-student-notes-todos/arch-epic-student-notes-todos/arch-epic-student-notes-todos.md, Organization; Persistence model; AD-7–AD-8",
+]
+refine = true

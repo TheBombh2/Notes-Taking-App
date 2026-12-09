@@ -21,7 +21,7 @@ risk: medium
 
 ## Description
 
-Give students one quick place to capture thoughts, notes, tasks, and reminders, while reducing manual sorting and making upcoming actions easier to find.
+Give students one quick place to capture thoughts, notes, tasks, and reminders, while reducing manual sorting and making upcoming actions easier to find, with a separate local chatbot for conversational management and retrieval.
 
 ## Outcome
 
@@ -33,25 +33,27 @@ Students can capture and find their notes and actionable items with less sorting
 - R2: The app preselects a deterministic type for captured content, and students can save that suggestion or correct it before saving; verify the selected type is reflected in the saved item. (E01-FR-02)
 - R3: Students can set an appointment date/time using their device-local timezone; the appointment is displayed and notification timing is calculated in that timezone. They can choose a custom lead interval from 5 minutes to 30 days and receive a browser notification no more than one minute after the selected notification time in supported configurations while the host is awake and connected, the reminder worker is running, notification permission is granted, and the subscription is valid; verify timezone handling, the saved appointment and interval, and notification timing. (E01-FR-04, E01-FR-05)
 - R4: Students can see current and upcoming actionable items in a Today/Upcoming view; tasks may have an optional due date and time, and students can mark tasks complete. Verify dated items appear in the appropriate view and a task's completion state is saved. (E01-FR-03)
-- R5: Students can apply multiple tags from the predefined catalog to any note, task, or reminder and see the tags on the saved item; verify the selected tags persist. (E01-FR-06)
-- R6: Students can filter inbox items by one or more predefined tags, with results matching any selected tag; verify matching results and that clearing filters restores the inbox. (E01-FR-07)
+- R5: Students can apply multiple tags from the predefined catalog to any note, task, or reminder; the AI chatbot can additionally create and apply course-specific tags. Verify that tags persist and appear on the saved item. (E01-FR-06)
+- R6: Students can filter inbox items by one or more predefined or course-specific tags, with results matching any selected tag; verify matching results and that clearing filters restores the inbox. (E01-FR-07)
 - R7: Students can create lists containing mixed item types, with each item belonging to at most one list; verify list contents and the membership limit. (E01-FR-08)
+- R8: Students can use a separate local AI chatbot to create/manage tasks and reminders, tag items, create/search notes, manage list membership, and ask questions about saved tasks and reminders. The chatbot retains history locally and allows it to be cleared. Verify saved actions, database-grounded answers, local-only processing, and the chatbot targets in the [child epic PRD](./tickets/epic-local-ai-chatbot/prd-epic-local-ai-chatbot/prd-epic-local-ai-chatbot.md).
 
 ## Constraints
 
 - C1: Quick capture must accept content before requiring type or appointment details; a suggested type is preselected and may be corrected before saving without a separate confirmation.
 - C2: The prototype is local to one student's device, requires no login, and uses Django with SQLite.
 - C3: Browser and background notification delivery depend on supported browser and operating-system configurations.
-- C4: Tags come from the fixed predefined catalog, apply to all item types, and support multiple selections; filtering multiple tags uses OR matching.
+- C4: Tags use the fixed predefined catalog, with course-specific tags additionally creatable by the AI chatbot; tags apply to all item types and support multiple selections, and filtering multiple tags uses OR matching.
 - C5: Lists may contain mixed item types, and an item may belong to at most one user-created list.
 
 ## Done when
 
 - A student can capture notes, tasks, and reminders from the same entry point, save or correct the preselected type, and locate each in the inbox; median prompt-to-inbox time in a student test is no more than 5 seconds.
+- A local-model feasibility prototype reports parsing accuracy and median ordinary response time on devices with 4–8 GB of RAM; the initial ≥98% and under-five-second aspirations are confirmed or revised before the remaining chatbot stories proceed. No unauthorized chatbot mutations occur; if exactly one task matches, the chatbot may complete it immediately after the student's explicit request.
 - The single-student prototype can be accessed locally without requiring login.
 - In a supported browser/OS configuration, an appointment displayed and calculated in the device-local timezone receives a notification no more than one minute after the selected notification time while delivery prerequisites hold; offline/asleep-host handling follows the in-app missed-reminder fallback, and background-tab delivery is verified.
 - The Today/Upcoming view surfaces current and upcoming actionable items in the appropriate grouping; tasks can have optional due dates and times, and a task's completion state can be saved.
-- A student can tag any item type from the predefined catalog and filter the inbox by one or more tags using OR matching.
+- A student can tag any item type from the predefined catalog, with course-specific tags creatable by the chatbot, and filter the inbox by one or more tags using OR matching.
 - A student can create a mixed-type list, assign an item to no more than one list, and see saved membership.
 
 ## Boundaries
@@ -81,4 +83,9 @@ Students can capture and find their notes and actionable items with less sorting
 - Decision: 2026-12-04 — Adopted the final UX companion. Type suggestions update with draft text until manually changed, clearing the draft resets the suggestion to Note, tags and list membership are assigned in Edit, and Lists is in main navigation.
 - Decision: 2026-12-04 — Reconciled the epic to the final PRD's predefined tags, tag filtering, and mixed-type lists as R5-R7 / E01-FR-06–08.
 - Decision: 2026-12-04 — Approved the existing risk-first story order and added item organization after the Today/Upcoming story because these journeys share the entry, editor, and inbox code lane.
+- Decision: 2026-12-09 — Approved user-created course-specific tags through the local AI chatbot; other custom tags remain out of scope.
+- Decision: 2026-12-09 — Approved a separate local chatbot page alongside quick capture, with local-only inference and persistent clearable chat history. Prototype on devices with 4–8 GB of RAM first; the 98% parsing and under-five-second response aspirations remain provisional until measured.
+- Decision: 2026-12-09 — Use median ordinary response time to evaluate the initial under-five-second chatbot latency aspiration.
+- Decision: 2026-12-09 — The current development laptop may be used for preliminary smoke tests only; the feasibility gate requires a representative device with 4–8 GB of RAM.
+- Decision: 2026-12-09 — Adopted the final local chatbot PRD's Chunky story slice map: Story 5 asks and retrieves, Story 6 creates and safely manages tasks/reminders, and Story 7 organizes notes/tags/lists. In the overall epic, Story 5 is the local-model feasibility gate and Stories 6–7 do not proceed until it reports the representative-device results.
 - Note: Story entries and refined story contracts are maintained under ./tickets/.
