@@ -1,0 +1,89 @@
+{% extends "organizer/base.html" %}
+
+{% block title %}Chat · Study Ledger{% endblock %}
+
+{% block content %}
+<section class="chat-page" aria-labelledby="chat-title">
+  <div class="chat-heading">
+    <div>
+      <h1 id="chat-title">Chat</h1>
+      <p class="intro">Ask about saved tasks and reminders. This chat stays on this device.</p>
+    </div>
+    <p class="runtime-status {% if not runtime_available %}runtime-unavailable{% endif %}" role="status" aria-live="polite">
+      <span aria-hidden="true"></span>
+      {% if runtime_available %}Local model available{% else %}Local model unavailable{% endif %}
+    </p>
+  </div>
+
+  <div class="history-actions">
+    <button type="button" class="text-button" id="clear-chat-button" {% if not turns %}disabled{% endif %}>Clear history</button>
+  </div>
+
+  <section class="conversation" aria-label="Chat history" aria-live="polite" aria-relevant="additions text">
+    {% if turns %}
+      {% for turn in turns %}
+        <article class="chat-message user-message">
+          <p class="message-label">You</p>
+          <div class="message-body"><p>{{ turn.user_text }}</p></div>
+        </article>
+        {% if turn.status == "complete" %}
+          <article class="chat-message assistant-message">
+            <p class="message-label">Study Ledger</p>
+            <div class="message-body">{{ turn.assistant_text|linebreaksbr }}</div>
+          </article>
+        {% elif turn.status == "pending" %}
+          <article class="chat-message assistant-message" role="status">
+            <p class="message-label">Study Ledger</p>
+            <div class="message-body"><p>Checking your saved items locally…</p></div>
+          </article>
+        {% else %}
+          <article class="chat-message assistant-message">
+            <p class="message-label">Study Ledger</p>
+            <div class="message-body error-copy">
+              {% if turn.failure_code == "runtime_unavailable" %}
+                <p>The local model is unavailable, so I couldn’t answer. Your question wasn’t sent to a cloud model.</p>
+              {% elif turn.failure_code == "timeout" %}
+                <p>The local model timed out, so I couldn’t answer. No saved items were changed.</p>
+              {% elif turn.failure_code == "invalid_output" %}
+                <p>The local model returned an unusable response, so I couldn’t answer. No saved items were changed.</p>
+              {% else %}
+                <p>The local answer was interrupted. No saved items were changed.</p>
+              {% endif %}
+              <p class="status-note">This question remains in your local chat history.</p>
+            </div>
+          </article>
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <h2>Start with a question.</h2>
+        <p>Ask what’s coming up, or find a saved task or reminder. Your conversation stays on this device.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <form class="chat-composer" method="post" action="{% url 'organizer:chat-turn' %}">
+    {% csrf_token %}
+    <label for="chat-question">Your question</label>
+    <div class="chat-composer-row">
+      <textarea id="chat-question" name="message" rows="2" maxlength="2000" required
+        placeholder="Ask about your saved tasks or reminders…"
+        {% if pending_exists %}disabled{% endif %}></textarea>
+      <button type="submit" {% if pending_exists %}disabled{% endif %}>Send</button>
+    </div>
+    <p class="hint">Questions are processed by the local model. No cloud AI is used.</p>
+  </form>
+</section>
+
+<dialog id="clear-chat-dialog" aria-labelledby="clear-chat-title">
+  <h2 id="clear-chat-title">Clear chat history from this device?</h2>
+  <p>This also discards unconfirmed chat changes. Your saved notes, tasks, reminders, tags, and lists won’t be deleted.</p>
+  <div class="proposal-actions">
+    <button type="button" class="secondary-button" id="keep-chat-history">Keep history</button>
+    <button type="submit" class="primary-button" form="clear-chat-confirm-form">Clear local history</button>
+  </div>
+</dialog>
+<form id="clear-chat-confirm-form" method="post" action="{% url 'organizer:chat-clear' %}">
+  {% csrf_token %}
+</form>
+{% endblock %}

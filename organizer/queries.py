@@ -90,3 +90,89 @@ def today_upcoming_entries(now=None, timezone_name="UTC"):
         today_entries(now, timezone_name),
         upcoming_entries(now, timezone_name),
     )
+
+
+def chat_calendar_bounds(date_window, now=None, timezone_name="UTC"):
+    now = now or timezone.now()
+    try:
+        local_timezone = ZoneInfo(timezone_name or "UTC")
+    except (ZoneInfoNotFoundError, ValueError):
+        local_timezone = ZoneInfo("UTC")
+    local_now = now.astimezone(local_timezone)
+    today = datetime.combine(local_now.date(), time.min, tzinfo=local_timezone)
+    tomorrow = today + timedelta(days=1)
+
+    if date_window == "today":
+        return today.astimezone(datetime_timezone.utc), tomorrow.astimezone(datetime_timezone.utc)
+    if date_window == "tomorrow":
+        return tomorrow.astimezone(datetime_timezone.utc), (tomorrow + timedelta(days=1)).astimezone(datetime_timezone.utc)
+    if date_window in {"this_week", "next_week"}:
+        week_start = today - timedelta(days=today.weekday())
+        if date_window == "next_week":
+            week_start += timedelta(days=7)
+        week_end = week_start + timedelta(days=7)
+        return week_start.astimezone(datetime_timezone.utc), week_end.astimezone(datetime_timezone.utc)
+    if date_window == "upcoming":
+        return now, None
+    if date_window == "overdue":
+        return None, now
+    return None, None
+
+
+def retrieve_chat_records(intent, timezone_name="UTC", now=None):
+    kind = intent["kind"]
+    date_window = intent["date_window"]
+    task_state = intent["task_state"]
+    reminder_state = intent["reminder_state"]
+    keywords = intent["keywords"]
+    window_start, window_end = chat_calendar_bounds(date_window, now=now, timezone_name=timezone_name)
+
+    record_ids = set()
+    if kind in {"task", "any"}:
+        tasks = Entry.objects.filter(kind=Entry.Kind.TASK)
+        if task_state == "open":
+            tasks = tasks.filter(completed_at__isnull=True)
+        elif task_state == "completed":
+            tasks = tasks.filter(completed_at__isnull=False)
+        if date_window in {"today", "tomorrow", "this_week", "next_week"}:
+            tasks = tasks.filter(due_at__gte=window_start, due_at__lt=window_end)
+        elif date_window == "overdue":
+            tasks = tasks.filter(completed_at__isnull=True, due_at__isnull=False, due_at__lt=window_end)
+        elif date_window == "upcoming":
+            tasks = tasks.filter(due_at__isnull=False, due_at__gte=window_start)
+        for keyword in keywords:
+            tasks = tasks.filter(body__icontains=keyword)
+        record_ids.update(tasks.values_list("pk", flat=True))
+
+    if kind in {"reminder", "any"}:
+        reminders = Entry.objects.filter(kind=Entry.Kind.REMINDER).select_related("reminder_schedule")
+        if reminder_state == "scheduled":
+            reminders = reminders.filter(
+                reminder_schedule__state__in=[
+                    "pending", "sending", "accepted",
+                ]
+            )
+        elif reminder_state == "missed":
+            reminders = reminders.filter(reminder_schedule__state="missed")
+        elif reminder_state == "cancelled":
+            reminders = reminders.filter(reminder_schedule__state="cancelled")
+
+        if date_window in {"today", "tomorrow", "this_week", "next_week"}:
+            reminders = reminders.filter(
+                reminder_schedule__appointment_at__gte=window_start,
+                reminder_schedule__appointment_at__lt=window_end,
+            )
+        elif date_window == "overdue":
+            reminders = reminders.filter(reminder_schedule__appointment_at__lt=window_end)
+        elif date_window == "upcoming":
+            reminders = reminders.filter(reminder_schedule__appointment_at__gte=window_start)
+        for keyword in keywords:
+            reminders = reminders.filter(body__icontains=keyword)
+        record_ids.update(reminders.values_list("pk", flat=True))
+
+    return list(
+        Entry.objects.filter(pk__in=record_ids)
+        .select_related("reminder_schedule", "organizer_list")
+        .prefetch_related("tags")
+        .order_by("-created_at", "-pk")[:21]
+    )

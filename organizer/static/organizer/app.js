@@ -90,6 +90,27 @@
         }).format(date);
       }
     });
+
+    const clearButton = typeof document.getElementById === "function"
+      ? document.getElementById("clear-chat-button") : null;
+    const clearDialog = typeof document.getElementById === "function"
+      ? document.getElementById("clear-chat-dialog") : null;
+    const keepButton = typeof document.getElementById === "function"
+      ? document.getElementById("keep-chat-history") : null;
+    if (clearButton && clearDialog) {
+      clearButton.addEventListener("click", function () {
+        if (typeof clearDialog.showModal === "function") {
+          clearDialog.showModal();
+          keepButton.focus();
+        }
+      });
+      if (keepButton) {
+        keepButton.addEventListener("click", function () {
+          clearDialog.close();
+          clearButton.focus();
+        });
+      }
+    }
   });
 
   window.setupPushNotifications = function () {

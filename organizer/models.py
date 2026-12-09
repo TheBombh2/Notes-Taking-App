@@ -105,3 +105,58 @@ class PushSubscription(models.Model):
 
     def __str__(self):
         return f"Push subscription {self.pk}"
+
+
+class ChatTurn(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        COMPLETE = "complete", "Complete"
+        FAILED = "failed", "Failed"
+
+    class FailureCode(models.TextChoices):
+        RUNTIME_UNAVAILABLE = "runtime_unavailable", "Runtime unavailable"
+        TIMEOUT = "timeout", "Timeout"
+        INVALID_OUTPUT = "invalid_output", "Invalid output"
+        INFERENCE_INTERRUPTED = "inference_interrupted", "Inference interrupted"
+
+    user_text = models.TextField()
+    assistant_text = models.TextField(null=True, blank=True)
+    status = models.CharField(
+        max_length=12, choices=Status.choices, default=Status.PENDING, db_index=True
+    )
+    failure_code = models.CharField(
+        max_length=32,
+        choices=FailureCode.choices,
+        null=True,
+        blank=True,
+    )
+    model_id = models.CharField(max_length=100, blank=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["status"],
+                condition=models.Q(status="pending"),
+                name="single_pending_chat_turn",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    (models.Q(status="pending")
+                     & models.Q(assistant_text__isnull=True)
+                     & models.Q(failure_code__isnull=True)
+                     & models.Q(completed_at__isnull=True))
+                    | (models.Q(status="complete")
+                       & models.Q(assistant_text__isnull=False)
+                       & models.Q(failure_code__isnull=True)
+                       & models.Q(completed_at__isnull=False))
+                    | (models.Q(status="failed")
+                       & models.Q(assistant_text__isnull=True)
+                       & models.Q(failure_code__isnull=False)
+                       & models.Q(completed_at__isnull=False))
+                ),
+                name="chat_turn_valid_state",
+            )
+        ]

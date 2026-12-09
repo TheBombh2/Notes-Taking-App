@@ -5,7 +5,7 @@ from urllib.parse import unquote
 
 from django.conf import settings
 from django.contrib import messages
-from django.db import DatabaseError, transaction
+from django.db import DatabaseError, IntegrityError, transaction
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -18,9 +18,16 @@ from organizer.forms import (
     QuickCaptureForm,
     TagFilterForm,
 )
-from organizer.models import Entry, OrganizerList, PushSubscription, ReminderSchedule
+from organizer.models import (
+    ChatTurn,
+    Entry,
+    OrganizerList,
+    PushSubscription,
+    ReminderSchedule,
+)
 from organizer.queries import inbox_entries, list_entries, today_entries, upcoming_entries
 from organizer.services.reminders import reconcile_schedule
+from organizer.services.chat import LocalChatAdapter, process_chat_turn
 
 
 def _refresh_overdue():
@@ -215,6 +222,67 @@ def complete_task(request, pk):
         entry.save(update_fields=["completed_at", "updated_at"])
         messages.success(request, "Task completed.")
     return redirect("organizer:today")
+
+
+def _mark_stale_pending_turns():
+    cutoff = timezone.now() - timedelta(seconds=20)
+    stale = ChatTurn.objects.filter(
+        status=ChatTurn.Status.PENDING,
+        created_at__lte=cutoff,
+    )
+    stale.update(
+        status=ChatTurn.Status.FAILED,
+        failure_code=ChatTurn.FailureCode.INFERENCE_INTERRUPTED,
+        completed_at=timezone.now(),
+    )
+
+
+def chat(request):
+    _mark_stale_pending_turns()
+    adapter = LocalChatAdapter()
+    runtime_available = adapter.runtime_available()
+    pending_exists = ChatTurn.objects.filter(status=ChatTurn.Status.PENDING).exists()
+    return render(
+        request,
+        "organizer/chat.html",
+        {
+            "turns": ChatTurn.objects.all(),
+            "runtime_available": runtime_available,
+            "pending_exists": pending_exists,
+        },
+    )
+
+
+@require_POST
+def chat_turn(request):
+    _mark_stale_pending_turns()
+    message = request.POST.get("message", "").strip()
+    if not message:
+        messages.error(request, "Enter a question before sending.")
+        return redirect("organizer:chat")
+    if len(message) > 2000:
+        messages.error(request, "Keep your question to 2,000 characters or fewer.")
+        return redirect("organizer:chat")
+    if ChatTurn.objects.filter(status=ChatTurn.Status.PENDING).exists():
+        messages.error(request, "A local answer is already in progress.")
+        return redirect("organizer:chat")
+
+    try:
+        with transaction.atomic():
+            turn = ChatTurn.objects.create(user_text=message)
+    except IntegrityError:
+        messages.error(request, "A local answer is already in progress.")
+        return redirect("organizer:chat")
+    timezone_name = unquote(request.COOKIES.get("device_timezone", "UTC"))
+    process_chat_turn(turn, timezone_name)
+    return redirect("organizer:chat")
+
+
+@require_POST
+def clear_chat(request):
+    ChatTurn.objects.all().delete()
+    messages.success(request, "Chat history cleared. Your saved items were not changed.")
+    return redirect("organizer:chat")
 
 
 def notification_settings(request):
