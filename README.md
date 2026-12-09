@@ -2,13 +2,15 @@
 
 **Team Members:** Habib Rahat, Belal Salem, Phat Duong
 
-A single-user local **Django + SQLite** web application for capturing notes, tasks, and appointment reminders with deterministic pre-save classification, tags and mixed-type lists, optional local Web Push notifications, and an optional local AI chatbot powered by Ollama (`qwen3:1.7b`). No login or cloud API keys are required.
+A single-user local **Django + SQLite** web application for capturing notes, tasks, and appointment reminders with deterministic pre-save classification, tags and mixed-type lists, a local AI chatbot powered by Ollama (`qwen3:1.7b`), and optional local Web Push notifications. No login or cloud API keys are required.
 
 ---
 
-## 1. Quick Start (Required — Run the Core Web App)
+## 1. Quick Start (Run the Web App + Local AI Chatbot)
 
-**Prerequisites:** Python 3.12+ (matching the installed Django 6.1 release; `uv` also supported) and Git.
+**Prerequisites:** Python 3.12+ (matching Django 6.1; `uv` also supported), Git, and [Ollama](https://ollama.com/).
+
+### Step 1.1 — Clone, install, and initialize the database
 
 ```powershell
 # 1. Clone the repository and enter the project folder
@@ -26,16 +28,36 @@ python -m pip install -r requirements.txt
 # 4. Initialize the local SQLite database and verify setup
 python manage.py migrate
 python manage.py check
+```
 
-# 5. Start the web app
+### Step 1.2 — Set up the local AI chatbot (Ollama)
+
+The **Chat** page (`/chat/`) runs entirely on your local machine via Ollama; prompts are never sent to a cloud AI service.
+
+```powershell
+# 1. Install Ollama (Windows) — or download from https://ollama.com/download
+winget install --id Ollama.Ollama --exact
+
+# 2. Open a new terminal and pull the model used by the app
+ollama pull qwen3:1.7b
+ollama list
+
+# 3. Start Ollama (if not already running in the background)
+ollama serve
+```
+
+### Step 1.3 — Start the web app
+
+```powershell
 python manage.py runserver
 ```
 
 Open **`http://127.0.0.1:8000/`** in your browser.
 - Add notes, tasks, or reminders from Quick Capture (the suggested type is preselected and can be changed before saving).
-- View **Today/Upcoming** (`/`), **Inbox** (`/inbox/`), and **Lists** (`/lists/`).
+- View **Today/Upcoming** (`/`), **Inbox** (`/inbox/`), **Lists** (`/lists/`), and **Chat** (`/chat/`).
 - Click any item to edit due dates, appointment reminder times (stored timezone-aware in your browser's local timezone), tags, or list membership.
 - Saved entries persist automatically in `db.sqlite3` and reload on every restart.
+- The first Chat request may take a few seconds while `qwen3:1.7b` loads. If Ollama is stopped or unavailable, Chat reports that state and the rest of the app remains usable.
 
 ---
 
@@ -53,31 +75,11 @@ node --test organizer/tests/app.test.cjs organizer/tests/service_worker.test.cjs
 
 ---
 
-## 3. Optional — Local AI Chatbot (Ollama)
-
-The **Chat** page (`/chat/`) runs entirely on your local machine via [Ollama](https://ollama.com/); prompts are never sent to a cloud AI service. If Ollama is not installed or stopped, Chat reports that state and the rest of the app continues working normally.
-
-```powershell
-# 1. Install Ollama (Windows) — or download from https://ollama.com/download
-winget install --id Ollama.Ollama --exact
-
-# 2. Open a new terminal and pull the model used by the app
-ollama pull qwen3:1.7b
-ollama list
-
-# 3. Start Ollama (if not already running in the background)
-ollama serve
-```
-
-With Django running (`python manage.py runserver`), open **Chat** from the top navigation bar. The first request may take a few seconds while the model loads.
-
----
-
-## 4. Optional — Browser Push Reminders (Web Push + Local Worker)
+## 3. Optional — Browser Push Reminders (Web Push + Local Worker)
 
 In-app reminders work out of the box. To also receive **background browser notifications** on Windows 11 (desktop Chrome, Edge, or Firefox):
 
-### Step 4.1 — Generate VAPID keys & set environment variables
+### Step 3.1 — Generate VAPID keys & set environment variables
 
 Keep the private key outside the repository and never commit it. With `.venv` activated:
 
@@ -95,7 +97,7 @@ try { vapid --gen --applicationServerKey } finally { Pop-Location }
 
 Open a **new PowerShell session** (so the new environment variables load) and start Django (`python manage.py runserver`).
 
-### Step 4.2 — Start the local reminder worker
+### Step 3.2 — Start the local reminder worker
 
 In a **second PowerShell session** (with `.venv` activated):
 
@@ -117,7 +119,7 @@ python manage.py send_due_reminders --once
 
 </details>
 
-### Step 4.3 — Enable & verify in the browser
+### Step 3.3 — Enable & verify in the browser
 
 1. Open `http://127.0.0.1:8000/`, go to **Notifications**, and click **Enable notifications** (allow browser and Windows notification prompts).
 2. Capture a reminder, edit it to set an appointment ~6 minutes ahead with a 5-minute lead (due in ~1 minute).
@@ -132,7 +134,7 @@ python manage.py shell -c "from organizer.models import ReminderSchedule as S; r
 
 ---
 
-## 5. Project Documentation
+## 4. Project Documentation
 
 - [`docs/backlog.md`](docs/backlog.md) — Rated, ranked backlog and final status
 - [`docs/architecture.md`](docs/architecture.md) — Technology choices and component diagram
@@ -144,6 +146,6 @@ python manage.py shell -c "from organizer.models import ReminderSchedule as S; r
 
 ---
 
-## 6. Data & Privacy
+## 5. Data & Privacy
 
 SQLite data is stored locally in `db.sqlite3` (gitignored; back it up while the worker is stopped). Push subscription endpoints and key material are stored locally, never displayed in the UI, and registration is CSRF-protected. Do not expose this development server to the network.
