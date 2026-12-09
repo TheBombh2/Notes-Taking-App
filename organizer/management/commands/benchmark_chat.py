@@ -12,6 +12,7 @@ from organizer.services.chat import (
     LocalChatAdapter,
     format_grounded_answer,
     validate_intent,
+    validate_mutation_command,
 )
 from organizer.queries import retrieve_chat_records
 
@@ -73,19 +74,26 @@ class Command(BaseCommand):
                 raise CommandError(f"Prompt {index} must contain prompt and expected objects.")
             started = time.perf_counter()
             try:
-                intent, model_id = adapter.infer(item["prompt"], [])
+                expected = item["expected"]
+                if "action_kind" in expected:
+                    actual, model_id = adapter.infer_mutation(item["prompt"], [])
+                    actual = validate_mutation_command(actual)
+                    passed = actual == expected
+                else:
+                    intent, model_id = adapter.infer(item["prompt"], [])
+                    passed = validate_intent(intent) == expected
+                    if intent["intent"] == "query":
+                        records = retrieve_chat_records(intent, timezone_name="UTC")
+                        format_grounded_answer(records, intent, timezone_name="UTC")
+                    actual = intent
                 elapsed = time.perf_counter() - started
-                passed = validate_intent(intent) == item["expected"]
-                if intent["intent"] == "query":
-                    records = retrieve_chat_records(intent, timezone_name="UTC")
-                    format_grounded_answer(records, intent, timezone_name="UTC")
-                    elapsed = time.perf_counter() - started
+                if passed and ("action_kind" in expected or (actual["intent"] == "query")):
                     durations.append(elapsed)
                 results.append({
                     "prompt": index,
                     "passed": passed,
                     "elapsed_seconds": round(elapsed, 6),
-                    "actual": intent,
+                    "actual": actual,
                     "expected": item["expected"],
                     "error_code": None,
                 })

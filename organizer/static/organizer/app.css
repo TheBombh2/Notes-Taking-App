@@ -267,6 +267,17 @@ button:active { background: #38291a; }
   border-radius: 0;
 }
 .proposal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 0.9rem; }
+.chat-action-card {
+  max-width: 46rem;
+  margin: 0.75rem 0 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.chat-action-card h2 { margin-top: 0; }
+.chat-action-card form { display: inline-flex; align-items: center; gap: 0.5rem; }
+.chat-action-card select { min-width: 8rem; }
+.action-preview { white-space: normal; }
 dialog {
   width: min(calc(100% - 2rem), 32rem);
   padding: 1.25rem;

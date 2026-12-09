@@ -31,6 +31,50 @@
             <p class="message-label">Study Ledger</p>
             <div class="message-body">{{ turn.assistant_text|linebreaksbr }}</div>
           </article>
+          {% if turn.chat_action %}
+            {% with action=turn.chat_action %}
+              {% if action.status == "awaiting_selection" %}
+                <div class="chat-action-card">
+                  <form method="post" action="{% url 'organizer:chat-action-select' action.id %}">
+                    {% csrf_token %}
+                    <label for="choice-{{ action.id }}">Choose a numbered item</label>
+                    <select id="choice-{{ action.id }}" name="option" required>
+                      <option value="">Choose…</option>
+                      {% for candidate_id in action.candidate_entry_ids %}
+                        <option value="{{ forloop.counter }}">{{ forloop.counter }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="secondary-button">Choose</button>
+                  </form>
+                  <form method="post" action="{% url 'organizer:chat-action-cancel' action.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="text-button">Cancel</button>
+                  </form>
+                </div>
+              {% elif action.status == "awaiting_confirmation" %}
+                <div class="chat-action-card">
+                  <h2>Review this change</h2>
+                  <div class="action-preview">{{ action.preview|linebreaksbr }}</div>
+                  <div class="proposal-actions">
+                    <form method="post" action="{% url 'organizer:chat-action-cancel' action.id %}">
+                      {% csrf_token %}
+                      <button type="submit" class="secondary-button">Cancel</button>
+                    </form>
+                    <form method="post" action="{% url 'organizer:chat-action-confirm' action.id %}">
+                      {% csrf_token %}
+                      <button type="submit" class="primary-button">Confirm</button>
+                    </form>
+                  </div>
+                </div>
+              {% elif action.status == "cancelled" %}
+                <p class="status-note">Proposal cancelled. Saved items were not changed.</p>
+              {% elif action.status == "applied" %}
+                <p class="status-note">Proposal applied.</p>
+              {% elif action.status == "failed" %}
+                <p class="status-note">Proposal failed or became stale. No write was applied.</p>
+              {% endif %}
+            {% endwith %}
+          {% endif %}
         {% elif turn.status == "pending" %}
           <article class="chat-message assistant-message" role="status">
             <p class="message-label">Study Ledger</p>
