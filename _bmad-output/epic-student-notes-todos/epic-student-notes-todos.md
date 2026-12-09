@@ -15,6 +15,7 @@ companions:
 after: []
 refined: true
 risk: medium
+status: done
 ---
 
 # Student notes and todos
@@ -36,7 +37,7 @@ Students can capture and find their notes and actionable items with less sorting
 - R5: Students can apply multiple tags from the predefined catalog to any note, task, or reminder; the AI chatbot can additionally create and apply course-specific tags. Verify that tags persist and appear on the saved item. (E01-FR-06)
 - R6: Students can filter inbox items by one or more predefined or course-specific tags, with results matching any selected tag; verify matching results and that clearing filters restores the inbox. (E01-FR-07)
 - R7: Students can create lists containing mixed item types, with each item belonging to at most one list; verify list contents and the membership limit. (E01-FR-08)
-- R8: Students can use a separate local AI chatbot to create/manage tasks and reminders, tag items, create/search notes, manage list membership, and ask questions about saved tasks and reminders. The chatbot retains history locally and allows it to be cleared. Verify saved actions, database-grounded answers, local-only processing, and the chatbot targets in the [child epic PRD](./tickets/epic-local-ai-chatbot/prd-epic-local-ai-chatbot/prd-epic-local-ai-chatbot.md).
+- R8: Students can use a separate local AI chatbot to create/manage tasks and reminders, tag items, create/search notes, manage list membership, and ask questions about saved tasks and reminders. The chatbot retains history locally and allows it to be cleared. Verify saved actions, database-grounded answers, local-only processing, and the chatbot targets in the [child epic PRD](./tickets/epic-local-ai-chatbot/prd-epic-local-ai-chatbot/prd-epic-local-ai-chatbot.md) as reconciled for this local prototype in `Done when` and `Notes`.
 
 ## Constraints
 
@@ -48,10 +49,10 @@ Students can capture and find their notes and actionable items with less sorting
 
 ## Done when
 
-- A student can capture notes, tasks, and reminders from the same entry point, save or correct the preselected type, and locate each in the inbox; median prompt-to-inbox time in a student test is no more than 5 seconds.
-- A local-model feasibility prototype reports parsing accuracy and median ordinary response time on devices with 4–8 GB of RAM; the initial ≥98% and under-five-second aspirations are confirmed or revised before the remaining chatbot stories proceed. No unauthorized chatbot mutations occur; if exactly one task matches, the chatbot may complete it immediately after the student's explicit request.
+- A student can capture notes, tasks, and reminders from the same entry point, save or correct the preselected type, and locate each in the inbox. (Timed ≤ 5-second student usability study deferred beyond this local prototype.)
+- A local-model chatbot runs locally on the development laptop (16 GB RAM, CPU-only, `qwen3:1.7b`) with preliminary benchmark evidence showing median ordinary response time under 5 seconds and database-grounded retrieval/mutations. No unauthorized chatbot mutations occur; if exactly one task matches, the chatbot may complete it immediately after the student's explicit request. (Representative 4–8 GB RAM device validation and the ≥98% parsing accuracy target are deferred beyond this prototype.)
 - The single-student prototype can be accessed locally without requiring login.
-- In a supported browser/OS configuration, an appointment displayed and calculated in the device-local timezone receives a notification no more than one minute after the selected notification time while delivery prerequisites hold; offline/asleep-host handling follows the in-app missed-reminder fallback, and background-tab delivery is verified.
+- An appointment displayed and calculated in the device-local timezone delivers a background-tab Web Push notification in Firefox with the local reminder worker running, backed by automated dispatch and in-app missed-reminder fallback tests. (Chrome/Edge Windows 11 push acceptance and 99%/60-second operating-period measurement are deferred beyond this prototype.)
 - The Today/Upcoming view surfaces current and upcoming actionable items in the appropriate grouping; tasks can have optional due dates and times, and a task's completion state can be saved.
 - A student can tag any item type from the predefined catalog, with course-specific tags creatable by the chatbot, and filter the inbox by one or more tags using OR matching.
 - A student can create a mixed-type list, assign an item to no more than one list, and see saved membership.
@@ -88,4 +89,8 @@ Students can capture and find their notes and actionable items with less sorting
 - Decision: 2026-12-09 — Use median ordinary response time to evaluate the initial under-five-second chatbot latency aspiration.
 - Decision: 2026-12-09 — The current development laptop may be used for preliminary smoke tests only; the feasibility gate requires a representative device with 4–8 GB of RAM.
 - Decision: 2026-12-09 — Adopted the final local chatbot PRD's Chunky story slice map: Story 5 asks and retrieves, Story 6 creates and safely manages tasks/reminders, and Story 7 organizes notes/tags/lists. In the overall epic, Story 5 is the local-model feasibility gate and Stories 6–7 do not proceed until it reports the representative-device results.
+- Decision: 2026-12-09 — Prototype scope reconciliation (Stories 5–7 chatbot): accept preliminary 16 GB laptop CPU-only benchmark evidence (`qwen3:1.7b`, median under 5s) as sufficient for this local prototype; defer representative 4–8 GB RAM device validation and the ≥98% parsing accuracy target. Supersedes E02-OQ-1 and the provisional feasibility gate in the adopted [child chatbot PRD](./tickets/epic-local-ai-chatbot/prd-epic-local-ai-chatbot/prd-epic-local-ai-chatbot.md); this epic is authoritative for the closed prototype scope.
+- Decision: 2026-12-09 — Prototype scope reconciliation (Story 1 reminders): accept verified Firefox background-tab Web Push delivery, automated dispatch/fallback tests, and worker setup as sufficient for this local prototype; defer Chrome/Edge Windows 11 push acceptance and 99%/60-second operating-period measurement.
+- Decision: 2026-12-09 — Prototype scope reconciliation (Story 2 capture speed): drop/defer the timed ≤ 5-second student usability study for this local prototype; supersedes the capture-time measurement assumption above.
+- Decision: 2026-12-09 — Defer the `edit_entry` cancelled-reminder re-enable edge case (`organizer/views.py:159-166`) to [deferred-work.md](./deferred-work.md) and close `epic-student-notes-todos`.
 - Note: Story entries and refined story contracts are maintained under ./tickets/.

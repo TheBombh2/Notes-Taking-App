@@ -3,7 +3,7 @@ title: "Capture and correct notes and tasks"
 type: feature
 ticket: "story-capture-and-correct-notes-and-tasks"
 created: "2026-12-04"
-status: built
+status: done
 baseline_revision: "320531cee3d328655e26fc8ffcbdecd3bfa9b54c"
 route: oneshot
 route_source: auto

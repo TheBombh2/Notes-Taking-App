@@ -3,7 +3,7 @@ title: "Ask and retrieve using a local chatbot"
 type: feature
 ticket: "5"
 created: "2026-12-09"
-status: built
+status: done
 baseline_revision: "ee61bfca211d03e6d981abb367403a69be3301b1"
 route: full
 route_source: auto

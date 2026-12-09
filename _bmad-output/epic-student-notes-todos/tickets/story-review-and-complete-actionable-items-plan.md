@@ -3,7 +3,7 @@ title: "Review and complete actionable items"
 type: feature
 ticket: "3"
 created: "2026-12-04"
-status: built
+status: done
 baseline_revision: "78c97bcb937d6191285e1a4f12c3b378f7a872e9"
 route: full
 route_source: auto

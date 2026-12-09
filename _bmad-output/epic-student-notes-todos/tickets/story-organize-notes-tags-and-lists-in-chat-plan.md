@@ -3,7 +3,7 @@ title: "Organize notes, tags, and lists in chat"
 type: feature
 ticket: "7"
 created: "2026-12-09"
-status: built
+status: done
 baseline_revision: "5dcde7fdca550705f37db0f6197088be231a5c32"
 route: full
 route_source: auto

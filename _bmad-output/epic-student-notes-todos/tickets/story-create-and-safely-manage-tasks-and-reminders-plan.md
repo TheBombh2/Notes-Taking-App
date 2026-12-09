@@ -3,7 +3,7 @@ title: "Create and safely manage tasks and reminders"
 type: feature
 ticket: "6"
 created: "2026-12-09"
-status: built
+status: done
 baseline_revision: "9e009803a6786ba845bdcba624886ffab606184c"
 route: full
 route_source: auto

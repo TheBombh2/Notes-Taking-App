@@ -3,7 +3,7 @@ title: 'Capture and receive an appointment reminder'
 type: feature
 ticket: '1'
 created: '2026-12-03'
-status: built
+status: done
 baseline_revision: '8cb76f9ee41ea15ae6e1b0e7981717c2d39a83d3'
 route: full
 route_source: auto

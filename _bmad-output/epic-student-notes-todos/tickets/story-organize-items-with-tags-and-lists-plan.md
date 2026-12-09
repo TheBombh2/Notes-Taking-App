@@ -3,7 +3,7 @@ title: "Organize items with tags and lists"
 type: feature
 ticket: "4"
 created: "2026-12-04"
-status: built
+status: done
 baseline_revision: "8db603e6d9f23d527a04d547d3d26e640c7b7ce5"
 route: full
 route_source: auto
