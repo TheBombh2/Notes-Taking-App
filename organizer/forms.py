@@ -117,16 +117,21 @@ class EntryEditForm(forms.ModelForm):
                 else:
                     wall_time = due.replace(tzinfo=None)
                     original_due = (
-                        timezone.localtime(self.instance.due_at, local_timezone).replace(tzinfo=None)
+                        timezone.localtime(self.instance.due_at, local_timezone).replace(
+                            second=0, microsecond=0, tzinfo=None
+                        )
                         if self.instance.due_at
                         else None
                     )
                     if original_due == wall_time:
                         cleaned["due_at"] = self.instance.due_at
                     else:
-                        aware = wall_time.replace(tzinfo=local_timezone)
+                        aware = wall_time.replace(tzinfo=local_timezone, fold=0)
+                        aware_fold1 = wall_time.replace(tzinfo=local_timezone, fold=1)
                         if aware.astimezone(datetime_timezone.utc).astimezone(local_timezone).replace(tzinfo=None) != wall_time:
                             self.add_error("due_local", "This local time does not exist due to a clock change.")
+                        elif aware.astimezone(datetime_timezone.utc) != aware_fold1.astimezone(datetime_timezone.utc):
+                            self.add_error("due_local", "This local time is ambiguous due to a clock change.")
                         else:
                             cleaned["due_at"] = aware
             else:
@@ -154,16 +159,21 @@ class EntryEditForm(forms.ModelForm):
                     except ReminderSchedule.DoesNotExist:
                         original_schedule = None
                     original_appointment = (
-                        timezone.localtime(original_schedule.appointment_at, local_timezone).replace(tzinfo=None)
+                        timezone.localtime(original_schedule.appointment_at, local_timezone).replace(
+                            second=0, microsecond=0, tzinfo=None
+                        )
                         if original_schedule
                         else None
                     )
                     if original_appointment == wall_time:
                         cleaned["appointment_at"] = original_schedule.appointment_at
                     else:
-                        aware = wall_time.replace(tzinfo=local_timezone)
+                        aware = wall_time.replace(tzinfo=local_timezone, fold=0)
+                        aware_fold1 = wall_time.replace(tzinfo=local_timezone, fold=1)
                         if aware.astimezone(datetime_timezone.utc).astimezone(local_timezone).replace(tzinfo=None) != wall_time:
                             self.add_error("appointment_local", "This local time does not exist due to a clock change.")
+                        elif aware.astimezone(datetime_timezone.utc) != aware_fold1.astimezone(datetime_timezone.utc):
+                            self.add_error("appointment_local", "This local time is ambiguous due to a clock change.")
                         else:
                             cleaned["appointment_at"] = aware
         return cleaned

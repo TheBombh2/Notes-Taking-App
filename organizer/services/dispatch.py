@@ -99,8 +99,8 @@ def _mark_missed(schedule_id, reason):
 
 def _deliver(schedule_id, now_provider=timezone.now, sleep=time.sleep, sender=send_push):
     for attempt in range(4):
-        schedule = ReminderSchedule.objects.select_related("entry").get(pk=schedule_id)
-        if schedule.state != ReminderSchedule.State.SENDING:
+        schedule = ReminderSchedule.objects.select_related("entry").filter(pk=schedule_id).first()
+        if schedule is None or schedule.state != ReminderSchedule.State.SENDING:
             return
         if now_provider() > schedule.send_at + timedelta(seconds=DELIVERY_WINDOW_SECONDS):
             _mark_missed(schedule_id, "Reminder window elapsed before provider acceptance.")
@@ -149,9 +149,9 @@ def _deliver(schedule_id, now_provider=timezone.now, sleep=time.sleep, sender=se
                 )
                 return
         if not PushSubscription.objects.filter(enabled=True).exists():
-            ReminderSchedule.objects.filter(pk=schedule_id).update(
-                eligible_at_dispatch=False
-            )
+            ReminderSchedule.objects.filter(
+                pk=schedule_id, state=ReminderSchedule.State.SENDING
+            ).update(eligible_at_dispatch=False)
             _mark_missed(schedule_id, "Browser notification subscription expired.")
             return
         if not transient_error:
@@ -171,7 +171,9 @@ def _deliver(schedule_id, now_provider=timezone.now, sleep=time.sleep, sender=se
         ):
             _mark_missed(schedule_id, "Retry would exceed the 60-second delivery window.")
             return
-        ReminderSchedule.objects.filter(pk=schedule_id).update(
+        ReminderSchedule.objects.filter(
+            pk=schedule_id, state=ReminderSchedule.State.SENDING
+        ).update(
             attempt_count=attempt + 1,
             next_attempt_at=now_provider() + timedelta(seconds=delay),
             last_error=str(transient_error)[:300],

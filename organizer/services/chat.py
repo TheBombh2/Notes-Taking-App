@@ -251,13 +251,19 @@ def validate_mutation_command(value):
         # An edit can still be ambiguous from a kind-only request, but no match by
         # filters must not create an implicit target.
         pass
-    if action_kind in {"edit_task", "edit_reminder"}:
+    if action_kind == "edit_task":
         has_change = any((
             "change_body" in canonical,
             "due_local" in canonical,
+            canonical["clear_due"],
+        ))
+        if not has_change:
+            raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
+    if action_kind == "edit_reminder":
+        has_change = any((
+            "change_body" in canonical,
             "appointment_local" in canonical,
             "lead_seconds" in canonical,
-            canonical["clear_due"],
         ))
         if not has_change:
             raise ChatServiceError(ChatTurn.FailureCode.INVALID_OUTPUT)
@@ -656,7 +662,9 @@ def resolve_action_candidates(payload):
     kind = payload.get("target_kind")
     keywords = payload.get("target_keywords", [])
     action_kind = payload["action_kind"]
-    if action_kind in {"create_task", "create_reminder"}:
+    if action_kind in {"create_task", "create_reminder", "create_note", "create_list"}:
+        return []
+    if not keywords:
         return []
     if action_kind == "complete_task":
         kind = "task"
@@ -689,7 +697,7 @@ def resolve_action_candidates(payload):
 
 
 def format_action_preview(action_kind, payload, target=None, timezone_name="UTC"):
-    local_timezone = ZoneInfo(timezone_name or "UTC")
+    local_timezone = resolve_local_timezone(timezone_name)
     if action_kind == "create_task":
         text = f"Create task: {payload['body']}"
         if payload.get("due_local"):
@@ -781,9 +789,9 @@ def format_action_preview(action_kind, payload, target=None, timezone_name="UTC"
     if action_kind == "assign_list" and target:
         if not OrganizerList.objects.filter(name__iexact=payload["list_name"]).exists():
             return None
-        current = target.organizer_list.name if target.organizer_list else "No list"
-        if current.casefold() == payload["list_name"].casefold():
+        if target.organizer_list and target.organizer_list.name.casefold() == payload["list_name"].casefold():
             return None
+        current = target.organizer_list.name if target.organizer_list else "No list"
         return (
             f"Assign item to list: {payload['list_name']}\n"
             f"Item: {target.body}\n"
@@ -792,7 +800,10 @@ def format_action_preview(action_kind, payload, target=None, timezone_name="UTC"
     if action_kind == "remove_list" and target:
         if target.organizer_list is None:
             return None
-        current = target.organizer_list.name if target.organizer_list else "No list"
+        requested_list = payload.get("list_name")
+        if requested_list and target.organizer_list.name.casefold() != requested_list.casefold():
+            return None
+        current = target.organizer_list.name
         return f"Remove item from list: {current}\nItem: {target.body}\nMembership: {current} → No list"
     return None
 
@@ -854,46 +865,62 @@ def organization_clarification(payload):
     return None
 
 
+def route_chat_request(user_text):
+    text_lower = (user_text or "").lower()
+    explicit_create_note = bool(re.match(
+        r"^\s*(?:(?:please|can you|could you|would you)\s+)*"
+        r"(?:create|add|save|write|keep|capture|make|store|record|new)\s+(?:a\s+)?notes?\b",
+        text_lower,
+    ))
+    search_request = not explicit_create_note and bool(re.search(
+        r"\b(?:search|find|look for|look through|show|locate|bring up|which)\b"
+        r".{0,60}\b(?:notes?|saved material)\b"
+        r"|\bnotes?\b.{0,60}\b(?:mention|contain|include)\b",
+        text_lower,
+    ))
+    read_request = bool(re.match(
+        r"^\s*(?:(?:please|can you|could you|would you)\s+)*"
+        r"(?:what|when|where|which|show|list|search|find|look up|tell me|"
+        r"give me|can i see|do i have|are there|is there)\b"
+        r"(?:.{0,80}\b(?:tasks?|to-dos?|reminders?|items?|calendar|agenda|notes?)\b"
+        r"|\s+(?:should|do)\s+i\b)",
+        text_lower,
+    ))
+    mutation_request = not search_request and not read_request and bool(re.search(
+        r"\b(?:create|add|buy|remind|schedule|edit|change|complete|finish|mark|"
+        r"cancel|delete|remove|update|tag|prepare for|remember to|move|put|place|"
+        r"assign|unassign|i need|i have to|save|write|keep|start|capture|make|"
+        r"store|record|new note|new list|set up|set|clear|unlink|unfile|detach|"
+        r"apply|include|organize|label|categorize|file|take\b.{0,40}\bout of|"
+        r"without a list|no longer want)\b",
+        text_lower,
+    ))
+    if search_request:
+        return "search_notes"
+    if mutation_request:
+        return "mutation"
+    return "query"
+
+
 def process_chat_turn(turn, timezone_name, adapter=None):
     adapter = adapter or LocalChatAdapter()
+    resolved_tz_name = getattr(resolve_local_timezone(timezone_name), "key", "UTC")
     try:
         recent = recent_completed_context()
-        text_lower = turn.user_text.lower()
-        search_request = bool(re.search(
-            r"\b(?:search|find|look for|look through|show|locate|bring up|which)\b"
-            r".{0,60}\bnotes?\b|\bnotes?\b.{0,60}\b(?:mention|contain|include)\b",
-            text_lower,
-        ))
-        read_request = bool(re.match(
-            r"^\s*(?:(?:please|can you|could you|would you)\s+)*"
-            r"(?:what|when|where|which|show|list|search|find|look up|tell me|"
-            r"give me|can i see|do i have|are there|is there)\b"
-            r".{0,80}\b(?:tasks?|to-dos?|reminders?|items?|calendar|agenda|notes?)\b",
-            text_lower,
-        ))
-        mutation_request = not search_request and not read_request and any(
-            word in text_lower
-            for word in (
-                "create ", "add ", "buy ", "remind ", "schedule ", "edit ",
-                "change ", "complete ", "finish ", "mark ", "cancel ", "delete ",
-                "remove ", "update ", "tag ", "prepare for ", "remember to ",
-                "move ", "put ", "place ", "assign ", "i need ", "i have to ",
-                "save ", "write ", "keep ", "start ", "capture ", "make ",
-                "store ", "record ",
-            )
-        )
-        if hasattr(adapter, "infer_search_notes") and search_request:
-            search, model_id = adapter.infer_search_notes(turn.user_text, recent, timezone_name)
+        route = route_chat_request(turn.user_text)
+        if hasattr(adapter, "infer_search_notes") and route == "search_notes":
+            search, model_id = adapter.infer_search_notes(turn.user_text, recent, resolved_tz_name)
             records, partial = search_saved_notes(search["phrase"])
             answer = format_note_search_answer(records, partial)
-        elif hasattr(adapter, "infer_mutation") and mutation_request:
-            mutation, model_id = adapter.infer_mutation(turn.user_text, recent, timezone_name)
+        elif hasattr(adapter, "infer_mutation") and route == "mutation":
+            mutation, model_id = adapter.infer_mutation(turn.user_text, recent, resolved_tz_name)
+            stored_payload = {**mutation, "timezone_name": resolved_tz_name}
             clarification = organization_clarification(mutation)
             if clarification:
                 ChatAction.objects.create(
                     source_turn=turn,
                     action_kind=mutation["action_kind"],
-                    payload=mutation,
+                    payload=stored_payload,
                     status=ChatAction.Status.NEEDS_CLARIFICATION,
                 )
                 answer = clarification
@@ -907,7 +934,7 @@ def process_chat_turn(turn, timezone_name, adapter=None):
                     action = ChatAction.objects.create(
                         source_turn=turn,
                         action_kind=mutation["action_kind"],
-                        payload=mutation,
+                        payload=stored_payload,
                         status=(
                             ChatAction.Status.AWAITING_SELECTION
                             if len(candidates) > 1
@@ -919,7 +946,7 @@ def process_chat_turn(turn, timezone_name, adapter=None):
                     action = ChatAction.objects.create(
                         source_turn=turn,
                         action_kind=mutation["action_kind"],
-                        payload=mutation,
+                        payload=stored_payload,
                         status=ChatAction.Status.NEEDS_CLARIFICATION,
                     )
 
@@ -1134,6 +1161,13 @@ def process_chat_turn(turn, timezone_name, adapter=None):
     except ChatServiceError as error:
         turn.status = ChatTurn.Status.FAILED
         turn.failure_code = error.failure_code
+        turn.completed_at = timezone.now()
+        turn.save(update_fields=["status", "failure_code", "completed_at"])
+        return turn
+    except Exception:
+        logger.exception("Unexpected error processing chat turn %s", turn.pk)
+        turn.status = ChatTurn.Status.FAILED
+        turn.failure_code = ChatTurn.FailureCode.INFERENCE_INTERRUPTED
         turn.completed_at = timezone.now()
         turn.save(update_fields=["status", "failure_code", "completed_at"])
         return turn

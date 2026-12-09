@@ -12,6 +12,7 @@ from organizer.services.chat import (
     LocalChatAdapter,
     format_grounded_answer,
     format_note_search_answer,
+    route_chat_request,
     validate_intent,
     validate_mutation_command,
     validate_search_notes,
@@ -77,20 +78,31 @@ class Command(BaseCommand):
             started = time.perf_counter()
             try:
                 expected = item["expected"]
-                if "action_kind" in expected:
+                route = route_chat_request(item["prompt"])
+                if route == "mutation" and hasattr(adapter, "infer_mutation"):
                     actual, model_id = adapter.infer_mutation(item["prompt"], [], "UTC")
                     actual = validate_mutation_command(actual)
-                    passed = actual == validate_mutation_command(expected)
-                elif expected.get("intent") == "search_notes" and hasattr(adapter, "infer_search_notes"):
+                    passed = (
+                        "action_kind" in expected
+                        and actual == validate_mutation_command(expected)
+                    )
+                elif route == "search_notes" and hasattr(adapter, "infer_search_notes"):
                     actual, model_id = adapter.infer_search_notes(item["prompt"], [], "UTC")
                     actual = validate_search_notes(actual)
-                    passed = actual == validate_search_notes(expected)
+                    passed = (
+                        expected.get("intent") == "search_notes"
+                        and actual == validate_search_notes(expected)
+                    )
                     if passed:
                         records, partial = search_saved_notes(actual["phrase"])
                         format_note_search_answer(records, partial)
                 else:
                     intent, model_id = adapter.infer(item["prompt"], [], "UTC")
-                    passed = validate_intent(intent) == expected
+                    passed = (
+                        "action_kind" not in expected
+                        and expected.get("intent") != "search_notes"
+                        and validate_intent(intent) == expected
+                    )
                     if intent["intent"] == "query":
                         records = retrieve_chat_records(intent, timezone_name="UTC")
                         format_grounded_answer(records, intent, timezone_name="UTC")

@@ -98,7 +98,13 @@ def capture(request):
         return render(
             request,
             "organizer/inbox.html",
-            {"capture_form": form, "entries": inbox_entries()},
+            {
+                "capture_form": form,
+                "entries": inbox_entries(),
+                "tag_form": TagFilterForm(),
+                "filters_active": False,
+                "filter_submitted": False,
+            },
             status=400,
         )
     try:
@@ -112,10 +118,20 @@ def capture(request):
             None,
             "We couldn't save this item. Your text and selected type are still here; please try again.",
         )
+        try:
+            existing_entries = list(inbox_entries())
+        except DatabaseError:
+            existing_entries = []
         return render(
             request,
             "organizer/inbox.html",
-            {"capture_form": form, "entries": inbox_entries()},
+            {
+                "capture_form": form,
+                "entries": existing_entries,
+                "tag_form": TagFilterForm(),
+                "filters_active": False,
+                "filter_submitted": False,
+            },
             status=503,
         )
     messages.success(request, f"Captured as {entry.get_kind_display()}.")
@@ -293,6 +309,9 @@ def chat_turn(request):
 
 @require_POST
 def clear_chat(request):
+    if ChatTurn.objects.filter(status=ChatTurn.Status.PENDING).exists():
+        messages.error(request, "Wait for the current answer to finish before clearing history.")
+        return redirect("organizer:chat")
     ChatTurn.objects.all().delete()
     messages.success(request, "Chat history cleared. Your saved items were not changed.")
     return redirect("organizer:chat")
@@ -300,72 +319,85 @@ def clear_chat(request):
 
 @require_POST
 def chat_action_select(request, action_id):
-    action = get_object_or_404(ChatAction, pk=action_id)
-    if action.status != ChatAction.Status.AWAITING_SELECTION:
-        messages.error(request, "This choice is no longer available.")
-        return redirect("organizer:chat")
-    try:
-        option = int(request.POST.get("option", ""))
-    except (TypeError, ValueError):
-        messages.error(request, "Choose one of the displayed numbered options.")
-        return redirect("organizer:chat")
-    candidates = action.candidate_entry_ids
-    if option < 1 or option > len(candidates):
-        messages.error(request, "Choose one of the displayed numbered options.")
-        return redirect("organizer:chat")
-    try:
-        target = Entry.objects.select_related("reminder_schedule").get(pk=candidates[option - 1])
-    except Entry.DoesNotExist:
-        action.status = ChatAction.Status.FAILED
-        action.completed_at = timezone.now()
-        action.save(update_fields=["status", "completed_at", "updated_at"])
-        messages.error(request, "That target is no longer available. Please request a fresh proposal.")
-        return redirect("organizer:chat")
-
-    action.target_entry = target
     timezone_name = unquote(request.COOKIES.get("device_timezone", "UTC"))
-    payload = action.payload
-    if action.action_kind == "complete_task":
-        action.target_snapshot = target_snapshot(target)
-        with transaction.atomic():
-            current = Entry.objects.select_for_update().select_related("reminder_schedule").get(pk=target.pk)
-            if not snapshot_matches(current, action.target_snapshot) or current.kind != Entry.Kind.TASK or current.completed_at is not None:
-                action.status = ChatAction.Status.FAILED
-                action.completed_at = timezone.now()
-                action.save(update_fields=["status", "completed_at", "updated_at"])
-                messages.error(request, "That task changed or is no longer incomplete.")
-            else:
-                current.completed_at = timezone.now()
-                current.save(update_fields=["completed_at", "updated_at"])
-                action.status = ChatAction.Status.APPLIED
-                action.completed_at = timezone.now()
-                action.save(update_fields=["status", "completed_at", "updated_at"])
-                messages.success(request, f"Completed task: {current.body}")
-    else:
-        target_list = None
-        if action.action_kind == "assign_list":
-            target_list = OrganizerList.objects.filter(
-                name__iexact=payload["list_name"]
-            ).first()
-        preview = (
-            format_action_preview(action.action_kind, payload, target, timezone_name)
-            if action.action_kind != "assign_list" or target_list is not None
-            else None
-        )
-        if not preview:
+    with transaction.atomic():
+        action = get_object_or_404(ChatAction.objects.select_for_update(), pk=action_id)
+        if action.status != ChatAction.Status.AWAITING_SELECTION:
+            messages.error(request, "This choice is no longer available.")
+            return redirect("organizer:chat")
+        candidates = action.candidate_entry_ids
+        selected_pk = None
+        if "candidate_id" in request.POST:
+            try:
+                candidate_pk = int(request.POST.get("candidate_id", ""))
+            except (TypeError, ValueError):
+                messages.error(request, "Choose one of the displayed numbered options.")
+                return redirect("organizer:chat")
+            if candidate_pk not in candidates:
+                messages.error(request, "Choose one of the displayed numbered options.")
+                return redirect("organizer:chat")
+            selected_pk = candidate_pk
+        else:
+            try:
+                option = int(request.POST.get("option", ""))
+            except (TypeError, ValueError):
+                messages.error(request, "Choose one of the displayed numbered options.")
+                return redirect("organizer:chat")
+            if option < 1 or option > len(candidates):
+                messages.error(request, "Choose one of the displayed numbered options.")
+                return redirect("organizer:chat")
+            selected_pk = candidates[option - 1]
+        try:
+            target = Entry.objects.select_for_update().select_related("reminder_schedule").get(pk=selected_pk)
+        except Entry.DoesNotExist:
             action.status = ChatAction.Status.FAILED
             action.completed_at = timezone.now()
             action.save(update_fields=["status", "completed_at", "updated_at"])
-            messages.error(request, "That organization request is invalid or the target changed; no write was made.")
+            messages.error(request, "That target is no longer available. Please request a fresh proposal.")
+            return redirect("organizer:chat")
+
+        action.target_entry = target
+        payload = action.payload
+        action_tz = payload.get("timezone_name") or timezone_name
+        if action.action_kind == "complete_task":
+            action.target_snapshot = target_snapshot(target)
+            if target.kind != Entry.Kind.TASK or target.completed_at is not None:
+                action.status = ChatAction.Status.FAILED
+                action.completed_at = timezone.now()
+                action.save(update_fields=["target_entry", "target_snapshot", "status", "completed_at", "updated_at"])
+                messages.error(request, "That task changed or is no longer incomplete.")
+            else:
+                target.completed_at = timezone.now()
+                target.save(update_fields=["completed_at", "updated_at"])
+                action.status = ChatAction.Status.APPLIED
+                action.completed_at = timezone.now()
+                action.save(update_fields=["target_entry", "target_snapshot", "status", "completed_at", "updated_at"])
+                messages.success(request, f"Completed task: {target.body}")
         else:
-            action.status = ChatAction.Status.AWAITING_CONFIRMATION
-            action.preview = preview
-            action.target_list = target_list
-            action.target_snapshot = target_snapshot(target, target_list)
-            update_fields = ["target_entry", "target_snapshot", "status", "preview", "updated_at"]
+            target_list = None
             if action.action_kind == "assign_list":
-                update_fields.append("target_list")
-            action.save(update_fields=update_fields)
+                target_list = OrganizerList.objects.filter(
+                    name__iexact=payload["list_name"]
+                ).first()
+            preview = (
+                format_action_preview(action.action_kind, payload, target, action_tz)
+                if action.action_kind != "assign_list" or target_list is not None
+                else None
+            )
+            if not preview:
+                action.status = ChatAction.Status.FAILED
+                action.completed_at = timezone.now()
+                action.save(update_fields=["status", "completed_at", "updated_at"])
+                messages.error(request, "That organization request is invalid or the target changed; no write was made.")
+            else:
+                action.status = ChatAction.Status.AWAITING_CONFIRMATION
+                action.preview = preview
+                action.target_list = target_list
+                action.target_snapshot = target_snapshot(target, target_list)
+                update_fields = ["target_entry", "target_snapshot", "status", "preview", "updated_at"]
+                if action.action_kind == "assign_list":
+                    update_fields.append("target_list")
+                action.save(update_fields=update_fields)
     return redirect("organizer:chat")
 
 
@@ -386,7 +418,11 @@ def chat_action_confirm(request, action_id):
     payload = action.payload
     try:
         with transaction.atomic():
-            action = ChatAction.objects.select_for_update().get(pk=action_id)
+            try:
+                action = ChatAction.objects.select_for_update().get(pk=action_id)
+            except ChatAction.DoesNotExist:
+                messages.error(request, "This proposal is no longer available.")
+                return redirect("organizer:chat")
             if action.status == ChatAction.Status.APPLIED:
                 messages.success(request, "This proposal was already applied.")
                 return redirect("organizer:chat")
@@ -397,12 +433,16 @@ def chat_action_confirm(request, action_id):
                 messages.error(request, "This proposal is not ready for confirmation.")
                 return redirect("organizer:chat")
             payload = action.payload
+            action_tz = payload.get("timezone_name") or timezone_name
             if action.action_kind in {"create_task", "create_reminder", "create_note", "create_list"}:
                 if action.action_kind == "create_task":
-                    due_at = parse_local_wall_time(payload.get("due_local"), timezone_name) if payload.get("due_local") else None
+                    due_local = payload.get("due_local")
+                    due_at = parse_local_wall_time(due_local, action_tz) if due_local else None
+                    if due_local and due_at is None:
+                        raise ValueError("Invalid or ambiguous local task time.")
                     entry = Entry.objects.create(body=payload["body"], kind=Entry.Kind.TASK, due_at=due_at)
                 elif action.action_kind == "create_reminder":
-                    appointment = parse_local_wall_time(payload.get("appointment_local"), timezone_name)
+                    appointment = parse_local_wall_time(payload.get("appointment_local"), action_tz)
                     if appointment is None:
                         raise ValueError("A reminder appointment is required.")
                     lead = payload.get("lead_seconds") or 900
@@ -460,6 +500,12 @@ def chat_action_confirm(request, action_id):
                     entry.organizer_list = target_list
                     entry.save(update_fields=["organizer_list", "updated_at"])
                 elif action.action_kind == "remove_list":
+                    requested_list = payload.get("list_name")
+                    if entry.organizer_list is None or (
+                        requested_list
+                        and entry.organizer_list.name.casefold() != requested_list.casefold()
+                    ):
+                        raise ValueError("The item is not in the specified list.")
                     entry.organizer_list = None
                     entry.save(update_fields=["organizer_list", "updated_at"])
                 elif action.action_kind == "delete_entry":
@@ -474,7 +520,7 @@ def chat_action_confirm(request, action_id):
                     if payload.get("clear_due"):
                         entry.due_at = None
                     elif payload.get("due_local"):
-                        due_at = parse_local_wall_time(payload["due_local"], timezone_name)
+                        due_at = parse_local_wall_time(payload["due_local"], action_tz)
                         if due_at is None:
                             raise ValueError("Invalid local task time.")
                         entry.due_at = due_at
@@ -483,17 +529,20 @@ def chat_action_confirm(request, action_id):
                     entry.body = payload.get("change_body") or entry.body
                     entry.save()
                     appointment_value = payload.get("appointment_local")
-                    appointment = parse_local_wall_time(appointment_value, timezone_name) if appointment_value else None
-                    if appointment_value and appointment is None:
-                        raise ValueError("Invalid or ambiguous local appointment time.")
-                    schedule = getattr(entry, "reminder_schedule", None)
-                    if appointment is None:
-                        appointment = schedule.appointment_at if schedule else None
-                    if appointment is not None:
-                        lead = payload.get("lead_seconds")
-                        if lead is None:
-                            lead = schedule.lead_seconds if schedule else 900
+                    lead_value = payload.get("lead_seconds")
+                    if appointment_value is not None or lead_value is not None:
+                        appointment = parse_local_wall_time(appointment_value, action_tz) if appointment_value else None
+                        if appointment_value and appointment is None:
+                            raise ValueError("Invalid or ambiguous local appointment time.")
+                        schedule = getattr(entry, "reminder_schedule", None)
+                        if appointment is None:
+                            appointment = schedule.appointment_at if schedule else None
+                        if appointment is None:
+                            raise ValueError("An appointment date and time is required to set a reminder schedule.")
+                        lead = lead_value if lead_value is not None else (schedule.lead_seconds if schedule else 900)
                         reconcile_schedule(entry, appointment, lead)
+                else:
+                    raise ValueError(f"Unsupported action kind: {action.action_kind}")
             action.status = ChatAction.Status.APPLIED
             action.completed_at = timezone.now()
             action.save(update_fields=["status", "completed_at", "updated_at"])
@@ -509,20 +558,21 @@ def chat_action_confirm(request, action_id):
 
 @require_POST
 def chat_action_cancel(request, action_id):
-    action = get_object_or_404(ChatAction, pk=action_id)
-    if action.status in {ChatAction.Status.APPLIED, ChatAction.Status.CANCELLED}:
-        messages.info(request, "This proposal is already resolved.")
-        return redirect("organizer:chat")
-    if action.status not in {
-        ChatAction.Status.NEEDS_CLARIFICATION,
-        ChatAction.Status.AWAITING_SELECTION,
-        ChatAction.Status.AWAITING_CONFIRMATION,
-    }:
-        messages.error(request, "This proposal can no longer be cancelled.")
-        return redirect("organizer:chat")
-    action.status = ChatAction.Status.CANCELLED
-    action.completed_at = timezone.now()
-    action.save(update_fields=["status", "completed_at", "updated_at"])
+    with transaction.atomic():
+        action = get_object_or_404(ChatAction.objects.select_for_update(), pk=action_id)
+        if action.status in {ChatAction.Status.APPLIED, ChatAction.Status.CANCELLED}:
+            messages.info(request, "This proposal is already resolved.")
+            return redirect("organizer:chat")
+        if action.status not in {
+            ChatAction.Status.NEEDS_CLARIFICATION,
+            ChatAction.Status.AWAITING_SELECTION,
+            ChatAction.Status.AWAITING_CONFIRMATION,
+        }:
+            messages.error(request, "This proposal can no longer be cancelled.")
+            return redirect("organizer:chat")
+        action.status = ChatAction.Status.CANCELLED
+        action.completed_at = timezone.now()
+        action.save(update_fields=["status", "completed_at", "updated_at"])
     messages.success(request, "Proposal cancelled. Saved items were not changed.")
     return redirect("organizer:chat")
 

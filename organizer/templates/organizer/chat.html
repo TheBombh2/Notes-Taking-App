@@ -38,10 +38,10 @@
                   <form method="post" action="{% url 'organizer:chat-action-select' action.id %}">
                     {% csrf_token %}
                     <label for="choice-{{ action.id }}">Choose a numbered item</label>
-                    <select id="choice-{{ action.id }}" name="option" required>
+                    <select id="choice-{{ action.id }}" name="candidate_id" required>
                       <option value="">Choose…</option>
                       {% for candidate in action.candidate_entries %}
-                        <option value="{{ forloop.counter }}">{{ forloop.counter }}. {{ candidate.body }}</option>
+                        <option value="{{ candidate.pk }}">{{ forloop.counter }}. {{ candidate.body }}</option>
                       {% endfor %}
                     </select>
                     <button type="submit" class="secondary-button">Choose</button>

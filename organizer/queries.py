@@ -165,9 +165,7 @@ def retrieve_chat_records(intent, timezone_name="UTC", now=None):
         reminders = Entry.objects.filter(kind=Entry.Kind.REMINDER).select_related("reminder_schedule")
         if reminder_state == "scheduled":
             reminders = reminders.filter(
-                reminder_schedule__state__in=[
-                    "pending", "sending", "accepted",
-                ]
+                reminder_schedule__state__in=ACTIVE_REMINDER_STATES
             )
         elif reminder_state == "missed":
             reminders = reminders.filter(reminder_schedule__state="missed")
