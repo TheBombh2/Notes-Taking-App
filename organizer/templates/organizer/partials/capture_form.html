@@ -4,7 +4,7 @@
     {% csrf_token %}
     {{ capture_form.body }}
     {% for error in capture_form.body.errors %}<p class="error">{{ error }}</p>{% endfor %}
-    <label for="{{ capture_form.kind.id_for_label }}">{{ capture_form.kind.label }}</label>
+    <label for="{{ capture_form.kind.id_for_label }}">Suggested type</label>
     {{ capture_form.kind }}
     {{ capture_form.kind_overridden }}
     {% for error in capture_form.kind.errors %}<p class="error">{{ error }}</p>{% endfor %}

@@ -126,6 +126,9 @@
     }
     enable.addEventListener("click", async function () {
       reportError("");
+      enable.disabled = true;
+      disable.disabled = true;
+      status.textContent = "Enabling notifications…";
       try {
         if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
           throw new Error("This browser does not support background notifications. Your reminders remain in the inbox.");
@@ -152,6 +155,10 @@
         status.textContent = "Notifications are enabled for this browser.";
       } catch (exception) {
         reportError(exception.message || "Notifications could not be enabled.");
+        status.textContent = "Notifications are not enabled.";
+      } finally {
+        enable.disabled = false;
+        disable.disabled = false;
       }
     });
     disable.addEventListener("click", async function () {

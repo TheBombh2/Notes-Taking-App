@@ -4,6 +4,18 @@ const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
 
+test("Study Ledger stylesheet is warm-paper and has responsive item stacking", () => {
+  const css = fs.readFileSync(
+    path.join(__dirname, "..", "static", "organizer", "app.css"),
+    "utf8",
+  );
+
+  assert.match(css, /--paper:\s*#fbf8f0/);
+  assert.match(css, /Georgia,\s*"Times New Roman",\s*serif/);
+  assert.match(css, /@media \(max-width:\s*600px\)/);
+  assert.match(css, /\.entry\s*\{[^}]*display:\s*block;/s);
+});
+
 const source = fs.readFileSync(
   path.join(__dirname, "..", "static", "organizer", "app.js"),
   "utf8",

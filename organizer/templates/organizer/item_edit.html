@@ -1,5 +1,5 @@
 {% extends "organizer/base.html" %}
-{% block title %}Edit item · Notes &amp; reminders{% endblock %}
+{% block title %}Edit item · Study Ledger{% endblock %}
 {% block content %}
   <h1>Edit item</h1>
   <form method="post" class="stacked" data-appointment-utc="{{ appointment_utc }}" data-due-utc="{% if entry.due_at %}{{ entry.due_at|date:'c' }}{% endif %}" data-saved-times="{% if saved_times %}true{% else %}false{% endif %}">

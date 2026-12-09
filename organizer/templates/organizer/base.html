@@ -4,13 +4,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Notes &amp; reminders{% endblock %}</title>
+  <title>{% block title %}Study Ledger{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'organizer/app.css' %}">
   <script defer src="{% static 'organizer/app.js' %}"></script>
 </head>
 <body>
   <header>
-    <a class="brand" href="{% url 'organizer:today' %}">Notes &amp; reminders</a>
+    <a class="brand" href="{% url 'organizer:today' %}" aria-label="Study Ledger, Today">Study Ledger</a>
     <nav aria-label="Main navigation">
       <a href="{% url 'organizer:today' %}">Today</a>
       <a href="{% url 'organizer:inbox' %}">Inbox</a>

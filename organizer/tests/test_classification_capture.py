@@ -23,6 +23,12 @@ class ClassificationTests(TestCase):
 
 
 class CaptureViewTests(TestCase):
+    def test_study_ledger_shell_and_capture_copy_render(self):
+        response = self.client.get(reverse("organizer:today"))
+        self.assertContains(response, "Study Ledger")
+        self.assertContains(response, "Suggested type")
+        self.assertContains(response, "Choose a type now; reminders can be timed afterward.")
+
     def test_inbox_today_and_notification_settings_render(self):
         for route in (
             reverse("organizer:today"),
