@@ -1,96 +1,149 @@
-# Team Members
+# Notes & Todos — Student Notes and Appointment Reminders
 
-Habib Rahat
-Belal Salem
-Phat Duong
+**Team Members:** Habib Rahat, Belal Salem, Phat Duong
 
-# Local notes and appointment reminders
+A single-user local **Django + SQLite** web application for capturing notes, tasks, and appointment reminders with deterministic pre-save classification, tags and mixed-type lists, optional local Web Push notifications, and an optional local AI chatbot powered by Ollama (`qwen3:1.7b`). No login or cloud API keys are required.
 
-This is a single-user Django and SQLite application. Captures are saved before appointment details are requested. Reminder times are entered in the browser's local timezone and stored as timezone-aware instants; notification delivery requires the local worker and a browser subscription.
+---
 
-## Local setup (Windows PowerShell)
+## 1. Quick Start (Required — Run the Core Web App)
 
-Use Python 3.15 or another Python version supported by the selected Django release.
+**Prerequisites:** Python 3.12+ (matching the installed Django 6.1 release; `uv` also supported) and Git.
 
 ```powershell
-py -3.15 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+# 1. Clone the repository and enter the project folder
+git clone https://github.com/TheBombh2/Notes-Taking-App.git
+cd Notes-Taking-App
+
+# 2. Create and activate a virtual environment
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1          # Windows PowerShell
+# source .venv/bin/activate           # macOS / Linux
+
+# 3. Install dependencies
 python -m pip install -r requirements.txt
+
+# 4. Initialize the local SQLite database and verify setup
 python manage.py migrate
 python manage.py check
+
+# 5. Start the web app
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/`. Capture a thought, then edit a suggested Reminder to enter its appointment and lead (5 minutes through 30 days). Django's timezone setting defaults to UTC; the browser supplies its IANA timezone when saving appointment inputs.
+Open **`http://127.0.0.1:8000/`** in your browser.
+- Add notes, tasks, or reminders from Quick Capture (the suggested type is preselected and can be changed before saving).
+- View **Today/Upcoming** (`/`), **Inbox** (`/inbox/`), and **Lists** (`/lists/`).
+- Click any item to edit due dates, appointment reminder times (stored timezone-aware in your browser's local timezone), tags, or list membership.
+- Saved entries persist automatically in `db.sqlite3` and reload on every restart.
 
-## Local chatbot setup
+---
 
-The Chat page uses Ollama on this computer only; prompts are not sent to a cloud AI service. Install Ollama for Windows, open a new PowerShell session, then download the model used by the app:
+## 2. Running Automated Tests
+
+With `.venv` activated:
 
 ```powershell
-winget install --id Ollama.Ollama --exact
-ollama pull qwen3:1.7b
-ollama list
+# Django test suite (141 tests)
+python manage.py test
+
+# Frontend & Service Worker tests (requires Node.js 20+)
+node --test organizer/tests/app.test.cjs organizer/tests/service_worker.test.cjs
 ```
 
-Keep Ollama running while using Chat. If it is not already running, start it with `ollama serve`. Then start Django with `python manage.py runserver` and open **Chat** from the app navigation. The first request may take longer while the model loads. If the local runtime or model is unavailable, Chat reports that state and the rest of the app remains usable.
+---
 
-## Web Push prerequisites
+## 3. Optional — Local AI Chatbot (Ollama)
 
-Web Push needs a VAPID public/private key pair and a claim email. Keep the private key local and private; never commit it. Set these environment variables in the same Windows account/session that starts both Django and the worker:
+The **Chat** page (`/chat/`) runs entirely on your local machine via [Ollama](https://ollama.com/); prompts are never sent to a cloud AI service. If Ollama is not installed or stopped, Chat reports that state and the rest of the app continues working normally.
 
-Generate the key pair from a directory outside the repository. The command writes `private_key.pem` and `public_key.pem` into the current directory; `--applicationServerKey` prints the public key for the browser:
+```powershell
+# 1. Install Ollama (Windows) — or download from https://ollama.com/download
+winget install --id Ollama.Ollama --exact
+
+# 2. Open a new terminal and pull the model used by the app
+ollama pull qwen3:1.7b
+ollama list
+
+# 3. Start Ollama (if not already running in the background)
+ollama serve
+```
+
+With Django running (`python manage.py runserver`), open **Chat** from the top navigation bar. The first request may take a few seconds while the model loads.
+
+---
+
+## 4. Optional — Browser Push Reminders (Web Push + Local Worker)
+
+In-app reminders work out of the box. To also receive **background browser notifications** on Windows 11 (desktop Chrome, Edge, or Firefox):
+
+### Step 4.1 — Generate VAPID keys & set environment variables
+
+Keep the private key outside the repository and never commit it. With `.venv` activated:
 
 ```powershell
 $keyDirectory = Join-Path $env:LOCALAPPDATA "NotesTakingApp"
 New-Item -ItemType Directory -Force -Path $keyDirectory | Out-Null
 Push-Location $keyDirectory
-try { & "C:\path\to\Notes Taking App\.venv\Scripts\vapid.exe" --gen --applicationServerKey } finally { Pop-Location }
+try { vapid --gen --applicationServerKey } finally { Pop-Location }
 
+# Set user environment variables (replace with the printed key and your email)
 [Environment]::SetEnvironmentVariable("VAPID_PUBLIC_KEY", "<Application Server Key output>", "User")
 [Environment]::SetEnvironmentVariable("VAPID_PRIVATE_KEY", (Join-Path $keyDirectory "private_key.pem"), "User")
 [Environment]::SetEnvironmentVariable("VAPID_CLAIMS_EMAIL", "mailto:you@example.com", "User")
 ```
 
-Use a contact email you control for the VAPID claim. Start Django and the Task Scheduler worker from a new PowerShell session after setting these values. Open **Notifications** and choose **Enable notifications**; permission is requested only after this action. The supported acceptance matrix is current stable desktop Chrome, Edge, or Firefox on Windows 11 with the application tab in the background. Browser and OS notification settings must permit notifications. Unsupported browsers, denied permission, absent VAPID configuration, expired subscriptions, sleep/offline host, or a stopped worker leave reminders visible in-app; no timely delivery is promised in those states.
+Open a **new PowerShell session** (so the new environment variables load) and start Django (`python manage.py runserver`).
 
-## Windows Task Scheduler worker
+### Step 4.2 — Start the local reminder worker
 
-Create one task in Task Scheduler:
+In a **second PowerShell session** (with `.venv` activated):
 
-1. Trigger: **At log on** for the student account.
-2. Action: start `C:\path\to\Notes Taking App\.venv\Scripts\python.exe`.
-3. Arguments: `manage.py send_due_reminders`.
-4. Start in: the project directory.
-5. In **Settings**, enable restart on failure (for example, every 1 minute, up to 3 attempts) and set **If the task is already running** to **Do not start a new instance**.
-6. Run under the same account and environment that can read the database and VAPID keys. Keep the host awake for punctual delivery.
+```powershell
+# Run continuously (polls every 10s; uses a Windows named mutex to prevent duplicates)
+python manage.py send_due_reminders
 
-The command itself also acquires a Windows named mutex, polls every 10 seconds, claims rows transactionally, and exits rather than starting a duplicate worker. For a one-scan diagnostic, run `python manage.py send_due_reminders --once`.
+# Or run a single diagnostic scan
+python manage.py send_due_reminders --once
+```
 
-## Manual browser acceptance
+<details>
+<summary>Optional: Auto-start the worker at logon with Windows Task Scheduler</summary>
 
-1. Run Django and one `send_due_reminders` worker, then open `http://127.0.0.1:8000/` in desktop Chrome, Edge, or Firefox on Windows 11.
-2. Open **Notifications** and choose **Enable notifications**. Allow the browser and Windows notification permission prompts.
-3. Capture a reminder, open its edit page, set its appointment about 6 minutes ahead, and choose a 5-minute lead. The notification should be due in about 1 minute.
-4. Leave the computer awake and online, move the app tab to the background, and wait. Confirm a Windows/browser notification appears; click it and verify it opens the reminder.
-5. Inspect the reminder in the Inbox. To see provider-acceptance timestamps, run:
+1. Create a task triggered **At log on** for your Windows account.
+2. Action: start `<repo-path>\.venv\Scripts\python.exe` with arguments `manage.py send_due_reminders` and **Start in** set to the repository directory.
+3. Under **Settings**, enable restart on failure (e.g., every 1 minute, up to 3 attempts) and set **If the task is already running** to **Do not start a new instance**.
+4. Run under the same account/environment that can read `db.sqlite3` and the VAPID environment variables.
 
-   ```powershell
-   python manage.py shell -c "from organizer.models import ReminderSchedule; print(*ReminderSchedule.objects.order_by('-id').values('state','send_at','accepted_at')[:5], sep='\n')"
-   ```
+</details>
 
-`accepted_at` records provider acceptance, not proof that Windows displayed the notification. If notification delivery is unavailable, the reminder remains available in-app.
+### Step 4.3 — Enable & verify in the browser
 
-## Delivery evidence and 99% target
-
-Provider acceptance—not OS/browser display—is the measurable delivery event. The database records each schedule's calculated `send_at`, `accepted_at`, attempt count, final state, and whether an enabled subscription was present at dispatch. For schedules meeting the external prerequisites (supported browser/OS, awake host, running worker, working network, granted permission, and valid subscription), calculate the within-60-second provider-acceptance rate over a representative operating period. From PowerShell:
+1. Open `http://127.0.0.1:8000/`, go to **Notifications**, and click **Enable notifications** (allow browser and Windows notification prompts).
+2. Capture a reminder, edit it to set an appointment ~6 minutes ahead with a 5-minute lead (due in ~1 minute).
+3. Keep the computer awake and move the tab to the background. When the notification appears, click it to open the reminder.
+4. *(Optional)* Inspect provider-acceptance timestamps and within-60-second delivery rate:
 
 ```powershell
 python manage.py shell -c "from organizer.models import ReminderSchedule as S; rows=S.objects.filter(eligible_at_dispatch=True, accepted_at__isnull=False).only('send_at','accepted_at'); within=sum(r.accepted_at <= r.send_at + __import__('datetime').timedelta(seconds=60) for r in rows); total=S.objects.filter(eligible_at_dispatch=True).count(); print(f'{within}/{total} accepted within 60 seconds ({within / total * 100 if total else 0:.2f}%)')"
 ```
 
-The database cannot prove that the PC was awake, the browser was supported, or OS display was enabled. Record those prerequisites alongside a measurement; do not interpret provider acceptance as confirmation that a notification was displayed.
+> **Note:** `accepted_at` records Web Push provider acceptance, not proof of OS display. Unsupported browsers, denied permission, missing VAPID keys, expired subscriptions, sleep/offline host, or a stopped worker leave reminders visible in-app (marked `missed` when overdue).
 
-## Data and privacy
+---
 
-SQLite data is stored in `db.sqlite3` in the project directory. Back it up while the worker is stopped. Push subscription endpoints and key material are stored locally, never shown in the UI, and the registration endpoint is CSRF-protected. Do not expose this development server to the network.
+## 5. Project Documentation
+
+- [`docs/backlog.md`](docs/backlog.md) — Rated, ranked backlog and final status
+- [`docs/architecture.md`](docs/architecture.md) — Technology choices and component diagram
+- [`docs/stories.md`](docs/stories.md) — MVP & AI stories, acceptance criteria, and ownership
+- [`docs/testing.md`](docs/testing.md) — Automated test results, acceptance checklist, and known limitations
+- [`docs/retro.md`](docs/retro.md) — Retrospective and next-version plan
+- [`docs/decisions.md`](docs/decisions.md) — Team decision log and ADRs (`docs/decisions/`)
+- [`docs/ai-reflection.md`](docs/ai-reflection.md) — Individual AI reflections
+
+---
+
+## 6. Data & Privacy
+
+SQLite data is stored locally in `db.sqlite3` (gitignored; back it up while the worker is stopped). Push subscription endpoints and key material are stored locally, never displayed in the UI, and registration is CSRF-protected. Do not expose this development server to the network.
